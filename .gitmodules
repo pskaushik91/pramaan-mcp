@@ -1,0 +1,3 @@
+[submodule "vendor/pramaan"]
+	path = vendor/pramaan
+	url = https://github.com/pskaushik91/Pramaan.git
