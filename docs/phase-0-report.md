@@ -41,7 +41,7 @@ Branch `claude/project-thread-ciwa7j`, pull request #1. Pramaan submodule at `af
 | 4 | An import outside the allowed modules fails lint, and a test proves it | `tests/lint/rules.test.ts` (60 tests): 25 import cases in `tests/expected/lint.json` for `src/` and `tests/`, four import forms (dynamic, re-export, named re-export, type-only), 16 forbidden and 6 allowed module specifiers for the network rule, eight network code forms, and one check that `tests/` is not restricted. |
 | 5 | Secret scan of `pramaan-mcp` is clean | `npm run scan:secrets`: "clean (tracked files and the whole git history)" on all six cells; `tests/tooling/secret-scan.test.ts` proves it finds ten kinds of planted secret, a secret removed in a later commit, and sensitive file names. |
 | 6 | Report records SDK, revisions, and where instructions go in 2026-07-28 | §5 below. |
-| 7 | With the owner: the portal's **Validate** on a skeleton `plugin/` folder | Done 2026-12-09 in the built-in browser, signed in as the owner, on branch `claude/project-thread-ciwa7j` at `1d12052`, path `plugin`, via Submit new > Plugin bundle > Source > Validate (nothing was submitted; I did not press Next). Result: **1 blocking, 1 will be refused, 2 warnings, 2 notes; 6 of 7 checks passed.** Details in §6, item 1. The submodule was not mentioned in any finding. |
+| 7 | With the owner: the portal's **Validate** on a skeleton `plugin/` folder | Done 2026-12-09 in the built-in browser, signed in as the owner, on branch `claude/project-thread-ciwa7j` at `1d12052`, path `plugin`, via Submit new > Plugin bundle > Source > Validate (nothing was submitted; I did not press Next). Result: **1 blocking, 1 will be refused, 2 warnings, 2 notes; 6 of 7 checks passed.** The blocker is that the directory takes local MCP servers only from Verified organizations. **Owner ruling (2026-12-09): the owner will not verify an organization (personal account), so Anthropic's directory listing is out of scope.** The submodule was not mentioned in any finding. Details and the plan in §6, item 1. |
 
 ## 3. Test counts
 
@@ -138,7 +138,7 @@ CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` a
 
 ## 6. Open questions and risks for the owner
 
-1. **Portal Validate: the plugin cannot go in the directory while it runs a local server.** Findings, in the portal's words
+1. **Portal Validate: the plugin cannot go in Anthropic's directory while it runs a local server, so the owner ruled the listing out of scope.** Findings, in the portal's words
    and order:
    - **Blocking: "Local MCP servers accepted only from Verified organizations"** (`.mcp.json`, `mcpServers.pramaan`). The
      directory takes MCP servers that run on the user's computer only from Verified organizations, and the owner's
@@ -157,11 +157,21 @@ CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` a
    - **Note: a local server does not run on claude.ai** (Claude Code and Cowork only), as SPEC §14.4 already says.
    - **The `vendor/pramaan` submodule:** no finding mentions it. The check was run on the `plugin` folder of a branch, so
      this says the submodule did not trouble that check, not that a whole-repository check was run.
-   Plan, if the owner agrees: keep `plugin/` and the root `marketplace.json` (users install with `/plugin marketplace add
-   pskaushik91/pramaan-mcp`, which does not need the directory), keep npm and the `.mcpb` bundle as the main channels, and
-   treat the directory listing as blocked until the organization is Verified (what that takes is not stated on the page I
-   saw). The Phase 6 and 7 acceptance criteria that need the portal's Validate to pass (Phase 6 item 4, Phase 7) would then
-   be marked blocked, not dropped, in those reports.
+   **Ruling and plan.** The owner will not verify an organization, so Anthropic's directory listing is **out of scope**, not
+   blocked. Channels: npm, the official MCP Registry, the `.mcpb` bundle for Claude Desktop, and this repository as its own
+   plugin marketplace (`/plugin marketplace add pskaushik91/pramaan-mcp`, which does not need the directory). `plugin/` and
+   `.claude-plugin/marketplace.json` stay as built. The directory-only rules (no unpinned launcher, the `release` branch, the
+   `CLAUDE_PLUGIN_OPTION_*` environment name, the icon, the 256 KiB file limit) are no longer binding; I keep the exact
+   version pin in `.mcp.json` and `PRAMAAN_MCP_ROOTS` as built, because both still work and nothing in Phase 1 has to read
+   `CLAUDE_PLUGIN_OPTION_ALLOWED_FOLDERS`. Whether Cowork and Claude Code load a marketplace plugin with a local server and an
+   empty folder setting is still checked in Phase 6.
+   **Proposed changes to `SPEC.md`, not made** (the owner is asked first): §14.4 (the plugin is for the repository's own
+   marketplace; drop the directory rules paragraph and the `release` branch and publishing-setting paragraph); §14.5 (remove
+   the Anthropic directory row); §14.7 (drop the paid Claude plan and the Validate step from the accounts and money lines);
+   §14.8 step 6 (no `release` branch); ruling MD3; Appendix B.2 (the plugin installs from the marketplace only); Phase 0
+   criterion 7 (record the outcome above); Phase 6 criterion 4 (the portal's Validate) and Phase 7 item 2 (the directory
+   submission) removed; §14.9 "directory reviewers" reworded to "people trying the server".
+
 2. **`npm audit`** reports a high-severity Zod advisory (GHSA-mrhx-c7xc-m3w5, memory exhaustion validating oversized
    collections; fixed in 4.6.6) and, through ExcelJS 4.4.0, advisories in `unzipper` (zip slip, high), `glob` and `uuid`.
    `check:engine-deps` requires this repository to stay on Pramaan's pinned versions (Zod 4.6.5, ExcelJS 4.4.0), so the
