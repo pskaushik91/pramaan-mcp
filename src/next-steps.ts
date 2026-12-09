@@ -47,9 +47,9 @@ export function compareNextStep(tools: ToolSet, same: boolean, anyFalse: boolean
   const steps: string[] = [];
   if (same) steps.push('The tables match under Pramaan\'s rules.');
   if (has(tools, 'get_results')) {
-    if (anyFalse) steps.push('get_results with section grid and view all_match_false shows the differences; view mismatches_in:<Column> and sort largest_difference:<Column> narrow them to one numeric column.');
-    if (anyOnlyReference) steps.push('section exceptions lists the keys Only in the Reference.');
-    if (!same) steps.push('Pass an exact key to get_results to see that key with its source rows.');
+    if (anyFalse) steps.push('get_results (view all_match_false) lists the differences; sort largest_difference:<Column> ranks a numeric column.');
+    if (anyOnlyReference) steps.push('section exceptions lists keys Only in the Reference.');
+    if (!same) steps.push('An exact key shows its source rows.');
   }
   if (has(tools, 'export_results')) steps.push('export_results writes the full detail to a workbook or a results file.');
   if (has(tools, 'save_setup')) steps.push('save_setup keeps this Setup so the comparison can run again.');

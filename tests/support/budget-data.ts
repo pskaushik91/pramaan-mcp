@@ -3,7 +3,7 @@
  * the definition in tests/expected/results/budget-paging.json (never from a run of the code under test).
  *
  * Reference R: ids 1..500. Comparison C: ids 3..520, with ids 100..129 twice, ids 200..219 labelled `#N/A`, ids
- * divisible by 7 with amount id + 1, and a row filter `label Contains item-50` that removes ids 50 and 500..509.
+ * divisible by 7 with amount id + 1, and a row filter `label Does not contain item-50` that removes ids 50 and 500..509 (`Contains` would keep them: Pramaan §4.2a).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ export const isFiltered = (id: number) => id === 50 || (id >= 500 && id <= 509);
 const amountDiffers = (id: number) => id % 7 === 0;
 
 export const SETUP = {
-  comparison: { file: 'comparison.csv', filters: [{ column: 'label', condition: 'Contains' as const, values: ['item-50'] }] },
+  comparison: { file: 'comparison.csv', filters: [{ column: 'label', condition: 'Does not contain' as const, values: ['item-50'] }] },
   reference: { file: 'reference.csv' },
   keyPairs: ['id'],
 };

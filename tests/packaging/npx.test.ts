@@ -50,12 +50,12 @@ describe('npm pack', () => {
 });
 
 describe('npx from the tarball', () => {
-  it('starts, answers initialize, lists the discovery tools and exits when stdin closes', async () => {
+  it('starts, answers initialize, lists the tools and exits when stdin closes', async () => {
     const client = StdioClient.start(npx, ['--yes', '--package', tarball, 'pramaan-mcp'], { shell: windows, cwd: packDir });
     const reply = await openLegacy(client, '2025-11-25');
     expect(reply.result).toMatchObject({ protocolVersion: '2025-11-25', serverInfo: { name: 'pramaan-mcp', version } });
     const tools = await client.request('tools/list', {});
-    expect((tools.result!.tools as { name: string }[]).map((t) => t.name)).toEqual(['list_files', 'describe_sheet', 'suggest_setup']);
+    expect((tools.result!.tools as { name: string }[]).map((t) => t.name)).toEqual(['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results']);
     const exit = await client.closeStdin(30_000);
     expect(exit).toEqual({ code: 0, signal: null });
   }, 180_000);

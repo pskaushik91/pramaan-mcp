@@ -177,15 +177,18 @@ export async function compare(args: CompareArgs, context: ToolContext, tools: To
     lines.push(`Run ${run.id}. Verdict: ${run.verdict.result}.`);
     for (const reason of run.verdict.reasons) lines.push(`- ${cell(reason.text)}`);
     lines.push('', ...summaryLines(run));
-    lines.push('', 'Per compare column:');
-    lines.push(
-      table(
-        ['Column', 'FALSE', 'Reference total', 'Comparison total', 'Difference', 'Keys'],
-        stats.map((s) => [cell(s.column), formatCount(s.mismatches), s.totals ? String(s.totals.reference) : '', s.totals ? String(s.totals.comparison) : '', s.totals ? (s.totals.difference > 0 ? `+${s.totals.difference}` : String(s.totals.difference)) : '', s.totals ? formatCount(s.totals.pairs) : '']),
-      ),
-    );
+    const withTotals = stats.filter((s) => s.totals);
+    if (withTotals.length > 0) {
+      lines.push('', 'Totals over the keys found on both sides (the FALSE count per column is in the Summary):');
+      lines.push(
+        table(
+          ['Column', 'Reference total', 'Comparison total', 'Difference', 'Keys'],
+          withTotals.map((s) => [cell(s.column), String(s.totals!.reference), String(s.totals!.comparison), s.totals!.difference > 0 ? `+${s.totals!.difference}` : String(s.totals!.difference), formatCount(s.totals!.pairs)]),
+        ),
+      );
+    }
     for (const warning of timeOfDay) lines.push(cell(warning.text));
-    if (run.generatedComparePairs) lines.push(`Compare Pairs made by the server: ${run.setup.comparePairs.map((p) => (p.comparison === p.reference ? cell(p.comparison ?? '') : `${cell(p.comparison ?? '')} / ${cell(p.reference ?? '')}`)).join(', ')}${run.drift.excluded.length > 0 ? `; left out by excludeColumns: ${run.drift.excluded.map(cell).join(', ')}` : ''}`);
+    if (run.drift.excluded.length > 0) lines.push(`Left out by excludeColumns: ${run.drift.excluded.map(cell).join(', ')}`);
     lines.push(`Sections: grid ${formatCount(structured.sections!.grid)}, exceptions ${formatCount(structured.sections!.exceptions)}, duplicates ${formatCount(structured.sections!.duplicates)}, data_issues ${formatCount(structured.sections!.data_issues)}, filtered_out ${formatCount(structured.sections!.filtered_out)}.`);
     if (items.length > 0) {
       lines.push('');

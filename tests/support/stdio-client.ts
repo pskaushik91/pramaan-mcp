@@ -20,6 +20,8 @@ export class StdioClient {
   readonly stderr: string[] = [];
   private buffer = '';
   private nextId = 1;
+  /** The id of the request sent last, for `notifications/cancelled`. */
+  lastRequestId = 0;
   private waiting = new Map<number | string, (message: RpcMessage) => void>();
   readonly exited: Promise<ExitInfo>;
 
@@ -73,12 +75,27 @@ export class StdioClient {
     return `pid ${this.child.pid}, exitCode ${this.child.exitCode}, signal ${this.child.signalCode}, stdout [${stdout}], stderr [${this.stderr.join('').slice(0, 1000)}]`;
   }
 
+  /** Every notification the server sent, parsed, in order. */
+  notifications(method: string): { params?: Record<string, unknown> }[] {
+    const found: { params?: Record<string, unknown> }[] = [];
+    for (const line of this.stdoutLines) {
+      try {
+        const message = JSON.parse(line) as RpcMessage;
+        if (message.method === method && message.id === undefined) found.push(message);
+      } catch {
+        // not JSON
+      }
+    }
+    return found;
+  }
+
   notify(method: string, params?: unknown): void {
     this.child.stdin!.write(`${JSON.stringify({ jsonrpc: '2.0', method, ...(params === undefined ? {} : { params }) })}\n`);
   }
 
   request(method: string, params?: unknown, timeoutMs = 20_000): Promise<RpcMessage> {
     const id = this.nextId++;
+    this.lastRequestId = id;
     const reply = new Promise<RpcMessage>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error(`no answer to ${method} in ${timeoutMs} ms; ${this.describe()}`)), timeoutMs);
       this.waiting.set(id, (message) => {

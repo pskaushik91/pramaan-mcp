@@ -49,8 +49,6 @@ export const SERVER_INFO = {
 } as const;
 
 const ANNOTATIONS = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
-/** `compare` keeps the run in memory but writes nothing to disk (SPEC Appendix A.3). */
-const RUN_ANNOTATIONS = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 const CAPABILITIES_KEY = 'io.modelcontextprotocol/clientCapabilities';
 
 export interface ServerOptions {
@@ -119,10 +117,10 @@ export function createServer(options: ServerOptions = {}): McpServer {
     };
   }
 
-  function register<A>(name: keyof typeof TOOL_DESCRIPTIONS, inputSchema: never, outputSchema: never, handler: Handler<A>, annotations: object = ANNOTATIONS): void {
+  function register<A>(name: keyof typeof TOOL_DESCRIPTIONS, inputSchema: never, outputSchema: never, handler: Handler<A>): void {
     server.registerTool(
       name,
-      { description: TOOL_DESCRIPTIONS[name], inputSchema, outputSchema, annotations: { ...annotations } } as never,
+      { description: TOOL_DESCRIPTIONS[name], inputSchema, outputSchema, annotations: { ...ANNOTATIONS } } as never,
       (async (args: A, ctx: ServerContext): Promise<CallToolResult | InputRequiredResult> => {
         const folders = await foldersFor(ctx);
         if (!Array.isArray(folders)) return folders;
@@ -148,15 +146,14 @@ export function createServer(options: ServerOptions = {}): McpServer {
   register('list_files', listFilesInput as never, listFilesOutput as never, listFiles as Handler<never>);
   register('describe_sheet', describeSheetInput as never, describeSheetOutput as never, describeSheet as Handler<never>);
   register('suggest_setup', suggestSetupInput as never, suggestSetupOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>) => suggestSetup(a, c, t)) as Handler<never>);
-  register('check_setup', checkSetupInput as never, checkSetupOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => checkSetup(a, c, t, call.executor, call.signal)) as Handler<never>, RUN_ANNOTATIONS);
+  register('check_setup', checkSetupInput as never, checkSetupOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => checkSetup(a, c, t, call.executor, call.signal)) as Handler<never>);
   register(
     'compare',
     compareInput as never,
     compareOutput as never,
     ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => compare(a, c, t, { executor: call.executor, store: call.store, progress: call.progress, signal: call.signal })) as Handler<never>,
-    RUN_ANNOTATIONS,
   );
-  register('get_results', getResultsInput as never, getResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => getResults(a, c, t, call.store)) as Handler<never>, RUN_ANNOTATIONS);
+  register('get_results', getResultsInput as never, getResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => getResults(a, c, t, call.store)) as Handler<never>);
 
   const text = (value: string) => ({ messages: [{ role: 'user' as const, content: { type: 'text' as const, text: value } }] });
   server.registerPrompt(
