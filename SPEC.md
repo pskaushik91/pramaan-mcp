@@ -892,7 +892,7 @@ Every value, header, member name and sheet name in a result comes from the user'
 
 **`SetupSide`**: a `Side` plus `aggregation` (`"None"` \| `"Aggregate by key"`), `duplicateHandling` (`"Exclude"` \| `"First occurrence"` \| `"Last occurrence"`) and `filters` (array of `{ column, condition, values? }`, conditions as in Pramaan F31).
 
-**`Pair`**: a header string (the same header on both sides), or `{ comparison, reference }`; a Compare Pair may add `function` (`"Sum"` \| `"Count"` \| `"Min"` \| `"Max"` \| `"First"` \| `"Last"`, as in Pramaan §4.5).
+**`Pair`**: a header string (the same header on both sides), or `{ comparison, reference }`; a Compare Pair may add `function` (`"Sum"` \| `"Count"` \| `"Min"` \| `"Max"` \| `"Avg"`, as in Pramaan §4.5).
 
 **`SetupInput`**: exactly one of
 
