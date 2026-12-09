@@ -54,21 +54,21 @@ Local, `TZ=UTC` (the same total under `TZ=Asia/Kolkata`):
 | Scenario coverage (`conformance/coverage.test.ts`) | 4 |
 | File names (`conformance/file-names.test.ts`) | 2 |
 | Protocol (`protocol/stdio.test.ts`) | 10 |
-| Packaging (`packaging/npx.test.ts`) | 4 |
+| Packaging (`packaging/npx.test.ts`, `packaging/build.test.ts`) | 5 |
 | Lint rules (`lint/rules.test.ts`) | 60 |
 | `check:engine-deps` (`tooling/check-engine-deps.test.ts`) | 9 |
 | Secret scan (`tooling/secret-scan.test.ts`) | 27 |
 | CI and scripts (`tooling/ci-and-scripts.test.ts`) | 15 |
-| **Total `npm test`** | **652** |
+| **Total `npm test`** | **653** |
 | `npm run test:no-network` (conformance + guard) | 528 |
 
 CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` and `TZ=UTC`, then `test:no-network` twice):
 
 | CI system | Node 22 | Node 24 |
 |---|---|---|
-| Linux (ubuntu-latest) | 652 + 652, 528 + 528 passed | 652 + 652, 528 + 528 passed |
-| macOS (macos-latest) | 652 + 652, 528 + 528 passed | 652 + 652, 528 + 528 passed |
-| Windows (windows-latest) | 652 + 652, 528 + 528 passed | 652 + 652, 528 + 528 passed |
+| Linux (ubuntu-latest) | 653 + 653, 528 + 528 passed | 653 + 653, 528 + 528 passed |
+| macOS (macos-latest) | 653 + 653, 528 + 528 passed | 653 + 653, 528 + 528 passed |
+| Windows (windows-latest) | 653 + 653, 528 + 528 passed | 653 + 653, 528 + 528 passed |
 
 ## 4. Deviations from SPEC.md and why
 
@@ -92,14 +92,21 @@ CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` a
      envelope, and a case for an unsupported revision (`-32022`) was added;
    - the lint expectations named `no-restricted-imports` for dynamic `import()`, which ESLint's rule does not see; the
      rule id is now `no-restricted-syntax` (same outcome: rejected), and computed dynamic imports are rejected as well.
-4. **`devDependencies` and the published manifest.** The repository's `package.json` lists the bundled libraries as
+4. **A build race found by CI, and fixed** (commits `dd3445a` and `3baa9b9`). `ubuntu-latest, Node 22` failed twice in the
+   protocol test "lists zero tools": `npm pack` in the packaging suite runs the build (`prepack`) while the protocol suite,
+   in another test worker, starts the server from the same `dist/cli.js`; the server read a half-written file and died with
+   `SyntaxError: Unexpected end of input`. The first failure showed only a missing reply, so the test client now reports
+   the process state on a timeout; the second failure showed the cause. `scripts/build.mjs` now writes only when the output
+   changed and renames a finished temporary file into place; `tests/packaging/build.test.ts` failed before the fix. All
+   six cells passed on the fixed commit (an earlier green run of the same code was luck of timing, not proof).
+5. **`devDependencies` and the published manifest.** The repository's `package.json` lists the bundled libraries as
    `devDependencies` (needed to build). The `prepack` hook removes them while `npm pack` and `npm publish` run, so the
    published `package.json` has no dependencies and no `xlsx` (SPEC §14.1); `postpack` restores the file. The hook
    changes the file for a moment, so an interrupted pack is repaired by the next one.
-5. **Server instructions** are the text of Appendix A.1 already, although it names tools that do not exist until later
+6. **Server instructions** are the text of Appendix A.1 already, although it names tools that do not exist until later
    phases; a test compares them with `SPEC.md`.
-6. **The SDK announces `tools.listChanged: true`** with zero tools. Harmless; Phase 1 decides whether to keep it.
-7. **Tests may import Pramaan's test helpers** (`tests/engine/*`, `tests/export/read-export.ts`,
+7. **The SDK announces `tools.listChanged: true`** with zero tools. Harmless; Phase 1 decides whether to keep it.
+8. **Tests may import Pramaan's test helpers** (`tests/engine/*`, `tests/export/read-export.ts`,
    `scripts/test-data/*`), as SPEC §13 requires; `src/` may import only the §2.2 list.
 
 ## 5. Decisions made
