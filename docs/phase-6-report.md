@@ -84,7 +84,7 @@ Not edited, as the rules say; each needs your word.
 - D2 One release job per publish step, each with an owner approval, rather than one approval for the run.
 - D3 The README keeps `@1` (right from 1.0.0); tests substitute the tarball. The plugin pin and the Dockerfile argument name the exact rc.
 - D4 `--root` accepts several folders after one option (needed for `.mcpb`).
-- D5 Security fixes limited to the two findings; the zip pre-scan hardening is proposed, not built (it changes which files are readable).
+- D5 Security fixes limited to the findings listed in §3; the zip pre-scan hardening is proposed, not built (it changes which files are readable).
 - D6 Pre-releases use dist-tag `next`; `latest` only moves at 1.0.0.
 
 ## 7. Open questions for you
