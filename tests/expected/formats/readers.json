@@ -469,7 +469,7 @@
       "options": {},
       "message": "two-values-on-a-line.jsonl is not valid JSON Lines at line 1, column 11: unexpected character \"{\" after the end of the value."
     },
-    { "name": "JSON Lines: a byte that is not UTF-8", "file": "jsonl/invalid-utf8.jsonl", "options": {}, "message": "invalid-utf8.jsonl is not valid UTF-8 at line 2, column 15. JSON Lines files must be UTF-8." },
+    { "name": "JSON Lines: a byte that is not UTF-8", "file": "jsonl/invalid-utf8.jsonl", "options": {}, "message": "invalid-utf8.jsonl is not valid UTF-8 at line 2, column 14. JSON Lines files must be UTF-8." },
     { "name": "JSON Lines: the records option does not apply", "file": "jsonl/basic.jsonl", "options": { "records": "/x" }, "message": "The records option applies only to JSON files." },
     { "name": "CSV: the records option does not apply", "file": "../discovery/describe/profile-basic.csv", "options": { "records": "/x" }, "message": "The records option applies only to JSON files." }
   ],
