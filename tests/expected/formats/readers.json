@@ -1,0 +1,483 @@
+{
+  "_note": "Phase 3, Format readers suite (SPEC §6.1, §6.4, §6.5, §13). Written by hand from SPEC §6.1 (the reader rules), §6.4 (JSON) and §6.5 (JSON Lines), before the readers existed, for the files that scripts/make-format-data.mjs writes into tests/data/formats/. A cell is [\"text\", s], [\"number\", n, display], [\"boolean\", b] or [\"blank\"]; a data row has one cell per header; row 1 of the table is the header row, so data row i is Pramaan row i + 1. `locations` are in each data row's format terms (SPEC §8.5): `record N (pointer)` is the 1-based record number and the RFC 6901 pointer of the record (0-based index). `columnStats` gives, per column in header order, the members that hold JSON null and the records that lack the member (SPEC §6.4). `duplicateMembers` lists member names used twice in one object, with the number of records that do so. `recordsFrom.how` is one of: top-level array, records option, found within two levels, single object. Decisions taken where SPEC leaves room are in docs/phase-3-report.md §5 (D1 to D12): an empty JSON object member becomes the text {} and an empty array the text []; a number that a 64-bit float cannot hold exactly is kept as text as written (its significant digits must equal those of the shortest text that gives the same double); -0 reads as the number 0 with display text -0; numbers inside an array stay as written; a string \"\" is the text \"\" (as SPEC §6.4 says, string is text).",
+  "cases": [
+    {
+      "name": "array of objects: types, null, missing members, column order first seen",
+      "file": "json/basic.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "name", "amount", "active", "joined", "note", "nickname"],
+        "rows": [
+          [["number", 1, "1"], ["text", "Asha"], ["number", 1250.5, "1250.50"], ["boolean", true], ["text", "2027-03-15"], ["blank"], ["blank"]],
+          [["number", 2, "2"], ["text", "Ravi"], ["number", 20, "20"], ["boolean", false], ["text", "2027-03-16"], ["blank"], ["text", "R"]],
+          [["number", 3, "3"], ["text", "Meena"], ["number", 0.1, "0.1"], ["boolean", true], ["text", ""], ["text", "gift"], ["blank"]]
+        ],
+        "locations": ["record 1 (/0)", "record 2 (/1)", "record 3 (/2)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 3 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "name", "nulls": 0, "missing": 0 },
+          { "header": "amount", "nulls": 0, "missing": 0 },
+          { "header": "active", "nulls": 0, "missing": 0 },
+          { "header": "joined", "nulls": 0, "missing": 0 },
+          { "header": "note", "nulls": 1, "missing": 1 },
+          { "header": "nickname", "nulls": 0, "missing": 2 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "nested objects are flattened with dots; an empty object is the text {}; a null object is blank",
+      "file": "json/nested.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "customer.id", "customer.name.first", "customer.name.last", "meta", "extra", "meta.v", "extra.k", "customer"],
+        "rows": [
+          [["number", 1, "1"], ["number", 7, "7"], ["text", "Asha"], ["text", "Rao"], ["text", "{}"], ["blank"], ["blank"], ["blank"], ["blank"]],
+          [["number", 2, "2"], ["number", 8, "8"], ["blank"], ["blank"], ["blank"], ["blank"], ["number", 1, "1"], ["boolean", true], ["blank"]],
+          [["number", 3, "3"], ["blank"], ["blank"], ["blank"], ["blank"], ["blank"], ["blank"], ["blank"], ["blank"]]
+        ],
+        "locations": ["record 1 (/0)", "record 2 (/1)", "record 3 (/2)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 3 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "customer.id", "nulls": 0, "missing": 1 },
+          { "header": "customer.name.first", "nulls": 0, "missing": 2 },
+          { "header": "customer.name.last", "nulls": 0, "missing": 2 },
+          { "header": "meta", "nulls": 0, "missing": 2 },
+          { "header": "extra", "nulls": 1, "missing": 2 },
+          { "header": "meta.v", "nulls": 0, "missing": 2 },
+          { "header": "extra.k", "nulls": 0, "missing": 2 },
+          { "header": "customer", "nulls": 1, "missing": 2 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "arrays become compact JSON text with object members sorted by name; array order and number text are kept",
+      "file": "json/arrays.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "tags", "items", "empty", "n"],
+        "rows": [
+          [["number", 1, "1"], ["text", "[\"b\",\"a\"]"], ["text", "[{\"x\":1.0,\"y\":2},{\"x\":1}]"], ["text", "[]"], ["blank"]],
+          [["number", 2, "2"], ["text", "[\"b\",\"a\"]"], ["text", "[{\"x\":1.0,\"y\":2},{\"x\":1}]"], ["text", "[]"], ["text", "[1,2.50,true,null,\"é\"]"]]
+        ],
+        "locations": ["record 1 (/0)", "record 2 (/1)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 2 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "tags", "nulls": 0, "missing": 0 },
+          { "header": "items", "nulls": 0, "missing": 0 },
+          { "header": "empty", "nulls": 0, "missing": 0 },
+          { "header": "n", "nulls": 0, "missing": 1 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "record finding: the one array of objects within two levels is used, and the result says which",
+      "file": "json/wrapped-level2.json",
+      "options": {},
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 1, "1"]], [["number", 2, "2"]]],
+        "locations": ["record 1 (/data/orders/0)", "record 2 (/data/orders/1)"],
+        "recordsFrom": { "pointer": "/data/orders", "how": "found within two levels", "records": 2 },
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "record finding: an array one level down",
+      "file": "json/wrapped-level1.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "v"],
+        "rows": [[["number", 1, "1"], ["text", "x"]]],
+        "locations": ["record 1 (/orders/0)"],
+        "recordsFrom": { "pointer": "/orders", "how": "found within two levels", "records": 1 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "v", "nulls": 0, "missing": 0 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "the records option names the array when the file holds several",
+      "file": "json/two-arrays.json",
+      "options": { "records": "/refunds" },
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 9, "9"]]],
+        "locations": ["record 1 (/refunds/0)"],
+        "recordsFrom": { "pointer": "/refunds", "how": "records option", "records": 1 },
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "the records option reaches an array two levels down",
+      "file": "json/two-arrays.json",
+      "options": { "records": "/nested/items" },
+      "expect": {
+        "headers": ["k"],
+        "rows": [[["number", 1, "1"]]],
+        "locations": ["record 1 (/nested/items/0)"],
+        "recordsFrom": { "pointer": "/nested/items", "how": "records option", "records": 1 },
+        "columnStats": [{ "header": "k", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "the records option is an RFC 6901 pointer: ~1 is / and ~0 is ~",
+      "file": "json/pointer-escapes.json",
+      "options": { "records": "/a~1b/c~0d" },
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 1, "1"]]],
+        "locations": ["record 1 (/a~1b/c~0d/0)"],
+        "recordsFrom": { "pointer": "/a~1b/c~0d", "how": "records option", "records": 1 },
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "a single object with no array of objects is one record",
+      "file": "json/single-object.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "name", "tags"],
+        "rows": [[["number", 1, "1"], ["text", "Asha"], ["text", "[\"a\"]"]]],
+        "locations": ["record 1"],
+        "recordsFrom": { "pointer": "", "how": "single object", "records": 1 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "name", "nulls": 0, "missing": 0 },
+          { "header": "tags", "nulls": 0, "missing": 0 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "lossless numbers: display text as written; what a 64-bit float cannot hold exactly stays text",
+      "file": "json/lossless.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"],
+        "rows": [
+          [
+            ["text", "1234567890123456789"],
+            ["text", "9007199254740993"],
+            ["number", 9007199254740992, "9007199254740992"],
+            ["text", "1e400"],
+            ["number", 0.1, "0.1"],
+            ["number", 1250.5, "1250.50"],
+            ["number", 0, "-0"],
+            ["number", 1000, "1E3"],
+            ["text", "12345678901234567890.5"],
+            ["number", 0.30000000000000004, "0.30000000000000004"],
+            ["number", 1.5e-7, "1.5e-7"],
+            ["number", 100000000000000000000, "100000000000000000000"],
+            ["text", "1e-400"],
+            ["text", "123456789.123456789"]
+          ]
+        ],
+        "locations": ["record 1 (/0)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 1 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "a", "nulls": 0, "missing": 0 },
+          { "header": "b", "nulls": 0, "missing": 0 },
+          { "header": "c", "nulls": 0, "missing": 0 },
+          { "header": "d", "nulls": 0, "missing": 0 },
+          { "header": "e", "nulls": 0, "missing": 0 },
+          { "header": "f", "nulls": 0, "missing": 0 },
+          { "header": "g", "nulls": 0, "missing": 0 },
+          { "header": "h", "nulls": 0, "missing": 0 },
+          { "header": "i", "nulls": 0, "missing": 0 },
+          { "header": "j", "nulls": 0, "missing": 0 },
+          { "header": "k", "nulls": 0, "missing": 0 },
+          { "header": "l", "nulls": 0, "missing": 0 },
+          { "header": "m", "nulls": 0, "missing": 0 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "a member used twice in one object: the last value is used, at the first member's place, and it is reported",
+      "file": "json/duplicate-members.json",
+      "options": {},
+      "expect": {
+        "headers": ["id", "v", "w", "obj.p"],
+        "rows": [
+          [["number", 1, "1"], ["text", "second"], ["number", 1, "1"], ["number", 2, "2"]],
+          [["number", 2, "2"], ["text", "x"], ["blank"], ["blank"]]
+        ],
+        "locations": ["record 1 (/0)", "record 2 (/1)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 2 },
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "v", "nulls": 0, "missing": 0 },
+          { "header": "w", "nulls": 0, "missing": 1 },
+          { "header": "obj.p", "nulls": 0, "missing": 1 }
+        ],
+        "duplicateMembers": [
+          { "name": "v", "records": 1 },
+          { "name": "obj.p", "records": 1 }
+        ]
+      }
+    },
+    {
+      "name": "two members that flatten to the same name give a repeated header",
+      "file": "json/repeated-header.json",
+      "options": {},
+      "expect": {
+        "headers": ["a.b", "a.b", "c"],
+        "rows": [[["number", 1, "1"], ["number", 2, "2"], ["number", 3, "3"]]],
+        "locations": ["record 1 (/0)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 1 },
+        "columnStats": [
+          { "header": "a.b", "nulls": 0, "missing": 0 },
+          { "header": "a.b", "nulls": 0, "missing": 0 },
+          { "header": "c", "nulls": 0, "missing": 0 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "a UTF-8 byte order mark is removed",
+      "file": "json/bom.json",
+      "options": {},
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 1, "1"]]],
+        "locations": ["record 1 (/0)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 1 },
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "strings keep their text: UTF-8 characters, \\u escapes, a surrogate pair, a newline, and no Unicode normalisation",
+      "file": "json/unicode.json",
+      "options": {},
+      "expect": {
+        "headers": ["name", "esc", "emoji", "slash", "decomposed"],
+        "rows": [[["text", "Zoë"], ["text", "café"], ["text", "😀"], ["text", "a/b\n"], ["text", "Cafe\u0301"]]],
+        "locations": ["record 1 (/0)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 1 },
+        "columnStats": [
+          { "header": "name", "nulls": 0, "missing": 0 },
+          { "header": "esc", "nulls": 0, "missing": 0 },
+          { "header": "emoji", "nulls": 0, "missing": 0 },
+          { "header": "slash", "nulls": 0, "missing": 0 },
+          { "header": "decomposed", "nulls": 0, "missing": 0 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "an empty array has no headers and no rows",
+      "file": "json/empty-array.json",
+      "options": {},
+      "expect": {
+        "headers": [],
+        "rows": [],
+        "locations": [],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 0 },
+        "columnStats": [],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "records with no members have no headers and empty rows",
+      "file": "json/empty-objects.json",
+      "options": {},
+      "expect": {
+        "headers": [],
+        "rows": [[], []],
+        "locations": ["record 1 (/0)", "record 2 (/1)"],
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 2 },
+        "columnStats": [],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "an empty object is one record with no members",
+      "file": "json/empty-object.json",
+      "options": {},
+      "expect": {
+        "headers": [],
+        "rows": [[]],
+        "locations": ["record 1"],
+        "recordsFrom": { "pointer": "", "how": "single object", "records": 1 },
+        "columnStats": [],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "JSON Lines: blank lines are skipped, line numbers are the locations, null and missing are counted",
+      "file": "jsonl/basic.jsonl",
+      "options": {},
+      "expect": {
+        "headers": ["id", "name", "amount", "note"],
+        "rows": [
+          [["number", 1, "1"], ["text", "Asha"], ["number", 1250.5, "1250.50"], ["blank"]],
+          [["number", 2, "2"], ["text", "Ravi"], ["blank"], ["blank"]],
+          [["number", 3, "3"], ["text", "Meena"], ["number", 0, "0"], ["blank"]]
+        ],
+        "locations": ["line 1", "line 3", "line 5"],
+        "recordsFrom": null,
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "name", "nulls": 0, "missing": 0 },
+          { "header": "amount", "nulls": 0, "missing": 1 },
+          { "header": "note", "nulls": 1, "missing": 2 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "JSON Lines: CRLF line ends",
+      "file": "jsonl/crlf.jsonl",
+      "options": {},
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 1, "1"]], [["number", 2, "2"]]],
+        "locations": ["line 1", "line 2"],
+        "recordsFrom": null,
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "JSON Lines: no newline after the last line",
+      "file": "jsonl/no-final-newline.jsonl",
+      "options": {},
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 1, "1"]], [["number", 2, "2"]]],
+        "locations": ["line 1", "line 2"],
+        "recordsFrom": null,
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "JSON Lines: a UTF-8 byte order mark is removed",
+      "file": "jsonl/bom.jsonl",
+      "options": {},
+      "expect": {
+        "headers": ["id"],
+        "rows": [[["number", 1, "1"]], [["number", 2, "2"]]],
+        "locations": ["line 1", "line 2"],
+        "recordsFrom": null,
+        "columnStats": [{ "header": "id", "nulls": 0, "missing": 0 }],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "JSON Lines: nested members and arrays are read as in JSON; a column first seen on line 2 comes last",
+      "file": "jsonl/nested.jsonl",
+      "options": {},
+      "expect": {
+        "headers": ["id", "customer.id", "tags", "customer.name"],
+        "rows": [
+          [["number", 1, "1"], ["number", 7, "7"], ["text", "[\"b\",\"a\"]"], ["blank"]],
+          [["number", 2, "2"], ["number", 8, "8"], ["text", "[]"], ["text", "Ravi"]]
+        ],
+        "locations": ["line 1", "line 2"],
+        "recordsFrom": null,
+        "columnStats": [
+          { "header": "id", "nulls": 0, "missing": 0 },
+          { "header": "customer.id", "nulls": 0, "missing": 0 },
+          { "header": "tags", "nulls": 0, "missing": 0 },
+          { "header": "customer.name", "nulls": 0, "missing": 1 }
+        ],
+        "duplicateMembers": []
+      }
+    },
+    {
+      "name": "JSON Lines: an empty file has no records",
+      "file": "jsonl/empty.jsonl",
+      "options": {},
+      "expect": { "headers": [], "rows": [], "locations": [], "recordsFrom": null, "columnStats": [], "duplicateMembers": [] }
+    },
+    {
+      "name": "JSON Lines: a file of blank lines has no records",
+      "file": "jsonl/blank-only.jsonl",
+      "options": {},
+      "expect": { "headers": [], "rows": [], "locations": [], "recordsFrom": null, "columnStats": [], "duplicateMembers": [] }
+    }
+  ],
+  "errors": [
+    { "name": "trailing comma", "file": "json/invalid-trailing-comma.json", "options": {}, "message": "invalid-trailing-comma.json is not valid JSON at line 3, column 1: unexpected character \"]\"." },
+    { "name": "unterminated array", "file": "json/invalid-unterminated.json", "options": {}, "message": "invalid-unterminated.json is not valid JSON at line 2, column 10: unexpected end of file." },
+    { "name": "empty file", "file": "json/invalid-empty.json", "options": {}, "message": "invalid-empty.json is not valid JSON at line 1, column 1: unexpected end of file." },
+    { "name": "blank file", "file": "json/invalid-blank.json", "options": {}, "message": "invalid-blank.json is not valid JSON at line 3, column 1: unexpected end of file." },
+    { "name": "a number with a leading zero", "file": "json/invalid-leading-zero.json", "options": {}, "message": "invalid-leading-zero.json is not valid JSON at line 1, column 10: unexpected character \"1\"." },
+    { "name": "NaN", "file": "json/invalid-nan.json", "options": {}, "message": "invalid-nan.json is not valid JSON at line 1, column 8: unexpected character \"N\"." },
+    { "name": "single-quoted member name", "file": "json/invalid-single-quotes.json", "options": {}, "message": "invalid-single-quotes.json is not valid JSON at line 1, column 3: unexpected character \"'\"." },
+    { "name": "a raw line feed in a string", "file": "json/invalid-control-char.json", "options": {}, "message": "invalid-control-char.json is not valid JSON at line 1, column 17: raw control character U+000A in a string." },
+    { "name": "an invalid escape", "file": "json/invalid-escape.json", "options": {}, "message": "invalid-escape.json is not valid JSON at line 1, column 4: invalid escape sequence \"\\q\"." },
+    { "name": "an invalid \\u escape", "file": "json/invalid-unicode-escape.json", "options": {}, "message": "invalid-unicode-escape.json is not valid JSON at line 1, column 3: invalid \\u escape." },
+    { "name": "content after the value", "file": "json/invalid-trailing-content.json", "options": {}, "message": "invalid-trailing-content.json is not valid JSON at line 1, column 13: unexpected character \"x\" after the end of the value." },
+    { "name": "JSON Lines content in a .json file", "file": "json/jsonl-in-json.json", "options": {}, "message": "jsonl-in-json.json is not valid JSON at line 2, column 1: unexpected character \"{\" after the end of the value." },
+    { "name": "nested more than 256 levels", "file": "json/deep.json", "options": {}, "message": "deep.json is not valid JSON at line 1, column 257: nested more than 256 levels deep." },
+    { "name": "a byte that is not UTF-8", "file": "json/invalid-utf8.json", "options": {}, "message": "invalid-utf8.json is not valid UTF-8 at line 1, column 15. JSON files must be UTF-8." },
+    { "name": "a UTF-16 file", "file": "json/utf16le.json", "options": {}, "message": "utf16le.json is not valid UTF-8 at line 1, column 1. JSON files must be UTF-8." },
+    { "name": "the top level is a number", "file": "json/scalar-root.json", "options": {}, "message": "scalar-root.json: the top level is a number, so there are no records. A JSON file holds an array of objects, or an object that holds one." },
+    { "name": "an array of numbers", "file": "json/array-of-scalars.json", "options": {}, "message": "array-of-scalars.json: record 1 (/0) is not a JSON object." },
+    { "name": "a null record", "file": "json/mixed-records.json", "options": {}, "message": "mixed-records.json: record 2 (/1) is not a JSON object." },
+    {
+      "name": "several arrays of objects and no records option",
+      "file": "json/two-arrays.json",
+      "options": {},
+      "message": "two-arrays.json holds more than one array of objects, so the records option must say which: /orders (2 records), /refunds (1 record), /nested/items (1 record)."
+    },
+    { "name": "a records option that is not a pointer", "file": "json/basic.json", "options": { "records": "orders" }, "message": "The records option must be a valid JSON Pointer, such as \"/data/orders\"; got \"orders\"." },
+    { "name": "a pointer with a bad escape", "file": "json/basic.json", "options": { "records": "/a~2" }, "message": "The records option must be a valid JSON Pointer, such as \"/data/orders\"; got \"/a~2\"." },
+    {
+      "name": "a pointer that finds nothing",
+      "file": "json/wrapped-level2.json",
+      "options": { "records": "/nope" },
+      "message": "wrapped-level2.json: the records pointer /nope finds nothing. Arrays of objects in the file: /data/orders (2 records)."
+    },
+    {
+      "name": "a pointer past the end of an array",
+      "file": "json/wrapped-level2.json",
+      "options": { "records": "/data/orders/5" },
+      "message": "wrapped-level2.json: the records pointer /data/orders/5 finds nothing. Arrays of objects in the file: /data/orders (2 records)."
+    },
+    {
+      "name": "a pointer that finds nothing in a file with no array of objects",
+      "file": "json/single-object.json",
+      "options": { "records": "/x" },
+      "message": "single-object.json: the records pointer /x finds nothing. The file holds no array of objects."
+    },
+    { "name": "a pointer to a string", "file": "json/wrapped-level2.json", "options": { "records": "/status" }, "message": "wrapped-level2.json: the records pointer /status points to a string, not an array of objects." },
+    { "name": "a pointer to a number", "file": "json/wrapped-level2.json", "options": { "records": "/data/count" }, "message": "wrapped-level2.json: the records pointer /data/count points to a number, not an array of objects." },
+    { "name": "a pointer to an object", "file": "json/wrapped-level2.json", "options": { "records": "/data" }, "message": "wrapped-level2.json: the records pointer /data points to an object, not an array of objects." },
+    { "name": "a pointer to an array of strings", "file": "json/wrapped-level2.json", "options": { "records": "/links" }, "message": "wrapped-level2.json: record 1 (/links/0) is not a JSON object." },
+    { "name": "JSON Lines: an invalid line", "file": "jsonl/invalid-line.jsonl", "options": {}, "message": "invalid-line.jsonl is not valid JSON Lines at line 2, column 10: unexpected character \"}\"." },
+    { "name": "JSON Lines: a line that is not an object", "file": "jsonl/not-object.jsonl", "options": {}, "message": "not-object.jsonl: line 2 is not a JSON object." },
+    {
+      "name": "JSON Lines: two values on one line",
+      "file": "jsonl/two-values-on-a-line.jsonl",
+      "options": {},
+      "message": "two-values-on-a-line.jsonl is not valid JSON Lines at line 1, column 11: unexpected character \"{\" after the end of the value."
+    },
+    { "name": "JSON Lines: a byte that is not UTF-8", "file": "jsonl/invalid-utf8.jsonl", "options": {}, "message": "invalid-utf8.jsonl is not valid UTF-8 at line 2, column 15. JSON Lines files must be UTF-8." },
+    { "name": "JSON Lines: the records option does not apply", "file": "jsonl/basic.jsonl", "options": { "records": "/x" }, "message": "The records option applies only to JSON files." },
+    { "name": "CSV: the records option does not apply", "file": "../discovery/describe/profile-basic.csv", "options": { "records": "/x" }, "message": "The records option applies only to JSON files." }
+  ],
+  "numbers": {
+    "_note": "How a JSON number is read (SPEC §6.4): a number whose significant digits equal those of the shortest text that gives the same 64-bit float is a number with display text as written; any other (too many digits, out of range) is text as written. Each pair is the text as written and what it becomes: \"number\" or \"text\".",
+    "cases": [
+      ["0", "number"], ["-0", "number"], ["1", "number"], ["-12.5", "number"], ["1250.50", "number"], ["0.10", "number"], ["100.00", "number"], ["1e3", "number"], ["1E+3", "number"], ["1.5e-7", "number"], ["0.30000000000000004", "number"], ["9007199254740992", "number"], ["100000000000000000000", "number"], ["123456789012345", "number"],
+      ["9007199254740993", "text"], ["1234567890123456789", "text"], ["12345678901234567890.5", "text"], ["1e400", "text"], ["-1e400", "text"], ["1e-400", "text"], ["0.1000000000000000055511151231257827", "text"], ["123456789.123456789", "text"]
+    ]
+  }
+}

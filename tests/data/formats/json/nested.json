@@ -1,0 +1,5 @@
+[
+  {"id": 1, "customer": {"id": 7, "name": {"first": "Asha", "last": "Rao"}}, "meta": {}, "extra": null},
+  {"id": 2, "customer": {"id": 8}, "meta": {"v": 1}, "extra": {"k": true}},
+  {"id": 3, "customer": null}
+]

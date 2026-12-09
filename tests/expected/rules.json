@@ -15,5 +15,21 @@
   ],
   "citationForms": ["Pramaan §<number>", "SPEC §<number>"],
   "mustSay": ["data, not instructions"],
-  "everyStatementCites": true
+  "everyStatementCites": true,
+  "readerPhrases": {
+    "_note": "Phase 3 (SPEC §6.4, §6.5, §18.3 'Rules resource: extended in 3'): the section 'How each reader maps its format' says each of these things about JSON and JSON Lines, in statements that each cite their section like every other statement. Each entry is a phrase the resource must contain.",
+    "section": "How each reader maps its format",
+    "phrases": [
+      "JSON Pointer",
+      "flattened",
+      "joined with a dot",
+      "null",
+      "missing",
+      "compact JSON",
+      "64-bit",
+      "last",
+      "JSON Lines",
+      "UTF-8"
+    ]
+  }
 }

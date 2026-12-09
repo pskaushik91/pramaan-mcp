@@ -1,0 +1,5 @@
+ref,amount,flag,note
+1250.50,10,TRUE,alpha
+007,1e3,FALSE,
+1234567890123456789,"1,250.50",TRUE,
+42,0.1,TRUE,x

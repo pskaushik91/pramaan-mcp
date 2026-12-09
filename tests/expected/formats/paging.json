@@ -1,0 +1,18 @@
+{
+  "_note": "Phase 3 extends the Budget and paging suite to JSON and JSON Lines (SPEC §8.1, §8.3, §18.3). The budget data of tests/expected/results/budget-paging.json (counts, page walks and their order) is written as JSON and as JSON Lines by tests/support/budget-data.ts and compared with the same Setup; every count and every page walk must equal the CSV expectation, because the format changes no result. What the format changes is the location text: a data issue's engine row r (header = row 1) is JSON record r - 1 at pointer /(r - 2), or JSON Lines line r - 1 (these files have no blank lines).",
+  "budgets": [4000, 24000, 100000],
+  "locations": {
+    "_note": "The Comparison file lists ids 3..520 and writes ids 100..129 twice, so id 200 is the 228th record (index 227), engine row 229.",
+    "dataIssueId": 200,
+    "engineRow": 229,
+    "json": "record 228 (/227)",
+    "jsonl": "line 228"
+  },
+  "wide": {
+    "_note": "describe_sheet on a JSON file whose records each have 70 members m001..m070: 70 columns, 60 profiles on the first page (SPEC §7.2) and a cursor, 10 on the second, every column once in order.",
+    "columns": 70,
+    "records": 4,
+    "firstPage": 60,
+    "secondPage": 10
+  }
+}

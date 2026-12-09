@@ -1,0 +1,7 @@
+id	customer	amount	placed_on	active	note
+A-001	Asha	100	2027-03-15	TRUE	first
+A-002	Ravi	260.50	2027-03-15	FALSE	
+A-003	Meena	75.00	2027-03-17	TRUE	gift
+A-005	Dev	300	2027-03-17	TRUE	rush
+A-006	Tara	10	2027-03-18	TRUE	N/A
+A-007	Sunil	40	2027-03-19	TRUE	new

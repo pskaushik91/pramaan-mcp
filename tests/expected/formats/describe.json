@@ -1,0 +1,160 @@
+{
+  "_note": "Phase 3: describe_sheet on JSON and JSON Lines (SPEC §7.2, §6.4). Written by hand from SPEC §7.2 and the engine's reading of values (Pramaan §8.1 to §8.4), for the files in tests/data/formats/. `column` is the member path as a relative JSON Pointer (RFC 6901), which tells a flattened name from a member that contains a dot. A boolean is read by the engine as the text TRUE or FALSE, so it counts as text; a JSON null, a missing member and a placeholder are blanks; \"\" is blank text and counts as a blank. `nulls` and `missing` are the counts of SPEC §6.4 and are given for JSON and JSON Lines only.",
+  "cases": {
+    "basic.json": {
+      "file": "tests/data/formats/json/basic.json",
+      "options": {},
+      "expect": {
+        "format": "json",
+        "sheet": "basic",
+        "tables": ["basic"],
+        "dataRows": 3,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 3 },
+        "duplicateMembers": [],
+        "textContains": ["Format: json", "Records: the top-level array (3 records)"],
+        "columns": [
+          { "column": "/id", "header": "id", "profile": { "nonBlank": 3, "distinct": 3, "unique": true, "numbers": 3, "dates": 0, "text": 0, "blanks": 0, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 0, "missing": 0, "examples": ["1", "2", "3"] } },
+          { "column": "/name", "header": "name", "profile": { "nonBlank": 3, "distinct": 3, "unique": true, "numbers": 0, "dates": 0, "text": 3, "blanks": 0, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 0, "missing": 0, "examples": ["Asha", "Ravi", "Meena"] } },
+          { "column": "/amount", "header": "amount", "profile": { "nonBlank": 3, "distinct": 3, "unique": true, "numbers": 3, "dates": 0, "text": 0, "blanks": 0, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 0, "missing": 0, "examples": ["1250.50", "20", "0.1"] } },
+          { "column": "/active", "header": "active", "profile": { "nonBlank": 3, "distinct": 2, "unique": false, "numbers": 0, "dates": 0, "text": 3, "blanks": 0, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 0, "missing": 0, "examples": ["TRUE", "FALSE"] } },
+          { "column": "/joined", "header": "joined", "profile": { "nonBlank": 2, "distinct": 2, "unique": true, "numbers": 0, "dates": 2, "text": 0, "blanks": 1, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 0, "missing": 0, "examples": ["2027-03-15", "2027-03-16"] } },
+          { "column": "/note", "header": "note", "profile": { "nonBlank": 1, "distinct": 1, "unique": true, "numbers": 0, "dates": 0, "text": 1, "blanks": 2, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 1, "missing": 1, "examples": ["gift"] } },
+          { "column": "/nickname", "header": "nickname", "profile": { "nonBlank": 1, "distinct": 1, "unique": true, "numbers": 0, "dates": 0, "text": 1, "blanks": 2, "errors": 0, "longNumbers": false, "timeOfDay": false, "nulls": 0, "missing": 2, "examples": ["R"] } }
+        ]
+      }
+    },
+    "nested.json": {
+      "file": "tests/data/formats/json/nested.json",
+      "options": {},
+      "expect": {
+        "format": "json",
+        "sheet": "nested",
+        "tables": ["nested"],
+        "dataRows": 3,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 3 },
+        "duplicateMembers": [],
+        "textContains": [],
+        "headersAndPaths": [
+          ["id", "/id"],
+          ["customer.id", "/customer/id"],
+          ["customer.name.first", "/customer/name/first"],
+          ["customer.name.last", "/customer/name/last"],
+          ["meta", "/meta"],
+          ["extra", "/extra"],
+          ["meta.v", "/meta/v"],
+          ["extra.k", "/extra/k"],
+          ["customer", "/customer"]
+        ],
+        "nullsAndMissing": [[0, 0], [0, 1], [0, 2], [0, 2], [0, 2], [1, 2], [0, 2], [0, 2], [1, 2]]
+      }
+    },
+    "wrapped-level2.json": {
+      "file": "tests/data/formats/json/wrapped-level2.json",
+      "options": {},
+      "expect": {
+        "format": "json",
+        "sheet": "wrapped-level2",
+        "tables": ["wrapped-level2"],
+        "dataRows": 2,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "/data/orders", "how": "found within two levels", "records": 2 },
+        "duplicateMembers": [],
+        "textContains": ["Records: /data/orders (found within two levels, 2 records)"],
+        "headersAndPaths": [["id", "/id"]],
+        "nullsAndMissing": [[0, 0]]
+      }
+    },
+    "records option": {
+      "file": "tests/data/formats/json/two-arrays.json",
+      "options": { "records": "/refunds" },
+      "expect": {
+        "format": "json",
+        "sheet": "two-arrays",
+        "tables": ["two-arrays"],
+        "dataRows": 1,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "/refunds", "how": "records option", "records": 1 },
+        "duplicateMembers": [],
+        "textContains": ["Records: /refunds (records option, 1 record)"],
+        "headersAndPaths": [["id", "/id"]],
+        "nullsAndMissing": [[0, 0]]
+      }
+    },
+    "single object": {
+      "file": "tests/data/formats/json/single-object.json",
+      "options": {},
+      "expect": {
+        "format": "json",
+        "sheet": "single-object",
+        "tables": ["single-object"],
+        "dataRows": 1,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "", "how": "single object", "records": 1 },
+        "duplicateMembers": [],
+        "textContains": ["Records: the single object (1 record)"],
+        "headersAndPaths": [["id", "/id"], ["name", "/name"], ["tags", "/tags"]],
+        "nullsAndMissing": [[0, 0], [0, 0], [0, 0]]
+      }
+    },
+    "duplicate-members.json": {
+      "file": "tests/data/formats/json/duplicate-members.json",
+      "options": {},
+      "expect": {
+        "format": "json",
+        "sheet": "duplicate-members",
+        "tables": ["duplicate-members"],
+        "dataRows": 2,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 2 },
+        "duplicateMembers": [{ "name": "v", "records": 1 }, { "name": "obj.p", "records": 1 }],
+        "textContains": ["Member names used twice in an object (the last value is used): v (1 record), obj.p (1 record)"],
+        "headersAndPaths": [["id", "/id"], ["v", "/v"], ["w", "/w"], ["obj.p", "/obj/p"]],
+        "nullsAndMissing": [[0, 0], [0, 0], [0, 1], [0, 1]]
+      }
+    },
+    "repeated headers": {
+      "file": "tests/data/formats/json/repeated-header.json",
+      "options": {},
+      "expect": {
+        "format": "json",
+        "sheet": "repeated-header",
+        "tables": ["repeated-header"],
+        "dataRows": 1,
+        "delimiter": null,
+        "recordsFrom": { "pointer": "", "how": "top-level array", "records": 1 },
+        "duplicateMembers": [],
+        "textContains": ["(repeated header)"],
+        "headersAndPaths": [["a.b", "/a.b"], ["a.b", "/a/b"], ["c", "/c"]],
+        "repeatedHeaders": [true, true, false],
+        "nullsAndMissing": [[0, 0], [0, 0], [0, 0]]
+      }
+    },
+    "basic.jsonl": {
+      "file": "tests/data/formats/jsonl/basic.jsonl",
+      "options": {},
+      "expect": {
+        "format": "jsonl",
+        "sheet": "basic",
+        "tables": ["basic"],
+        "dataRows": 3,
+        "delimiter": null,
+        "recordsFrom": null,
+        "duplicateMembers": [],
+        "textContains": ["Format: jsonl"],
+        "headersAndPaths": [["id", "/id"], ["name", "/name"], ["amount", "/amount"], ["note", "/note"]],
+        "nullsAndMissing": [[0, 0], [0, 0], [0, 1], [1, 2]]
+      }
+    }
+  },
+  "longNumbers": {
+    "_note": "lossless.json: a number held as a number shows as long when it has more than 15 digits or is written in scientific notation (the Phase 1 rule, Pramaan §6.8); a number kept as text is not a number cell, so it is not flagged.",
+    "file": "tests/data/formats/json/lossless.json",
+    "columns": { "id": false, "a": false, "b": true, "c": false, "d": false, "e": false, "g": true, "h": false, "k": true, "l": false, "m": false }
+  },
+  "errors": [
+    { "name": "an invalid JSON file is refused with its line and column", "file": "tests/data/formats/json/invalid-trailing-comma.json", "options": {}, "message": "invalid-trailing-comma.json is not valid JSON at line 3, column 1: unexpected character \"]\"." },
+    { "name": "several arrays and no records option", "file": "tests/data/formats/json/two-arrays.json", "options": {}, "message": "two-arrays.json holds more than one array of objects, so the records option must say which: /orders (2 records), /refunds (1 record), /nested/items (1 record)." }
+  ]
+}

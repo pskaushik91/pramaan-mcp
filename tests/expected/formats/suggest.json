@@ -1,0 +1,91 @@
+{
+  "_note": "Phase 3: suggest_setup on JSON and JSON Lines (SPEC §7.3, §6.4). Written by hand from SPEC §7.3 and the decisions D1 to D11 of docs/phase-1-report.md §5, for the files in tests/data/formats/suggest/, never by running the code. Coverage is keys found on both sides over the keys of both sides together. Ranking inside tier 0 (D3): coverage to the nearest 5%, then an identifier-like name, then fewer columns, then Comparison column order. The proposed Setup repeats the records option the server found (SPEC §6.4: the result says which array was used), so the Setup that runs is exactly what was read.",
+  "cases": {
+    "json-with-wrapped-array-against-json-lines": {
+      "comparison": { "file": "tests/data/formats/suggest/s1/data.json" },
+      "reference": { "file": "tests/data/formats/suggest/s1/data.jsonl" },
+      "_why": "Comparison headers: id, customer.id, total (the array at /data/orders is the only array of objects within two levels). Reference headers are the same. All three are paired. id and customer.id are unique on both sides with all three keys found on both (coverage 1.0); total is unique on both sides but its values differ in one row: found 2 (10.5, 30), only in Comparison 1 (20), only in Reference 1 (25), coverage 2/4 = 0.5, still tier 0 (D2). id and customer.id tie on coverage and both look like identifiers (D3: `id`, and `customer.id` whose last word is id), and on column count, so Comparison column order puts id first.",
+      "expect": {
+        "setupComparisonRecords": "/data/orders",
+        "setupReferenceRecords": null,
+        "keyPairs": [{ "comparison": "id", "reference": "id" }],
+        "comparePairs": [
+          { "comparison": "customer.id", "reference": "customer.id" },
+          { "comparison": "total", "reference": "total" }
+        ],
+        "confidence": "high",
+        "reasons": [{ "code": "key_unique_both" }, { "code": "coverage_high" }],
+        "key": {
+          "rows": { "comparison": 3, "reference": 3 },
+          "duplicateKeys": { "comparison": 0, "reference": 0 },
+          "blankKeys": { "comparison": 0, "reference": 0 },
+          "foundOnBoth": 3,
+          "onlyInComparison": 0,
+          "onlyInReference": 0,
+          "coverage": 1.0
+        },
+        "alternatives": [
+          {
+            "keyPairs": [{ "comparison": "customer.id", "reference": "customer.id" }],
+            "key": {
+              "rows": { "comparison": 3, "reference": 3 },
+              "duplicateKeys": { "comparison": 0, "reference": 0 },
+              "blankKeys": { "comparison": 0, "reference": 0 },
+              "foundOnBoth": 3,
+              "onlyInComparison": 0,
+              "onlyInReference": 0,
+              "coverage": 1.0
+            }
+          },
+          {
+            "keyPairs": [{ "comparison": "total", "reference": "total" }],
+            "key": {
+              "rows": { "comparison": 3, "reference": 3 },
+              "duplicateKeys": { "comparison": 0, "reference": 0 },
+              "blankKeys": { "comparison": 0, "reference": 0 },
+              "foundOnBoth": 2,
+              "onlyInComparison": 1,
+              "onlyInReference": 1,
+              "coverage": 0.5
+            }
+          }
+        ],
+        "unpaired": { "comparison": [], "reference": [] },
+        "possiblePairs": [],
+        "volatile": [],
+        "aggregateAlternative": null
+      }
+    },
+    "json-against-csv-with-differently-spelled-headers": {
+      "comparison": { "file": "tests/data/formats/suggest/s2/orders.json" },
+      "reference": { "file": "tests/data/formats/suggest/s2/orders.csv" },
+      "_why": "Comparison headers: order.id, customerId, total, created_at. Reference headers: Order ID, Customer ID, total, Created At. Only total is found on both sides by the header matching rule (case and surrounding spaces only), so it is the only key candidate: unique on both sides, found on all three keys (the JSON number 10.5 and the text 10.5 are the same key). The other headers are unpaired and look alike in pairs, each with the same words spelled differently (D8): order.id and Order ID (words order, id), customerId and Customer ID (camel case split), created_at and Created At. They are never used in the proposed Setup, so confidence is medium (D6) with the reason possible_pairs. The array is the top level, so no records option is proposed.",
+      "expect": {
+        "setupComparisonRecords": null,
+        "setupReferenceRecords": null,
+        "keyPairs": [{ "comparison": "total", "reference": "total" }],
+        "comparePairs": [],
+        "confidence": "medium",
+        "reasons": [{ "code": "key_unique_both" }, { "code": "coverage_high" }, { "code": "possible_pairs" }],
+        "key": {
+          "rows": { "comparison": 3, "reference": 3 },
+          "duplicateKeys": { "comparison": 0, "reference": 0 },
+          "blankKeys": { "comparison": 0, "reference": 0 },
+          "foundOnBoth": 3,
+          "onlyInComparison": 0,
+          "onlyInReference": 0,
+          "coverage": 1.0
+        },
+        "alternatives": [],
+        "unpaired": { "comparison": ["order.id", "customerId", "created_at"], "reference": ["Order ID", "Customer ID", "Created At"] },
+        "possiblePairs": [
+          { "comparison": "order.id", "reference": "Order ID", "why": "same_words" },
+          { "comparison": "customerId", "reference": "Customer ID", "why": "same_words" },
+          { "comparison": "created_at", "reference": "Created At", "why": "same_words" }
+        ],
+        "volatile": [],
+        "aggregateAlternative": null
+      }
+    }
+  }
+}

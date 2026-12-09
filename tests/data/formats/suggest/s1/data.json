@@ -1,0 +1,5 @@
+{"data": {"orders": [
+  {"id": "A-1", "customer": {"id": 7}, "total": 10.5},
+  {"id": "A-2", "customer": {"id": 8}, "total": 20},
+  {"id": "A-3", "customer": {"id": 9}, "total": 30}
+]}}
