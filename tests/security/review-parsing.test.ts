@@ -4,7 +4,7 @@
  * a hundred thousand levels, member names such as `__proto__`, a single gigantic line, a million columns, an unclosed quote) and
  * values written to manipulate an agent. The server must answer with a tool error or a result, never crash, hang or leak.
  */
-import { createWriteStream, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createWriteStream, rmSync, statSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import path from 'node:path';
 import { Readable } from 'node:stream';

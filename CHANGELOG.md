@@ -15,7 +15,7 @@ Phase 6:
 - Packaging: the npm package (one bundled file, no dependencies, `mcpName` for the MCP Registry), `server.json`, the `.mcpb` bundle for Claude Desktop (allowed folders as a required directory list), the Claude plugin with the `compare-tables` skill and the repository's plugin marketplace, the release workflow (npm trusted publishing with provenance, the MCP Registry, a GitHub release with the `.mcpb` and its checksum, each after the owner's approval), `examples/`, the JSON Schemas of every tool's output, `PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates, `glama.json` and a `Dockerfile`.
 - `--root` takes one or more folders (`--root a b`), because Claude Desktop passes a directory list as separate arguments.
 - The server's identity carries the Pramaan icon.
-- Security review of path handling, writes and parsing: `docs/security-review.md`.
+- Security review of path handling, writes and parsing: `docs/security-review.md`. Two findings fixed: a file given with different letter case, or through an alias of an allowed folder, was refused on macOS and Windows (paths are now checked on their real paths); `save_setup` `file_name` now refuses Windows device names, stream names (`a:b`), characters Windows does not allow, and a trailing dot or space.
 
 Earlier phases:
 

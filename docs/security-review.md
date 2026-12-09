@@ -68,5 +68,4 @@ These are not fixed. Each is listed with why, and what would close it.
    before reading and refuse above a limit. It is not done here because it changes what files are readable, which is a Phase 7 or
    later decision.
 4. **Prompt injection through values.** Values from a file appear in results; the server cannot stop an agent from obeying text in a
-   value. What it does: values appear only in value fields, never in headings, next steps or messages (SR-R08), and `PRIVACY.md`
-   says so.
+   value. What it does: values appear only in value fields, never in headings, next steps or messages (SR-R08).
