@@ -1,0 +1,93 @@
+{
+  "_note": "Written by hand from SPEC §7.3 and the decisions in docs/phase-1-report.md §5 (key tiers, ranking, reason codes), never by running the code. Coverage is keys found on both sides over the keys of both sides together, rounded to 3 decimals.",
+  "comparison": {
+    "file": "tests/data/discovery/suggest/composite/Comparison.csv"
+  },
+  "reference": {
+    "file": "tests/data/discovery/suggest/composite/Reference.csv"
+  },
+  "expect": {
+    "keyPairs": [
+      {
+        "comparison": "Region",
+        "reference": "Region"
+      },
+      {
+        "comparison": "Order No",
+        "reference": "Order No"
+      }
+    ],
+    "comparePairs": [
+      {
+        "comparison": "Qty",
+        "reference": "Qty"
+      }
+    ],
+    "confidence": "high",
+    "reasons": [
+      {
+        "code": "key_unique_both"
+      },
+      {
+        "code": "coverage_high"
+      }
+    ],
+    "key": {
+      "rows": {
+        "comparison": 4,
+        "reference": 4
+      },
+      "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "foundOnBoth": 4,
+      "onlyInComparison": 0,
+      "onlyInReference": 0,
+      "coverage": 1.0
+    },
+    "unpaired": {
+      "comparison": [],
+      "reference": []
+    },
+    "alternatives": [
+      {
+        "keyPairs": [
+          {
+            "comparison": "Order No",
+            "reference": "Order No"
+          },
+          {
+            "comparison": "Qty",
+            "reference": "Qty"
+          }
+        ],
+        "key": {
+          "rows": {
+            "comparison": 4,
+            "reference": 4
+          },
+          "duplicateKeys": {
+            "comparison": 0,
+            "reference": 0
+          },
+          "blankKeys": {
+            "comparison": 0,
+            "reference": 0
+          },
+          "foundOnBoth": 3,
+          "onlyInComparison": 1,
+          "onlyInReference": 1,
+          "coverage": 0.6
+        }
+      }
+    ],
+    "possiblePairs": [],
+    "volatile": [],
+    "aggregateAlternative": null
+  }
+}

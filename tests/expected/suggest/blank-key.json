@@ -1,0 +1,63 @@
+{
+  "_note": "Written by hand from SPEC §7.3 and the decisions in docs/phase-1-report.md §5 (key tiers, ranking, reason codes), never by running the code. Coverage is keys found on both sides over the keys of both sides together, rounded to 3 decimals.",
+  "comparison": {
+    "file": "tests/data/discovery/suggest/blank-key/Comparison.csv"
+  },
+  "reference": {
+    "file": "tests/data/discovery/suggest/blank-key/Reference.csv"
+  },
+  "expect": {
+    "keyPairs": [
+      {
+        "comparison": "ID",
+        "reference": "ID"
+      }
+    ],
+    "comparePairs": [
+      {
+        "comparison": "Value",
+        "reference": "Value"
+      }
+    ],
+    "confidence": "low",
+    "reasons": [
+      {
+        "code": "key_blank",
+        "side": "Comparison"
+      },
+      {
+        "code": "key_blank",
+        "side": "Reference"
+      },
+      {
+        "code": "coverage_high"
+      }
+    ],
+    "key": {
+      "rows": {
+        "comparison": 4,
+        "reference": 4
+      },
+      "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "blankKeys": {
+        "comparison": 1,
+        "reference": 1
+      },
+      "foundOnBoth": 4,
+      "onlyInComparison": 0,
+      "onlyInReference": 0,
+      "coverage": 1.0
+    },
+    "unpaired": {
+      "comparison": [],
+      "reference": []
+    },
+    "alternatives": [],
+    "possiblePairs": [],
+    "volatile": [],
+    "aggregateAlternative": null
+  }
+}

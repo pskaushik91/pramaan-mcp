@@ -1,0 +1,913 @@
+{
+  "_note": "Written by hand from SPEC §7.2 and Pramaan SPEC §8 (the engine's reading of each value) and §6 (key forms), never by running the code. distinct counts values as a key would see them (Pramaan §6.1); blanks include placeholders (N/A, NULL, nil); nonBlank = rows - blanks.",
+  "cases": {
+    "profile-basic": {
+      "file": "tests/data/discovery/describe/profile-basic.csv",
+      "format": "csv",
+      "sheet": "profile-basic",
+      "dataRows": 4,
+      "columns": [
+        {
+          "column": "A",
+          "header": "ID",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 4,
+            "distinct": 3,
+            "unique": false,
+            "numbers": 4,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        },
+        {
+          "column": "B",
+          "header": "Name",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 4,
+            "distinct": 4,
+            "unique": true,
+            "numbers": 0,
+            "dates": 0,
+            "text": 4,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "Asha",
+              "Bala",
+              "Chitra",
+              "Dev"
+            ]
+          }
+        },
+        {
+          "column": "C",
+          "header": "Amount",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 4,
+            "distinct": 4,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 1,
+            "blanks": 0,
+            "errors": 1,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "1,250.50",
+              "750",
+              "abc",
+              "#N/A"
+            ]
+          }
+        },
+        {
+          "column": "D",
+          "header": "Date",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 4,
+            "distinct": 4,
+            "unique": true,
+            "numbers": 0,
+            "dates": 3,
+            "text": 1,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": true,
+            "examples": [
+              "15/03/2027",
+              "2027-03-16",
+              "16-Mar-2027 14:30",
+              "31/02/2027"
+            ]
+          }
+        },
+        {
+          "column": "E",
+          "header": "Note",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 1,
+            "unique": false,
+            "numbers": 0,
+            "dates": 0,
+            "text": 2,
+            "blanks": 2,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "hello"
+            ]
+          }
+        },
+        {
+          "column": "F",
+          "header": "Flag",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 3,
+            "distinct": 2,
+            "unique": false,
+            "numbers": 0,
+            "dates": 0,
+            "text": 3,
+            "blanks": 1,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "TRUE",
+              "FALSE"
+            ]
+          }
+        }
+      ]
+    },
+    "headers-blank-repeated": {
+      "file": "tests/data/discovery/describe/headers-blank-repeated.csv",
+      "format": "csv",
+      "sheet": "headers-blank-repeated",
+      "dataRows": 2,
+      "columns": [
+        {
+          "column": "A",
+          "header": "Code",
+          "blankHeader": false,
+          "repeatedHeader": true,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 0,
+            "dates": 0,
+            "text": 2,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        {
+          "column": "B",
+          "header": "",
+          "blankHeader": true,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "1",
+              "4"
+            ]
+          }
+        },
+        {
+          "column": "C",
+          "header": "Code",
+          "blankHeader": false,
+          "repeatedHeader": true,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "2",
+              "5"
+            ]
+          }
+        },
+        {
+          "column": "D",
+          "header": "Amt",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "3",
+              "6"
+            ]
+          }
+        }
+      ]
+    },
+    "ragged": {
+      "file": "tests/data/discovery/describe/ragged.csv",
+      "format": "csv",
+      "sheet": "ragged",
+      "dataRows": 2,
+      "columns": [
+        {
+          "column": "A",
+          "header": "A",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "B",
+          "header": "B",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "C",
+          "header": "C",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 1,
+            "distinct": 1,
+            "unique": true,
+            "numbers": 1,
+            "dates": 0,
+            "text": 0,
+            "blanks": 1,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "D",
+          "header": "",
+          "blankHeader": true,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 1,
+            "distinct": 1,
+            "unique": true,
+            "numbers": 1,
+            "dates": 0,
+            "text": 0,
+            "blanks": 1,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        }
+      ]
+    },
+    "only-header": {
+      "file": "tests/data/discovery/describe/only-header.csv",
+      "format": "csv",
+      "sheet": "only-header",
+      "dataRows": 0,
+      "columns": [
+        {
+          "column": "A",
+          "header": "K",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 0,
+            "distinct": 0,
+            "unique": true,
+            "numbers": 0,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "B",
+          "header": "V",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 0,
+            "distinct": 0,
+            "unique": true,
+            "numbers": 0,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        }
+      ]
+    },
+    "empty-rows": {
+      "file": "tests/data/discovery/describe/empty-rows.csv",
+      "format": "csv",
+      "sheet": "empty-rows",
+      "dataRows": 2,
+      "columns": [
+        {
+          "column": "A",
+          "header": "K",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 2,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "1",
+              "2"
+            ]
+          }
+        },
+        {
+          "column": "B",
+          "header": "V",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 2,
+            "distinct": 2,
+            "unique": true,
+            "numbers": 0,
+            "dates": 0,
+            "text": 2,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      ]
+    },
+    "main-comparison-csv": {
+      "file": "vendor/pramaan/test-data/Comparison.csv",
+      "format": "csv",
+      "sheet": "Comparison",
+      "dataRows": 20,
+      "columns": [
+        {
+          "column": "A",
+          "header": "Trade ID",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 20,
+            "unique": true,
+            "numbers": 0,
+            "dates": 0,
+            "text": 20,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "B",
+          "header": "Book",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 5,
+            "unique": false,
+            "numbers": 0,
+            "dates": 0,
+            "text": 20,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "FX-LDN",
+              "IR-LDN",
+              "IR-NYC",
+              "CR-LDN",
+              "EQ-HKG"
+            ]
+          }
+        },
+        {
+          "column": "C",
+          "header": "Notional",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 19,
+            "unique": false,
+            "numbers": 20,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "1,250,000.00",
+              "750,000.00",
+              "5,000,000.00",
+              "2,500,000.00",
+              "3,000,000.00"
+            ]
+          }
+        },
+        {
+          "column": "D",
+          "header": "Trade Date",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 18,
+            "unique": false,
+            "numbers": 0,
+            "dates": 20,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "E",
+          "header": "Counterparty",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 10,
+            "unique": false,
+            "numbers": 0,
+            "dates": 0,
+            "text": 20,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "F",
+          "header": "Rate",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 8,
+            "unique": false,
+            "numbers": 20,
+            "dates": 0,
+            "text": 0,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false
+          }
+        },
+        {
+          "column": "G",
+          "header": "Currency",
+          "blankHeader": false,
+          "repeatedHeader": false,
+          "profile": {
+            "nonBlank": 20,
+            "distinct": 4,
+            "unique": false,
+            "numbers": 0,
+            "dates": 0,
+            "text": 20,
+            "blanks": 0,
+            "errors": 0,
+            "longNumbers": false,
+            "timeOfDay": false,
+            "examples": [
+              "USD",
+              "GBP",
+              "EUR",
+              "CHF"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "delimited": {
+    "headers": [
+      "Id",
+      "Name",
+      "Amount"
+    ],
+    "dataRows": 2,
+    "files": [
+      {
+        "file": "tests/data/discovery/describe/people.tsv",
+        "sheet": "people",
+        "delimiter": "\t",
+        "format": "delimited"
+      },
+      {
+        "file": "tests/data/discovery/describe/people.psv",
+        "sheet": "people",
+        "delimiter": "|",
+        "format": "delimited"
+      },
+      {
+        "file": "tests/data/discovery/describe/people.txt",
+        "sheet": "people",
+        "delimiter": ";",
+        "format": "delimited"
+      },
+      {
+        "file": "tests/data/discovery/describe/people.dat",
+        "sheet": "people",
+        "delimiter": ",",
+        "format": "delimited"
+      }
+    ],
+    "pipeInCommaDat": {
+      "file": "tests/data/discovery/describe/pipe-in-comma.dat",
+      "detected": {
+        "delimiter": "|",
+        "headers": [
+          "a",
+          "b",
+          "c"
+        ],
+        "dataRows": 1
+      },
+      "overrideComma": {
+        "delimiter": ",",
+        "headers": [
+          "a|b|c"
+        ],
+        "dataRows": 1
+      }
+    },
+    "utf8BomCsv": {
+      "file": "vendor/pramaan/test-data/UTF-8 BOM.csv",
+      "sheet": "UTF-8 BOM",
+      "headers": [
+        "Trade ID",
+        "Book",
+        "Counterparty",
+        "Notional"
+      ]
+    }
+  },
+  "workbook": {
+    "_note": "Built by the test with SheetJS from this description. Dates are Excel serials (46461 is 15 March 2027). Row 4 is hidden; A6:B6 is merged.",
+    "file": "book.xlsx",
+    "sheets": {
+      "Data": {
+        "rows": [
+          [
+            "Key",
+            "When",
+            "Big",
+            "Note",
+            "Amount"
+          ],
+          [
+            {
+              "n": 1
+            },
+            {
+              "n": 46461,
+              "z": "dd/mm/yyyy"
+            },
+            {
+              "n": 12345678901234567,
+              "z": "0"
+            },
+            "x",
+            {
+              "n": 10.5,
+              "z": "0.00"
+            }
+          ],
+          [
+            {
+              "n": 2
+            },
+            {
+              "n": 46462.5,
+              "z": "dd/mm/yyyy hh:mm"
+            },
+            {
+              "n": 123,
+              "z": "0"
+            },
+            "y",
+            {
+              "n": 20,
+              "z": "0.00"
+            }
+          ],
+          [
+            {
+              "n": 3
+            },
+            {
+              "n": 46463,
+              "z": "dd/mm/yyyy"
+            },
+            {
+              "n": 456,
+              "z": "0"
+            },
+            "x",
+            {
+              "n": 30,
+              "z": "0.00"
+            }
+          ],
+          [
+            {
+              "n": 4
+            },
+            null,
+            {
+              "n": 789,
+              "z": "0"
+            },
+            null,
+            {
+              "n": 40,
+              "z": "0.00"
+            }
+          ],
+          [
+            "merge",
+            null,
+            {
+              "n": 1,
+              "z": "0"
+            },
+            "z",
+            {
+              "n": 50,
+              "z": "0.00"
+            }
+          ]
+        ],
+        "hiddenRows": [
+          4
+        ],
+        "merges": [
+          "A6:B6"
+        ]
+      },
+      "Other": {
+        "rows": [
+          [
+            "H"
+          ],
+          [
+            "v"
+          ]
+        ]
+      }
+    },
+    "expect": {
+      "tables": [
+        "Data",
+        "Other"
+      ],
+      "Data": {
+        "format": "excel",
+        "dataRows": 5,
+        "hiddenRows": 1,
+        "mergedNote": "This sheet has 1 merged range (A6:B6). Before comparing, it is unmerged and every cell in it is filled with the merged value.",
+        "columns": [
+          {
+            "column": "A",
+            "header": "Key",
+            "blankHeader": false,
+            "repeatedHeader": false,
+            "profile": {
+              "nonBlank": 5,
+              "distinct": 5,
+              "unique": true,
+              "numbers": 4,
+              "dates": 0,
+              "text": 1,
+              "blanks": 0,
+              "errors": 0,
+              "longNumbers": false,
+              "timeOfDay": false,
+              "examples": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "merge"
+              ]
+            }
+          },
+          {
+            "column": "B",
+            "header": "When",
+            "blankHeader": false,
+            "repeatedHeader": false,
+            "profile": {
+              "nonBlank": 4,
+              "distinct": 4,
+              "unique": true,
+              "numbers": 0,
+              "dates": 3,
+              "text": 1,
+              "blanks": 1,
+              "errors": 0,
+              "longNumbers": false,
+              "timeOfDay": true,
+              "examples": [
+                "15/03/2027",
+                "16/03/2027 12:00",
+                "17/03/2027",
+                "merge"
+              ]
+            }
+          },
+          {
+            "column": "C",
+            "header": "Big",
+            "blankHeader": false,
+            "repeatedHeader": false,
+            "profile": {
+              "nonBlank": 5,
+              "distinct": 5,
+              "unique": true,
+              "numbers": 5,
+              "dates": 0,
+              "text": 0,
+              "blanks": 0,
+              "errors": 0,
+              "longNumbers": true,
+              "timeOfDay": false
+            }
+          },
+          {
+            "column": "D",
+            "header": "Note",
+            "blankHeader": false,
+            "repeatedHeader": false,
+            "profile": {
+              "nonBlank": 4,
+              "distinct": 3,
+              "unique": false,
+              "numbers": 0,
+              "dates": 0,
+              "text": 4,
+              "blanks": 1,
+              "errors": 0,
+              "longNumbers": false,
+              "timeOfDay": false,
+              "examples": [
+                "x",
+                "y",
+                "z"
+              ]
+            }
+          },
+          {
+            "column": "E",
+            "header": "Amount",
+            "blankHeader": false,
+            "repeatedHeader": false,
+            "profile": {
+              "nonBlank": 5,
+              "distinct": 5,
+              "unique": true,
+              "numbers": 5,
+              "dates": 0,
+              "text": 0,
+              "blanks": 0,
+              "errors": 0,
+              "longNumbers": false,
+              "timeOfDay": false,
+              "examples": [
+                "10.50",
+                "20.00",
+                "30.00",
+                "40.00",
+                "50.00"
+              ]
+            }
+          }
+        ]
+      },
+      "Other": {
+        "format": "excel",
+        "dataRows": 1,
+        "hiddenRows": 0,
+        "mergedNote": null,
+        "columns": [
+          {
+            "column": "A",
+            "header": "H",
+            "blankHeader": false,
+            "repeatedHeader": false,
+            "profile": {
+              "nonBlank": 1,
+              "distinct": 1,
+              "unique": true,
+              "numbers": 0,
+              "dates": 0,
+              "text": 1,
+              "blanks": 0,
+              "errors": 0,
+              "longNumbers": false,
+              "timeOfDay": false,
+              "examples": [
+                "v"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

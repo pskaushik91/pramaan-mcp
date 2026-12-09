@@ -1,0 +1,23 @@
+{
+  "_note": "Written by hand from SPEC §8.1 to §8.3 and §7.1, §7.2. The invariants hold at every budget; the page counts are asserted only where the cap, not the budget, decides the page (100,000 characters).",
+  "budgets": [4000, 24000, 100000],
+  "describeSheet": {
+    "wideTable": { "columns": 150, "dataRows": 3, "headerPattern": "col_<n> with n from 1, zero padded to 3 digits", "valuePattern": "row r, column n holds the text v<r>_<n>" },
+    "maxProfilesPerPage": 60,
+    "pagesAt100000": [60, 60, 30]
+  },
+  "listFiles": {
+    "files": 230,
+    "namePattern": "f<nnn>.csv with n from 1, zero padded to 3 digits",
+    "maxFilesPerPage": 100,
+    "pagesAt100000": [100, 100, 30]
+  },
+  "suggestSetup": {
+    "wideTable": { "columns": 400, "dataRows": 4, "note": "Both sides have the same 400 headers; col_001 holds the values k1 to k4, every other column holds equal values on both sides." },
+    "fixedParts": ["confidence", "reasons", "key", "setup.keyPairs", "sides", "next_step"]
+  },
+  "cursor": {
+    "mismatchedErrorContains": ["cursor"],
+    "changedFileErrorContains": ["changed"]
+  }
+}

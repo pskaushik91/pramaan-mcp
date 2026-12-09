@@ -1,0 +1,89 @@
+{
+  "_note": "Written by hand from SPEC §7.3 and the decisions in docs/phase-1-report.md §5 (key tiers, ranking, reason codes), never by running the code. Coverage is keys found on both sides over the keys of both sides together, rounded to 3 decimals.",
+  "comparison": {
+    "file": "tests/data/discovery/suggest/identifier-tiebreak/Comparison.csv"
+  },
+  "reference": {
+    "file": "tests/data/discovery/suggest/identifier-tiebreak/Reference.csv"
+  },
+  "expect": {
+    "keyPairs": [
+      {
+        "comparison": "Customer ID",
+        "reference": "Customer ID"
+      }
+    ],
+    "comparePairs": [
+      {
+        "comparison": "Name",
+        "reference": "Name"
+      },
+      {
+        "comparison": "Amount",
+        "reference": "Amount"
+      }
+    ],
+    "confidence": "high",
+    "reasons": [
+      {
+        "code": "key_unique_both"
+      },
+      {
+        "code": "coverage_high"
+      }
+    ],
+    "key": {
+      "rows": {
+        "comparison": 5,
+        "reference": 5
+      },
+      "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "foundOnBoth": 5,
+      "onlyInComparison": 0,
+      "onlyInReference": 0,
+      "coverage": 1.0
+    },
+    "unpaired": {
+      "comparison": [],
+      "reference": []
+    },
+    "alternatives": [
+      {
+        "keyPairs": [
+          {
+            "comparison": "Name",
+            "reference": "Name"
+          }
+        ],
+        "key": {
+          "rows": {
+            "comparison": 5,
+            "reference": 5
+          },
+          "duplicateKeys": {
+            "comparison": 0,
+            "reference": 0
+          },
+          "blankKeys": {
+            "comparison": 0,
+            "reference": 0
+          },
+          "foundOnBoth": 5,
+          "onlyInComparison": 0,
+          "onlyInReference": 0,
+          "coverage": 1.0
+        }
+      }
+    ],
+    "possiblePairs": [],
+    "volatile": [],
+    "aggregateAlternative": null
+  }
+}

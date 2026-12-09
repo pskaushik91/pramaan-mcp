@@ -1,0 +1,91 @@
+{
+  "_note": "Written by hand from SPEC §7.3 and the decisions in docs/phase-1-report.md §5 (key tiers, ranking, reason codes), never by running the code. Coverage is keys found on both sides over the keys of both sides together, rounded to 3 decimals.",
+  "comparison": {
+    "file": "tests/data/discovery/suggest/duplicates-aggregate/Comparison.csv"
+  },
+  "reference": {
+    "file": "tests/data/discovery/suggest/duplicates-aggregate/Reference.csv"
+  },
+  "expect": {
+    "keyPairs": [
+      {
+        "comparison": "Account",
+        "reference": "Account"
+      }
+    ],
+    "comparePairs": [
+      {
+        "comparison": "Name",
+        "reference": "Name"
+      },
+      {
+        "comparison": "Amount",
+        "reference": "Amount"
+      },
+      {
+        "comparison": "Fees",
+        "reference": "Fees"
+      }
+    ],
+    "confidence": "low",
+    "reasons": [
+      {
+        "code": "key_duplicates",
+        "side": "Comparison"
+      },
+      {
+        "code": "key_duplicates",
+        "side": "Reference"
+      },
+      {
+        "code": "coverage_high"
+      }
+    ],
+    "key": {
+      "rows": {
+        "comparison": 4,
+        "reference": 4
+      },
+      "duplicateKeys": {
+        "comparison": 1,
+        "reference": 1
+      },
+      "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "foundOnBoth": 3,
+      "onlyInComparison": 0,
+      "onlyInReference": 0,
+      "coverage": 1.0
+    },
+    "unpaired": {
+      "comparison": [],
+      "reference": []
+    },
+    "alternatives": [],
+    "possiblePairs": [],
+    "volatile": [],
+    "aggregateAlternative": {
+      "sides": [
+        "Comparison",
+        "Reference"
+      ],
+      "comparePairs": [
+        {
+          "comparison": "Amount",
+          "reference": "Amount",
+          "function": "Sum"
+        },
+        {
+          "comparison": "Fees",
+          "reference": "Fees",
+          "function": "Sum"
+        }
+      ],
+      "leftOut": [
+        "Name"
+      ]
+    }
+  }
+}

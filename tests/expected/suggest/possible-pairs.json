@@ -1,0 +1,82 @@
+{
+  "_note": "Written by hand from SPEC §7.3 and the decisions in docs/phase-1-report.md §5 (key tiers, ranking, reason codes), never by running the code. Coverage is keys found on both sides over the keys of both sides together, rounded to 3 decimals.",
+  "comparison": {
+    "file": "tests/data/discovery/suggest/possible-pairs/Comparison.csv"
+  },
+  "reference": {
+    "file": "tests/data/discovery/suggest/possible-pairs/Reference.csv"
+  },
+  "expect": {
+    "keyPairs": [
+      {
+        "comparison": "id",
+        "reference": "id"
+      }
+    ],
+    "comparePairs": [
+      {
+        "comparison": "Status",
+        "reference": "status"
+      }
+    ],
+    "confidence": "medium",
+    "reasons": [
+      {
+        "code": "key_unique_both"
+      },
+      {
+        "code": "coverage_high"
+      },
+      {
+        "code": "possible_pairs"
+      }
+    ],
+    "key": {
+      "rows": {
+        "comparison": 3,
+        "reference": 3
+      },
+      "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "foundOnBoth": 3,
+      "onlyInComparison": 0,
+      "onlyInReference": 0,
+      "coverage": 1.0
+    },
+    "unpaired": {
+      "comparison": [
+        "customerId",
+        "orderRef",
+        "total_amount"
+      ],
+      "reference": [
+        "Customer ID",
+        "order_ref",
+        "Total Amount"
+      ]
+    },
+    "alternatives": [],
+    "possiblePairs": [
+      {
+        "comparison": "customerId",
+        "reference": "Customer ID"
+      },
+      {
+        "comparison": "orderRef",
+        "reference": "order_ref"
+      },
+      {
+        "comparison": "total_amount",
+        "reference": "Total Amount"
+      }
+    ],
+    "volatile": [],
+    "aggregateAlternative": null
+  }
+}

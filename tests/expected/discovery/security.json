@@ -1,0 +1,124 @@
+{
+  "_note": "Written by hand from SPEC §11.1, ruling MR4 and Phase 1 acceptance criterion 3. {F} is the first allowed folder, {G} a second allowed folder, {OUT} a sibling folder outside both, {HOME} the home folder given to the server (here {F}).",
+  "noFolderMessageContains": [
+    "--root",
+    "PRAMAAN_MCP_ROOTS",
+    ".mcpb",
+    "plugin",
+    "no tool can add a folder"
+  ],
+  "outsideMessageContains": [
+    "outside the allowed folders"
+  ],
+  "notFoundMessageContains": [
+    "not found"
+  ],
+  "paths": [
+    {
+      "name": "absolute path inside",
+      "path": "{F}/a.csv",
+      "result": "ok",
+      "resolvesTo": "{F}/a.csv"
+    },
+    {
+      "name": "relative to the first allowed folder",
+      "path": "a.csv",
+      "result": "ok",
+      "resolvesTo": "{F}/a.csv"
+    },
+    {
+      "name": "home folder with ~",
+      "path": "~/a.csv",
+      "result": "ok",
+      "resolvesTo": "{F}/a.csv"
+    },
+    {
+      "name": "dot segments that stay inside",
+      "path": "{F}/sub/../a.csv",
+      "result": "ok",
+      "resolvesTo": "{F}/a.csv"
+    },
+    {
+      "name": "second allowed folder, absolute",
+      "path": "{G}/g.csv",
+      "result": "ok",
+      "resolvesTo": "{G}/g.csv"
+    },
+    {
+      "name": "relative path is not looked up in the second folder",
+      "path": "g.csv",
+      "result": "notfound"
+    },
+    {
+      "name": ".. leaving the folder",
+      "path": "../outside.csv",
+      "result": "outside"
+    },
+    {
+      "name": "absolute path in a sibling folder",
+      "path": "{OUT}/outside.csv",
+      "result": "outside"
+    },
+    {
+      "name": "dot segments that leave the folder",
+      "path": "{F}/sub/../../{OUTNAME}/outside.csv",
+      "result": "outside"
+    },
+    {
+      "name": "a sibling folder whose name starts with the allowed folder's name",
+      "path": "{F}-evil/evil.csv",
+      "result": "outside"
+    },
+    {
+      "name": "missing file inside",
+      "path": "{F}/missing.csv",
+      "result": "notfound"
+    },
+    {
+      "name": "a folder where a file is expected",
+      "path": "{F}/sub",
+      "result": "notfound"
+    },
+    {
+      "name": "name typed composed, stored decomposed (NFD)",
+      "path": "Café.csv",
+      "storedAs": "Café.csv",
+      "result": "ok"
+    },
+    {
+      "name": "name typed decomposed, stored composed (NFC)",
+      "path": "Résumé.csv",
+      "storedAs": "Résumé.csv",
+      "result": "ok"
+    },
+    {
+      "name": "folder name typed composed, stored decomposed",
+      "path": "Café/inner.csv",
+      "storedAs": "Café/inner.csv",
+      "result": "ok"
+    }
+  ],
+  "symlinks": [
+    {
+      "name": "symbolic link to a file outside",
+      "link": "link-out.csv",
+      "target": "{OUT}/outside.csv",
+      "path": "{F}/link-out.csv",
+      "result": "outside"
+    },
+    {
+      "name": "symbolic link to a folder outside",
+      "link": "link-dir",
+      "target": "{OUT}",
+      "path": "{F}/link-dir/outside.csv",
+      "result": "outside"
+    },
+    {
+      "name": "symbolic link to a file inside",
+      "link": "link-in.csv",
+      "target": "{F}/a.csv",
+      "path": "{F}/link-in.csv",
+      "result": "ok"
+    }
+  ]
+}
