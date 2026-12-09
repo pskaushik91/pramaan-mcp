@@ -65,7 +65,8 @@
       "onlyInComparison": ["1006"],
       "onlyInReference": ["1004"]
     },
-    "nextStepMentions": ["get_results", "export_results"]
+    "nextStepMentions": ["get_results"],
+    "nextStepMentionsWhenExportToolExists": ["export_results"]
   },
   "getResults": [
     {

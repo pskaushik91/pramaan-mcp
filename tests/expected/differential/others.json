@@ -8,7 +8,8 @@
     "found": 3,
     "timeOfDay": [],
     "preview": { "falseKeys": [], "onlyInComparison": [], "onlyInReference": [] },
-    "nextStepMentions": ["export_results"]
+    "nextStepMentions": [],
+    "nextStepMentionsWhenExportToolExists": ["export_results"]
   },
   "dupes": {
     "setup": { "comparison": { "file": "candidate/dupes.csv" }, "reference": { "file": "baseline/dupes.csv" }, "keyPairs": ["id"] },
@@ -29,7 +30,7 @@
         "result": "different",
         "reasons": [{ "code": "duplicate_keys", "count": 1, "text": "1 duplicate key in dupes · dupes (Comparison)" }]
       },
-      "duplicatesSection": [{ "key": "3001", "repeatsOn": "dupes · dupes (Comparison)", "comparisonRows": 2, "referenceRows": 0, "handling": "Excluded" }],
+      "duplicatesSection": [{ "key": "3001", "repeatsOn": "dupes · dupes (Comparison)", "comparisonRows": 2, "referenceRows": 1, "handling": "Excluded" }],
       "firstThingInText": "There is 1 duplicate key"
     },
     "proceedFirstOccurrence": {

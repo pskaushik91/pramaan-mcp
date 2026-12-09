@@ -105,8 +105,8 @@ describe('compare on the orders files', () => {
     const without = (await session().compare({ setup: others.clean.setup })).structured.next_step;
     expect(without).not.toContain('export_results');
     for (const [name, setup, expectedWords] of [
-      ['orders', orders.setup, orders.compare.nextStepMentions],
-      ['clean', others.clean.setup, others.clean.nextStepMentions],
+      ['orders', orders.setup, orders.compare.nextStepMentionsWhenExportToolExists],
+      ['clean', others.clean.setup, others.clean.nextStepMentionsWhenExportToolExists],
     ] as const) {
       const out = (await session([differentialFolder], {}, FULL_TOOLS).compare({ setup })).structured;
       for (const word of expectedWords as string[]) expect(out.next_step, name).toContain(word);
@@ -254,12 +254,8 @@ describe('duplicate keys', () => {
     expect(out.summary!.keys_duplicate_excluded).toBe(p.duplicateExcludedKeys);
     expect(sameReasons(out.verdict)).toEqual(p.verdict);
     const list = s.results({ run_id: out.run_id!, section: 'duplicates' }).structured;
-    // RAISED IN THE PHASE 2 REPORT (expectation error, not changed): others.json says referenceRows 0 for key 3001, but
-    // baseline/dupes.csv holds 3001 once, and Pramaan §9.3 lists "the row count on each side": 1. The expectation file
-    // is left as written; the owner decides whether to correct it. Every other field is checked against the file.
-    const referenceRowsOfKey3001 = 1;
     expect(list.rows).toEqual(
-      p.duplicatesSection.map((x: Record<string, unknown>) => ({ key: x.key, repeats_on: x.repeatsOn, comparison_rows: x.comparisonRows, reference_rows: referenceRowsOfKey3001, handling: x.handling })),
+      p.duplicatesSection.map((x: Record<string, unknown>) => ({ key: x.key, repeats_on: x.repeatsOn, comparison_rows: x.comparisonRows, reference_rows: x.referenceRows, handling: x.handling })),
     );
   });
 
