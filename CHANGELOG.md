@@ -4,6 +4,21 @@ One entry per release, engine moves included (SPEC §14.8).
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.0.0-rc.1
+
+First release candidate of 1.0.0, published to npm under the dist-tag `next` (SPEC §14.8). It holds the work of Phases 0 to 6.
+
+Phase 6:
+
+- Packaging: the npm package (one bundled file, no dependencies, `mcpName` for the MCP Registry), `server.json`, the `.mcpb` bundle for Claude Desktop (allowed folders as a required directory list), the Claude plugin with the `compare-tables` skill and the repository's plugin marketplace, the release workflow (npm trusted publishing with provenance, the MCP Registry, a GitHub release with the `.mcpb` and its checksum, each after the owner's approval), `examples/`, the JSON Schemas of every tool's output, `PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates, `glama.json` and a `Dockerfile`.
+- `--root` takes one or more folders (`--root a b`), because Claude Desktop passes a directory list as separate arguments.
+- The server's identity carries the Pramaan icon.
+- Security review of path handling, writes and parsing: `docs/security-review.md`. Four findings fixed: a file given with different letter case, or through an alias of an allowed folder, was refused on macOS and Windows (paths are now checked on their real paths); `save_setup` `file_name` now refuses Windows device names, stream names (`a:b`), characters Windows does not allow, and a trailing dot or space. On Windows, a new file is never created through a link that leads nowhere, and a path with an NTFS stream name (`ok.csv::$DATA`) is refused.
+
+Earlier phases:
+
 - Phase 5: `compare_batch` (pairs the files of two folders by name or by name without extension, runs each pair with one Setup template, one line per pair, files with no partner, totals and a batch verdict, paged within the budget; runs that do not fit in the run store are dropped oldest first) and the command-line runs `pramaan-mcp compare` and `pramaan-mcp compare-batch` (exit codes 0, 1 and 2, `--export xlsx|json`, `--format json`).
 - Phase 4: `export_results` (Excel workbook and JSON results file), `save_setup` (Pramaan and MCP setup files), the write rules and the JSON Schemas of the two file formats; ExcelJS is now bundled.
 - Phase 3: JSON and JSON Lines readers (own strict parser: numbers kept as written, repeated members, line and column errors), the `records` option, record finding within two levels, flattening to path-named columns, native locations (`record N (/pointer/i)`, `line N`) in exceptions and data issues, and the JSON and JSON Lines parts of `list_files`, `describe_sheet` and `suggest_setup`.

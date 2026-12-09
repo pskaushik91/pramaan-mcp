@@ -1,0 +1,533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/suggest_setup.output.schema.json",
+  "title": "suggest_setup output",
+  "type": "object",
+  "properties": {
+    "sides": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "Comparison",
+              "Reference"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "setup": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Setup"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "compare_pairs_omitted": {
+      "type": "boolean"
+    },
+    "key": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KeyStats"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/KeyStats"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unpaired_headers": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "total": {
+              "type": "number"
+            },
+            "returned": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "items",
+            "total",
+            "returned"
+          ],
+          "additionalProperties": false
+        },
+        "reference": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "total": {
+              "type": "number"
+            },
+            "returned": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "items",
+            "total",
+            "returned"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "possible_pairs": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "comparison": {
+                "type": "string"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "comparison",
+              "reference",
+              "why"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "returned": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "returned"
+      ],
+      "additionalProperties": false
+    },
+    "volatile_columns": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "column": {
+                "type": "string"
+              },
+              "suggested_exclude": {
+                "type": "string"
+              },
+              "differing_keys": {
+                "type": "number"
+              },
+              "of_keys": {
+                "type": "number"
+              },
+              "looks_like": {
+                "type": "string",
+                "enum": [
+                  "time_stamp",
+                  "generated_id"
+                ]
+              }
+            },
+            "required": [
+              "column",
+              "suggested_exclude",
+              "differing_keys",
+              "of_keys",
+              "looks_like"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "returned": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "returned"
+      ],
+      "additionalProperties": false
+    },
+    "aggregate_alternative": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sides": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Comparison",
+                  "Reference"
+                ]
+              }
+            },
+            "setup": {
+              "$ref": "#/$defs/Setup"
+            },
+            "left_out": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sides",
+            "setup",
+            "left_out"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "candidates_scored": {
+          "type": "number"
+        },
+        "stopped_early": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "candidates_scored",
+        "stopped_early"
+      ],
+      "additionalProperties": false
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "sides",
+    "confidence",
+    "reasons",
+    "setup",
+    "compare_pairs_omitted",
+    "key",
+    "alternatives",
+    "unpaired_headers",
+    "possible_pairs",
+    "volatile_columns",
+    "aggregate_alternative",
+    "search",
+    "next_step"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Setup": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "$ref": "#/$defs/SetupSide"
+        },
+        "reference": {
+          "$ref": "#/$defs/SetupSide"
+        },
+        "keyPairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pair"
+          }
+        },
+        "comparePairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "comparison": {
+                "type": "string"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "function": {
+                "type": "string",
+                "enum": [
+                  "Sum",
+                  "Count",
+                  "Min",
+                  "Max",
+                  "Avg"
+                ]
+              }
+            },
+            "required": [
+              "comparison",
+              "reference"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "excludeColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "comparison",
+        "reference",
+        "keyPairs"
+      ],
+      "additionalProperties": false
+    },
+    "SetupSide": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "sheet": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "excel",
+            "csv",
+            "delimited",
+            "json",
+            "jsonl"
+          ]
+        },
+        "records": {
+          "type": "string"
+        },
+        "delimiter": {
+          "type": "string",
+          "enum": [
+            ",",
+            ";",
+            "\t",
+            "|"
+          ]
+        },
+        "aggregation": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Aggregate by key"
+          ]
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Filter"
+          }
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "Filter": {
+      "type": "object",
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "Equal to",
+            "Not equal to",
+            "Contains",
+            "Does not contain",
+            "Is null",
+            "Is not null",
+            "Is null or empty",
+            "Is not null or empty"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "column",
+        "condition"
+      ],
+      "additionalProperties": false
+    },
+    "Pair": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "KeyStats": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pair"
+          }
+        },
+        "rows": {
+          "$ref": "#/$defs/Counts"
+        },
+        "duplicate_keys": {
+          "$ref": "#/$defs/Counts"
+        },
+        "blank_keys": {
+          "$ref": "#/$defs/Counts"
+        },
+        "found_on_both": {
+          "type": "number"
+        },
+        "only_in_comparison": {
+          "type": "number"
+        },
+        "only_in_reference": {
+          "type": "number"
+        },
+        "coverage": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "duplicate_keys",
+        "blank_keys",
+        "found_on_both",
+        "only_in_comparison",
+        "only_in_reference",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "Counts": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "number"
+        },
+        "reference": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/check_setup.output.schema.json",
+  "title": "check_setup output",
+  "type": "object",
+  "properties": {
+    "ready": {
+      "type": "boolean"
+    },
+    "sides": {
+      "$ref": "#/$defs/Sides"
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "key_check": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "example_keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "row_filters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "column_drift": {
+      "$ref": "#/$defs/Drift"
+    },
+    "compare_pairs": {
+      "type": "object",
+      "properties": {
+        "made_by_server": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "made_by_server"
+      ],
+      "additionalProperties": {}
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "ready",
+    "sides",
+    "problems",
+    "key_check",
+    "example_keys",
+    "row_filters",
+    "column_drift",
+    "compare_pairs",
+    "next_step"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Sides": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "Drift": {
+      "type": "object",
+      "properties": {
+        "only_in_comparison": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "only_in_reference": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "only_in_comparison",
+        "only_in_reference",
+        "excluded"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

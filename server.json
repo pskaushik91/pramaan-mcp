@@ -1,0 +1,51 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pskaushik91/pramaan-mcp",
+  "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
+  "title": "Pramaan",
+  "version": "1.0.0-rc.1",
+  "websiteUrl": "https://github.com/pskaushik91/pramaan-mcp",
+  "repository": {
+    "url": "https://github.com/pskaushik91/pramaan-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "pramaan-mcp",
+      "version": "1.0.0-rc.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--root",
+          "description": "A folder Pramaan may read and write. Repeat the option for more folders. The server reads nothing until one is set; clients that give their project folder set it for you.",
+          "format": "filepath",
+          "isRepeated": true
+        },
+        {
+          "type": "named",
+          "name": "--max-result-chars",
+          "description": "Response budget in characters, from 4000 to 100000. Default 24000.",
+          "format": "number"
+        },
+        {
+          "type": "named",
+          "name": "--max-file-mb",
+          "description": "Largest file the server reads, in megabytes. Default 100.",
+          "format": "number"
+        },
+        {
+          "type": "named",
+          "name": "--max-runs",
+          "description": "Comparison runs kept in memory for get_results and export_results. Default 10.",
+          "format": "number"
+        }
+      ]
+    }
+  ]
+}

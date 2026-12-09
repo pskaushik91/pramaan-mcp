@@ -8,8 +8,7 @@ Pramaan MCP is a local, stdio Model Context Protocol server that wraps the compa
 (Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
 relevant sections before changing behaviour. This file records how to work here, not what to build.
 
-Status: Phases 0 to 4 are accepted and merged. Phase 5 (`compare_batch` and the command-line runs `pramaan-mcp compare` and
-`pramaan-mcp compare-batch`) is built and in review; see `docs/phase-5-report.md`. Update this line and **Commands** as phases are accepted.
+Status: Phases 0 to 5 are accepted and merged. Phase 6 (packaging and release candidates: npm package, `server.json`, `.mcpb`, plugin and skill, release workflow, README, security review) is built and in review; see `docs/phase-6-report.md`. Update this line and **Commands** as phases are accepted.
 
 ## How work proceeds (SPEC §18)
 
@@ -64,14 +63,15 @@ verbatim.
   `tests/`: `conformance/` (engine conformance and step-by-step path over every Pramaan scenario, and the same scenarios through the
   tools), `formats/` (JSON and JSON Lines readers, the same data across formats, JSON in the discovery tools, Budget and paging), `discovery/` (Setup input, Suggestions, describe_sheet, list_files, Budget and paging, engine agreement), `differential/`
   (verdict, drift, duplicates, time of day, `compare_batch`, the command line), `results/` (mismatch details, Messages, Budget and paging for results, Rules resource, run store), `exports/` (Excel and JSON results files, saved setups and their round trips, the two JSON Schemas, Budget), `security/` (folders, paths, symlinks, the write rules,
-  configuration), `protocol/` (the built server over stdio, every supported MCP revision, the Appendix A test, roots, results tools, the worker),
-  `packaging/` (`npm pack`, `npx` from the tarball, no `xlsx`),
+  configuration; the Phase 6 `review-*` tests of `docs/security-review.md`), `protocol/` (the built server over stdio, every supported MCP revision, the Appendix A test, roots, results tools, the worker),
+  `packaging/` (`npm pack`, `npx` from the tarball, no `xlsx`; versions in step across every carrier, `server.json`, `.mcpb`, plugin, release workflow, README, examples, tool output schemas; validators live in `tools/validators` with their own lock, `npm ci --prefix tools/validators`),
   `lint/`, `tooling/`.
 - The command line (SPEC §9.5): `node dist/cli.js compare --setup <file> [--export xlsx|json --out <folder>] [--format json]` and
   `node dist/cli.js compare-batch --comparison <folder> --reference <folder> --setup <template>`; exit 0 same, 1 different, 2 invalid or unreadable.
 - `npm run test:no-network`: the conformance, discovery, formats, differential, results and security suites with network functions replaced by throwing ones (G5).
 - `npm run check:engine-deps` (G4), `npm run scan:secrets` (secret scan of tracked files and all history).
-- `npm run build`: `dist/cli.js` (esbuild bundle) and `THIRD_PARTY_LICENSES`.
+- `npm run schemas` (rebuilds and writes `schemas/`), `npm run build`: `dist/cli.js` (esbuild bundle) and `THIRD_PARTY_LICENSES`.
+- Release scripts (Phase 6): `node scripts/check-version.mjs` (every carrier of the version agrees: `package.json`, `server.json`, `mcpb/manifest.json`, plugin, `plugin/.mcp.json`, `Dockerfile`), `node scripts/make-mcpb.mjs` (the `.mcpb` bundle), `node scripts/changelog-entry.mjs <version>` (release notes), `node scripts/make-examples.mjs`. The release workflow (`.github/workflows/release.yml`) publishes only after the owner approves each job; never publish by hand.
 - One test: `TZ=UTC npx vitest run tests/conformance/engine.test.ts -t "AG-13"`.
 
 ## Layout

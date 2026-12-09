@@ -9,6 +9,7 @@ import { inputRequired, McpServer, type CallToolResult, type InputRequiredResult
 import { DEFAULT_CONFIG, type Config } from './config';
 import type { ToolContext } from './context';
 import { ToolError, toolErrorResult } from './errors';
+import { ICON_DATA_URI } from './icon';
 import { SERVER_INSTRUCTIONS } from './instructions';
 import { foldersFromRoots } from './roots';
 import { z } from 'zod';
@@ -57,7 +58,8 @@ export const SERVER_INFO = {
   title: 'Pramaan',
   version: VERSION,
   websiteUrl: 'https://github.com/pskaushik91/pramaan-mcp',
-} as const;
+  icons: [{ src: ICON_DATA_URI, mimeType: 'image/svg+xml', sizes: ['any'] }],
+};
 
 const ANNOTATIONS = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
 /** The tools that write a file (SPEC §7.7, §7.8): they create files, never delete or overwrite one (a setup file excepted), so they are not destructive. */

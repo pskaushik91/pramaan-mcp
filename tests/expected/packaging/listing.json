@@ -1,0 +1,28 @@
+{
+  "_note": "Phase 6 (SPEC §14.1, §14.9, §7.11), written from the specification before any packaging code. The listing text every channel reuses.",
+  "name": "Pramaan",
+  "oneLine": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
+  "oneLineLength": 84,
+  "registrySchemaMaxLength": 100,
+  "npmName": "pramaan-mcp",
+  "registryName": "io.github.pskaushik91/pramaan-mcp",
+  "repositoryUrl": "https://github.com/pskaushik91/pramaan-mcp",
+  "gitUrl": "git+https://github.com/pskaushik91/pramaan-mcp.git",
+  "maintainer": "pskaushik91",
+  "keywords": ["mcp", "mcp-server", "excel", "csv", "json", "compare", "diff", "reconciliation", "differential-testing"],
+  "categories": ["data", "testing", "productivity"],
+  "shortDescriptionWords": { "min": 35, "max": 65, "file": "docs/listing.md", "heading": "Short description" },
+  "longDescriptionFrom": "the README's opening paragraph; docs/listing.md names it under the heading 'Long description'",
+  "icon": {
+    "svg": "assets/icon.svg",
+    "svgIsByteEqualTo": "vendor/pramaan/public/favicon.svg",
+    "png": "assets/icon-512.png",
+    "pngWidth": 512,
+    "pngHeight": 512
+  },
+  "serverIdentity": {
+    "_note": "SPEC §7.11: icons from the Pramaan favicon; serverInfo.name, title and websiteUrl as in tests/expected/protocol.json.",
+    "iconMimeType": "image/svg+xml",
+    "iconSrcStartsWith": "data:image/svg+xml;base64,"
+  }
+}

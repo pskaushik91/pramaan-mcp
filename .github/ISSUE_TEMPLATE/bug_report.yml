@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work, or gives a result you did not expect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. **Do not paste data you cannot share**: values from your files, file names, or paths with names in them. A few made-up rows that show the problem are better.
+        If the difference is in how Pramaan compares values (what counts as a match), it may belong in the [Pramaan](https://github.com/pskaushik91/Pramaan) repository: comparison rules change there first.
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: The program you use Pramaan from, and its version (Claude Code, Claude Desktop, Cowork, Cursor, VS Code, the command line, ...).
+      placeholder: Claude Code 2.1
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15, Windows 11, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: The output of `node --version`. Claude Desktop with the .mcpb bundle uses its own, so write "bundle".
+      placeholder: v22.12.0
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Server version
+      description: The output of `npx pramaan-mcp@1 --version`, or the version of the .mcpb bundle or plugin.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The tool that was called, the message you got (word for word), and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: The files (made-up rows are fine), the Setup, and the steps.

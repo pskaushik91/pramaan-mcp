@@ -1,0 +1,149 @@
+# The release workflow (SPEC §14.8, §14.7). Started by pushing a tag v<version>, for example v1.0.0-rc.2.
+# Nothing is published until the owner approves the run in the GitHub environment `release` (each publishing job asks).
+# No token exists anywhere: npm and the MCP Registry trust this workflow's GitHub identity (OIDC). The workflow never edits files.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix tools/validators
+      # The tag, package.json, server.json, mcpb/manifest.json, the plugin and the Dockerfile name one version, and the CHANGELOG has its entry.
+      - run: node scripts/check-version.mjs "$GITHUB_REF_NAME"
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:engine-deps
+      - run: npm run build
+      # Every suite under TZ=Asia/Kolkata and TZ=UTC, the Packaging suite (tests/packaging) among them.
+      - run: npm test
+      - run: npm run test:no-network
+      - run: npm run scan:secrets
+      - run: npm audit --omit=dev
+
+  publish-npm:
+    name: Publish to npm
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write # npm trusted publishing (OIDC) and provenance
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.21.3
+      - run: npm ci
+      - name: Publish to npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$version" == *-* ]]; then npm_tag=next; else npm_tag=latest; fi
+          echo "Publishing pramaan-mcp@$version under the dist-tag $npm_tag"
+          npm publish --tag "$npm_tag" --provenance --access public
+
+  publish-registry:
+    name: Publish to the MCP Registry
+    needs: publish-npm
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write # mcp-publisher login github-oidc
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.23
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Is this a pre-release?
+        id: pre
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$version" == *-* ]]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Install cosign
+        if: steps.pre.outputs.skip == 'false'
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        if: steps.pre.outputs.skip == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Sign in and publish server.json
+        if: steps.pre.outputs.skip == 'false'
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+      - name: Pre-release, nothing published to the registry
+        if: steps.pre.outputs.skip == 'true'
+        run: echo "A pre-release is not published to the MCP Registry (SPEC §14.8)."
+
+  release:
+    name: GitHub release
+    needs: publish-registry
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix tools/validators
+      - run: npm run build
+      - name: Build the .mcpb bundle and its checksum
+        run: |
+          node scripts/make-mcpb.mjs dist/mcpb
+          (cd dist/mcpb && sha256sum pramaan-mcp.mcpb > pramaan-mcp.mcpb.sha256)
+      - name: Create the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          node scripts/changelog-entry.mjs "$version" > release-notes.md
+          flags=()
+          if [[ "$version" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/mcpb/pramaan-mcp.mcpb dist/mcpb/pramaan-mcp.mcpb.sha256 \
+            --title "Pramaan MCP $version" --notes-file release-notes.md --verify-tag "${flags[@]}"

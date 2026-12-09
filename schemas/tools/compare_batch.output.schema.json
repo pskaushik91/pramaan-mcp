@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/compare_batch.output.schema.json",
+  "title": "compare_batch output",
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "same",
+            "different"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "count",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "result",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "folders": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "match": {
+      "type": "string",
+      "enum": [
+        "same_name",
+        "same_stem"
+      ]
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "type": "number"
+        },
+        "same": {
+          "type": "number"
+        },
+        "different": {
+          "type": "number"
+        },
+        "could_not_run": {
+          "type": "number"
+        },
+        "stopped_for_duplicates": {
+          "type": "number"
+        },
+        "files_only_in_comparison": {
+          "type": "number"
+        },
+        "files_only_in_reference": {
+          "type": "number"
+        },
+        "keys_found": {
+          "type": "number"
+        },
+        "keys_only_in_comparison": {
+          "type": "number"
+        },
+        "keys_only_in_reference": {
+          "type": "number"
+        },
+        "false_results": {
+          "type": "number"
+        },
+        "duplicate_keys": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "pairs",
+        "same",
+        "different",
+        "could_not_run",
+        "stopped_for_duplicates",
+        "files_only_in_comparison",
+        "files_only_in_reference",
+        "keys_found",
+        "keys_only_in_comparison",
+        "keys_only_in_reference",
+        "false_results",
+        "duplicate_keys"
+      ],
+      "additionalProperties": false
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "total": {
+      "type": "number"
+    },
+    "returned": {
+      "type": "number"
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "budget_limited": {
+      "type": "boolean"
+    },
+    "runs_not_kept": {
+      "type": "number"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict",
+    "folders",
+    "match",
+    "totals",
+    "lines",
+    "total",
+    "returned",
+    "next_cursor",
+    "budget_limited",
+    "runs_not_kept",
+    "next_step"
+  ],
+  "additionalProperties": false
+}

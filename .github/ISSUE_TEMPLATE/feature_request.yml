@@ -1,0 +1,25 @@
+name: Feature request
+description: Something Pramaan could do that it does not do now.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests about **how values are compared** (dates, numbers, blanks, keys) are decided in the [Pramaan](https://github.com/pskaushik91/Pramaan) repository first, and reach this server when it moves to the new version of the engine.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: The job you are trying to get done, in your own words. What do you do today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Pramaan to do?
+      description: Optional. A tool, an option, a file format, a message.
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: The program you use Pramaan from.

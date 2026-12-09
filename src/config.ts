@@ -59,6 +59,9 @@ export function parseConfig(argv: readonly string[], env: NodeJS.ProcessEnv = pr
     switch (name) {
       case '--root':
         optionRoots.push(take());
+        // The .mcpb bundle passes its directory list as `--root a b` (Claude Desktop expands a list into separate arguments),
+        // so every argument after `--root` that does not start with `-` is another folder.
+        while (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith('-')) optionRoots.push(argv[++i]!);
         break;
       case '--max-result-chars':
         maxResultChars = integerOption(name, take(), MIN_RESULT_CHARS, MAX_RESULT_CHARS);

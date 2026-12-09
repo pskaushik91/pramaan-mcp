@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/get_results.output.schema.json",
+  "title": "get_results output",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "section": {
+      "type": "string",
+      "enum": [
+        "grid",
+        "exceptions",
+        "duplicates",
+        "data_issues",
+        "filtered_out"
+      ]
+    },
+    "view": {
+      "type": "string"
+    },
+    "sides": {
+      "$ref": "#/$defs/Sides"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      }
+    },
+    "detail": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "status"
+      ],
+      "additionalProperties": {}
+    },
+    "total": {
+      "type": "number"
+    },
+    "returned": {
+      "type": "number"
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "budget_limited": {
+      "type": "boolean"
+    },
+    "warning": {
+      "type": "string"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "section",
+    "view",
+    "sides",
+    "rows",
+    "total",
+    "returned",
+    "next_cursor",
+    "budget_limited",
+    "next_step"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Sides": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

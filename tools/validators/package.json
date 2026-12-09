@@ -1,0 +1,10 @@
+{
+  "name": "pramaan-mcp-validators",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Packaging validators run by the Packaging suite (SPEC §18.4 Phase 6): kept out of the root lock file so Pramaan's engine-version check (check:engine-deps) is not affected by their own copies of libraries.",
+  "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.337",
+    "@anthropic-ai/mcpb": "2.1.2"
+  }
+}

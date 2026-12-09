@@ -1,0 +1,9 @@
+order_id,customer,amount,order_date,status
+1001,Asha Traders,1200.5,2027-04-03,shipped
+1002,Bharat Foods,854,2027-04-03,shipped
+1003,Chandra Textiles,15000,2027-04-04,pending
+1004,Deepa Stores,230.75,2027-04-05,shipped
+1005,Eshan Metals,5600,2027-04-05,canceled
+1007,Gopal Cycles,4100,2027-04-07,pending
+1008,Hari Paints,760.25,2027-04-07,shipped
+1009,Ishwar Tools,310,2027-04-08,shipped
