@@ -77,7 +77,7 @@ describe('paths', () => {
     const input = fill(entry.path);
     if (entry.result === 'ok') {
       const resolved = resolveAllowedPath(input, 'file', ctx());
-      if (entry.resolvesTo) expect(resolved.path).toBe(fill(entry.resolvesTo));
+      if (entry.resolvesTo) expect(resolved.path).toBe(path.normalize(fill(entry.resolvesTo))); // the expectation writes `/`; Windows answers with `\\`
       else expect(path.basename(resolved.path).normalize('NFC')).toBe(path.basename(input).normalize('NFC'));
       return;
     }
