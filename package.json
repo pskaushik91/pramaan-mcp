@@ -1,9 +1,10 @@
 {
   "name": "pramaan-mcp",
-  "version": "0.0.0",
-  "description": "A local MCP server that compares a Reference table with a Comparison table row by row on a key, with the rules of Pramaan.",
+  "version": "1.0.0-rc.1",
+  "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
   "private": false,
   "license": "MIT",
+  "mcpName": "io.github.pskaushik91/pramaan-mcp",
   "type": "module",
   "author": "Kaushik (https://github.com/pskaushik91)",
   "homepage": "https://github.com/pskaushik91/pramaan-mcp#readme",
@@ -46,11 +47,12 @@
     "scan:secrets": "node scripts/secret-scan.mjs",
     "prepack": "node scripts/build.mjs && node scripts/pack-manifest.mjs prepack",
     "postpack": "node scripts/pack-manifest.mjs postpack",
-    "schemas": "tsx scripts/make-schemas.ts"
+    "schemas": "node scripts/build.mjs && tsx scripts/make-schemas.ts"
   },
   "devDependencies": {
     "@modelcontextprotocol/server": "2.5.0",
     "@types/node": "^24.19.2",
+    "ajv": "^8.20.0",
     "cross-env": "^10.1.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.12.0",
@@ -60,6 +62,7 @@
     "typescript-eslint": "^8.71.1",
     "vitest": "^5.0.3",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "yaml": "^2.9.1",
     "zod": "4.6.5"
   }
 }

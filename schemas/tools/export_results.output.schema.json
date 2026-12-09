@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/export_results.output.schema.json",
+  "title": "export_results output",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "xlsx",
+        "json"
+      ]
+    },
+    "bytes": {
+      "type": "number"
+    },
+    "written": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sheets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sheets"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "counts": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "counts"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "pramaan": {
+          "type": "string"
+        },
+        "pramaan_mcp": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pramaan",
+        "pramaan_mcp"
+      ],
+      "additionalProperties": false
+    },
+    "warning": {
+      "type": "string"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "path",
+    "format",
+    "bytes",
+    "written",
+    "engine",
+    "next_step"
+  ],
+  "additionalProperties": false
+}

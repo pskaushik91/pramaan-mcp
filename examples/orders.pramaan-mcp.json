@@ -1,0 +1,13 @@
+{
+  "format": "pramaan-mcp-setup",
+  "formatVersion": 1,
+  "comparison": {
+    "file": "orders-comparison.json"
+  },
+  "reference": {
+    "file": "orders-reference.json"
+  },
+  "keyPairs": [
+    "order_id"
+  ]
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "order_id": "1001",
+    "customer": "Asha Traders",
+    "amount": 1200.5,
+    "order_date": "2027-04-03",
+    "status": "shipped"
+  },
+  {
+    "order_id": "1002",
+    "customer": "Bharat Foods",
+    "amount": 845,
+    "order_date": "2027-04-03",
+    "status": "shipped"
+  },
+  {
+    "order_id": "1003",
+    "customer": "Chandra Textiles",
+    "amount": 15000,
+    "order_date": "2027-04-04",
+    "status": "pending"
+  },
+  {
+    "order_id": "1004",
+    "customer": "Deepa Stores",
+    "amount": 230.75,
+    "order_date": "2027-04-05",
+    "status": "shipped"
+  },
+  {
+    "order_id": "1005",
+    "customer": "Eshan Metals",
+    "amount": 5600,
+    "order_date": "2027-04-05",
+    "status": "cancelled"
+  },
+  {
+    "order_id": "1006",
+    "customer": "Farida Spices",
+    "amount": 99.99,
+    "order_date": "2027-04-06",
+    "status": "shipped"
+  },
+  {
+    "order_id": "1007",
+    "customer": "Gopal Cycles",
+    "amount": 4100,
+    "order_date": "2027-04-07",
+    "status": "pending"
+  },
+  {
+    "order_id": "1008",
+    "customer": "Hari Paints",
+    "amount": 760.25,
+    "order_date": "2027-04-07",
+    "status": "shipped"
+  }
+]

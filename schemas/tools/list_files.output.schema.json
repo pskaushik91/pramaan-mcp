@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/list_files.output.schema.json",
+  "title": "list_files output",
+  "type": "object",
+  "properties": {
+    "folders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "excel",
+                    "csv",
+                    "delimited",
+                    "json",
+                    "jsonl"
+                  ]
+                },
+                "size": {
+                  "type": "number"
+                },
+                "modified": {
+                  "type": "string"
+                },
+                "tables": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tables_total": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "unreadable": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path",
+                "format",
+                "size",
+                "modified",
+                "tables",
+                "tables_total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "setup_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "pramaan-setup",
+                    "pramaan-mcp-setup"
+                  ]
+                },
+                "comparison": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string"
+                    },
+                    "sheet": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "sheet"
+                  ],
+                  "additionalProperties": false
+                },
+                "reference": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string"
+                    },
+                    "sheet": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "sheet"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "name",
+                "path",
+                "format",
+                "comparison",
+                "reference"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "folder",
+          "files",
+          "setup_files"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "total": {
+      "type": "number"
+    },
+    "returned": {
+      "type": "number"
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "budget_limited": {
+      "type": "boolean"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "folders",
+    "total",
+    "returned",
+    "next_cursor",
+    "budget_limited",
+    "next_step"
+  ],
+  "additionalProperties": false
+}

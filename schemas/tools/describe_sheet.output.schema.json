@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/describe_sheet.output.schema.json",
+  "title": "describe_sheet output",
+  "type": "object",
+  "properties": {
+    "file": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "excel",
+        "csv",
+        "delimited",
+        "json",
+        "jsonl"
+      ]
+    },
+    "sheet": {
+      "type": "string"
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tables_total": {
+      "type": "number"
+    },
+    "delimiter": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "records_from": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "pointer": {
+              "type": "string"
+            },
+            "how": {
+              "type": "string",
+              "enum": [
+                "top-level array",
+                "records option",
+                "found within two levels",
+                "single object"
+              ]
+            },
+            "records": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pointer",
+            "how",
+            "records"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duplicate_members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "records": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "records"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "duplicate_members_total": {
+      "type": "number"
+    },
+    "data_rows": {
+      "type": "number"
+    },
+    "hidden_rows": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "merged_cells_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "header_row_problem": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "header": {
+            "type": "string"
+          },
+          "blank_header": {
+            "type": "boolean"
+          },
+          "repeated_header": {
+            "type": "boolean"
+          },
+          "profile": {
+            "type": "object",
+            "properties": {
+              "non_blank": {
+                "type": "number"
+              },
+              "distinct": {
+                "type": "number"
+              },
+              "unique": {
+                "type": "boolean"
+              },
+              "numbers": {
+                "type": "number"
+              },
+              "dates": {
+                "type": "number"
+              },
+              "text": {
+                "type": "number"
+              },
+              "blanks": {
+                "type": "number"
+              },
+              "errors": {
+                "type": "number"
+              },
+              "long_numbers": {
+                "type": "boolean"
+              },
+              "time_of_day": {
+                "type": "boolean"
+              },
+              "examples": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "nulls": {
+                "type": "number"
+              },
+              "missing": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "non_blank",
+              "distinct",
+              "unique",
+              "numbers",
+              "dates",
+              "text",
+              "blanks",
+              "errors",
+              "long_numbers",
+              "time_of_day",
+              "examples"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "column",
+          "header",
+          "blank_header",
+          "repeated_header",
+          "profile"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "total": {
+      "type": "number"
+    },
+    "returned": {
+      "type": "number"
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "budget_limited": {
+      "type": "boolean"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "file",
+    "format",
+    "sheet",
+    "tables",
+    "tables_total",
+    "delimiter",
+    "data_rows",
+    "hidden_rows",
+    "merged_cells_note",
+    "header_row_problem",
+    "columns",
+    "total",
+    "returned",
+    "next_cursor",
+    "budget_limited",
+    "next_step"
+  ],
+  "additionalProperties": false
+}

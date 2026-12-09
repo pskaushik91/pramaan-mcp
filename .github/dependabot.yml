@@ -1,0 +1,23 @@
+# SPEC §14.8: Dependabot for npm and for GitHub Actions (the Actions are pinned by commit hash; Dependabot moves the hash and the comment).
+# Moving the vendor/pramaan submodule is a deliberate step with its own checks (CLAUDE.md), so it is not listed here.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # SheetJS, ExcelJS and Zod must stay at the versions Pramaan pins (npm run check:engine-deps): move them with the submodule.
+    ignore:
+      - dependency-name: exceljs
+      - dependency-name: zod
+      - dependency-name: xlsx
+  - package-ecosystem: npm
+    directory: /tools/validators
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

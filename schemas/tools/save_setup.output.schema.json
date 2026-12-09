@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/save_setup.output.schema.json",
+  "title": "save_setup output",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "pramaan-setup",
+        "pramaan-mcp-setup"
+      ]
+    },
+    "format_version": {
+      "type": "number"
+    },
+    "replaced": {
+      "type": "boolean"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "path",
+    "format",
+    "format_version",
+    "replaced",
+    "next_step"
+  ],
+  "additionalProperties": false
+}

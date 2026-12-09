@@ -1,8 +1,11 @@
 {
   "name": "pramaan",
   "description": "Compare a Reference table with a Comparison table row by row on a key, with the tested rules of Pramaan. For reconciling spreadsheets and for checking a program's output against a baseline.",
-  "version": "0.0.0",
-  "author": { "name": "Kaushik", "url": "https://github.com/pskaushik91" },
+  "version": "1.0.0-rc.1",
+  "author": {
+    "name": "Kaushik",
+    "url": "https://github.com/pskaushik91"
+  },
   "license": "MIT",
   "homepage": "https://github.com/pskaushik91/pramaan-mcp",
   "repository": "https://github.com/pskaushik91/pramaan-mcp",
@@ -14,5 +17,14 @@
       "default": "",
       "sensitive": false
     }
-  }
+  },
+  "keywords": [
+    "excel",
+    "csv",
+    "json",
+    "compare",
+    "reconciliation",
+    "differential-testing"
+  ],
+  "icon": "./.claude-plugin/icon.png"
 }

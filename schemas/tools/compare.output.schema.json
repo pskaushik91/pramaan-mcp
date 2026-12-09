@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pskaushik91/pramaan-mcp/schemas/tools/compare.output.schema.json",
+  "title": "compare output",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "stopped_for_duplicates"
+      ]
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "sides": {
+      "$ref": "#/$defs/Sides"
+    },
+    "duplicates_notice": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": {}
+    },
+    "stopped": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "ways_on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "text",
+        "ways_on"
+      ],
+      "additionalProperties": {}
+    },
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "column_drift": {
+      "$ref": "#/$defs/Drift"
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "source_rows": {
+              "type": "number"
+            },
+            "removed_by_filters": {
+              "type": "number"
+            },
+            "rows_compared": {
+              "type": "number"
+            },
+            "duplicate_keys": {
+              "type": "number"
+            },
+            "duplicate_rows": {
+              "type": "number"
+            },
+            "hidden_rows": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "source_rows",
+            "removed_by_filters",
+            "rows_compared",
+            "duplicate_keys",
+            "duplicate_rows",
+            "hidden_rows"
+          ],
+          "additionalProperties": false
+        },
+        "reference": {
+          "type": "object",
+          "properties": {
+            "source_rows": {
+              "type": "number"
+            },
+            "removed_by_filters": {
+              "type": "number"
+            },
+            "rows_compared": {
+              "type": "number"
+            },
+            "duplicate_keys": {
+              "type": "number"
+            },
+            "duplicate_rows": {
+              "type": "number"
+            },
+            "hidden_rows": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "source_rows",
+            "removed_by_filters",
+            "rows_compared",
+            "duplicate_keys",
+            "duplicate_rows",
+            "hidden_rows"
+          ],
+          "additionalProperties": false
+        },
+        "found": {
+          "type": "number"
+        },
+        "only_in_comparison": {
+          "type": "number"
+        },
+        "only_in_reference": {
+          "type": "number"
+        },
+        "keys_duplicate_excluded": {
+          "type": "number"
+        },
+        "rows_duplicate_not_used": {
+          "type": "number"
+        },
+        "all_match_false": {
+          "type": "number"
+        },
+        "data_issues": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "ignore_sign": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference",
+        "found",
+        "only_in_comparison",
+        "only_in_reference",
+        "keys_duplicate_excluded",
+        "rows_duplicate_not_used",
+        "all_match_false",
+        "data_issues",
+        "threshold",
+        "ignore_sign"
+      ],
+      "additionalProperties": false
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "mismatches": {
+            "type": "number"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "pairs": {
+                "type": "number"
+              },
+              "reference": {
+                "type": "number"
+              },
+              "comparison": {
+                "type": "number"
+              },
+              "difference": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "pairs",
+              "reference",
+              "comparison",
+              "difference"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "column",
+          "mismatches"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "time_of_day": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "keys": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "keys",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "false_keys": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "total": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "items",
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        "only_in_comparison": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "total": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "items",
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        "only_in_reference": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "total": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "items",
+            "total"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "false_keys",
+        "only_in_comparison",
+        "only_in_reference"
+      ],
+      "additionalProperties": false
+    },
+    "sections": {
+      "type": "object",
+      "properties": {
+        "grid": {
+          "type": "number"
+        },
+        "exceptions": {
+          "type": "number"
+        },
+        "duplicates": {
+          "type": "number"
+        },
+        "data_issues": {
+          "type": "number"
+        },
+        "filtered_out": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "grid",
+        "exceptions",
+        "duplicates",
+        "data_issues",
+        "filtered_out"
+      ],
+      "additionalProperties": false
+    },
+    "compare_pairs": {
+      "type": "object",
+      "properties": {
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "excluded"
+      ],
+      "additionalProperties": {}
+    },
+    "budget_limited": {
+      "type": "boolean"
+    },
+    "next_step": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "sides",
+    "budget_limited",
+    "next_step"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Sides": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "Verdict": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "same",
+            "different"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "Comparison",
+                  "Reference"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "count",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "result",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "Drift": {
+      "type": "object",
+      "properties": {
+        "only_in_comparison": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "only_in_reference": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "only_in_comparison",
+        "only_in_reference",
+        "excluded"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

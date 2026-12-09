@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "pramaan-mcp",
+  "display_name": "Pramaan",
+  "version": "1.0.0-rc.1",
+  "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
+  "long_description": "Pramaan compares a Reference table with a Comparison table, row by row on a key, with the tested rules of the Pramaan web app for numbers, dates, blanks, duplicate keys and error values. Use it to reconcile spreadsheets, or to check a program's output against a trusted baseline (differential testing).\n\nPramaan runs on your computer and reads and writes only the folders you choose. It makes no network requests and keeps no data after it stops.",
+  "author": {
+    "name": "Kaushik",
+    "url": "https://github.com/pskaushik91"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pskaushik91/pramaan-mcp.git"
+  },
+  "homepage": "https://github.com/pskaushik91/pramaan-mcp#readme",
+  "documentation": "https://github.com/pskaushik91/pramaan-mcp#readme",
+  "support": "https://github.com/pskaushik91/pramaan-mcp/issues",
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-server", "excel", "csv", "json", "compare", "diff", "reconciliation", "differential-testing"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/cli.js", "--root", "${user_config.allowed_folders}"]
+    }
+  },
+  "tools": [
+    { "name": "list_files", "description": "List the files Pramaan can compare in an allowed folder." },
+    { "name": "describe_sheet", "description": "Show a table's headers and a profile of each column." },
+    { "name": "suggest_setup", "description": "Propose the key and the columns to compare for two tables." },
+    { "name": "check_setup", "description": "Check a Setup without comparing." },
+    { "name": "compare", "description": "Compare two tables and return the verdict and the differences." },
+    { "name": "compare_batch", "description": "Compare every pair of files with the same name in two folders." },
+    { "name": "get_results", "description": "Page through the results of a run." },
+    { "name": "export_results", "description": "Write a run's results to an Excel workbook or a JSON file." },
+    { "name": "save_setup", "description": "Save a Setup so the same comparison can run again." }
+  ],
+  "user_config": {
+    "allowed_folders": {
+      "type": "directory",
+      "title": "Allowed folders",
+      "description": "The folders Pramaan may read and write. It reads nothing outside them.",
+      "multiple": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": { "node": ">=22" }
+  }
+}
