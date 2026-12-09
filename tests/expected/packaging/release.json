@@ -1,0 +1,41 @@
+{
+  "_note": "Phase 6 (SPEC §14.8, §14.7, §14.1, §18.4 Phase 6 criterion 3), written from the specification. What .github/workflows/release.yml and the other workflows must do. The workflow itself cannot be run before a tag is pushed and the owner approves it, so these are checks of its text; criterion 3 is completed by the first run of the workflow (docs/manual-test-checklist.md).",
+  "release": {
+    "file": ".github/workflows/release.yml",
+    "name": "Release",
+    "triggers": { "pushTags": ["v*"], "onlyTagPushes": true },
+    "environmentForEveryPublishingJob": "release",
+    "jobs": ["verify", "publish-npm", "publish-registry", "release"],
+    "order": "verify, then publish-npm, then publish-registry, then release (the registry checks the npm package exists; the GitHub release comes last)",
+    "verifyRuns": ["npm run build", "npm test", "npm run test:no-network", "tests/packaging", "check:engine-deps", "scan:secrets", "check-version"],
+    "versionMustEqualTag": true,
+    "npmPublish": { "tagForPreReleases": "next", "tagForOthers": "latest", "provenance": true, "trustedPublishing": true },
+    "registryPublish": { "skippedForPreReleases": true, "login": "github-oidc", "tool": "mcp-publisher" },
+    "githubRelease": { "assets": ["pramaan-mcp.mcpb", "pramaan-mcp.mcpb.sha256"], "notesFrom": "CHANGELOG.md entry of the version", "preReleaseFlagForRc": true },
+    "permissions": { "default": { "contents": "read" }, "npmJob": { "id-token": "write", "contents": "read" }, "registryJob": { "id-token": "write", "contents": "read" }, "releaseJob": { "contents": "write" } },
+    "forbidden": {
+      "secrets": "no use of the `secrets` context and no token variable of any kind (SPEC §14.7: no token exists anywhere)",
+      "variables": ["NPM_TOKEN", "NODE_AUTH_TOKEN"],
+      "fileEdits": ["git commit", "git push", "git tag", "npm version", "sed -i"],
+      "_note": "The workflow never edits files (SPEC §14.8)."
+    },
+    "everyUsesPinnedToCommit": true
+  },
+  "otherWorkflows": {
+    "ci.yml": { "everyUsesPinnedToCommit": true, "mustRun": ["npm audit --omit=dev", "check:engine-deps", "scan:secrets", "npm test", "npm run test:no-network"], "installsValidators": "npm ci --prefix tools/validators" },
+    "dependency-review.yml": { "trigger": "pull_request", "uses": "actions/dependency-review-action", "everyUsesPinnedToCommit": true }
+  },
+  "checkVersionScript": {
+    "file": "scripts/check-version.mjs",
+    "usage": "node scripts/check-version.mjs v<version>",
+    "exit0": "the tag names the version and every version carrier agrees with it",
+    "exit1": "a carrier differs, or the tag does not match, or the CHANGELOG has no entry for the version; the message names each file and what it holds"
+  },
+  "changelogEntryScript": {
+    "file": "scripts/changelog-entry.mjs",
+    "usage": "node scripts/changelog-entry.mjs <version>",
+    "stdout": "the text under the version's heading, up to the next heading of the same level, without the heading line",
+    "exit1": "no entry for the version"
+  },
+  "dependabot": { "file": ".github/dependabot.yml", "ecosystems": ["npm", "github-actions"], "directories": { "npm": ["/", "/tools/validators"], "github-actions": ["/"] } }
+}

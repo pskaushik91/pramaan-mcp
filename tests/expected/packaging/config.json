@@ -1,0 +1,21 @@
+{
+  "_note": "Phase 6 (SPEC §12, §14.3): the .mcpb bundle gives allowed folders as `--root` followed by the directory list, which Claude Desktop expands into separate arguments (`--root a b`, MCPB MANIFEST.md). `--root` therefore takes one or more folders: every argument after it that does not start with `-` is another folder, up to the next option. The existing forms (repeated --root, --root=folder) do not change. Worked out from SPEC §12 and the manifest's array expansion.",
+  "parse": [
+    { "argv": ["--root", "/a"], "roots": ["/a"] },
+    { "argv": ["--root", "/a", "--root", "/b"], "roots": ["/a", "/b"] },
+    { "argv": ["--root", "/a", "/b"], "roots": ["/a", "/b"] },
+    { "argv": ["--root", "/a", "/b", "/c"], "roots": ["/a", "/b", "/c"] },
+    { "argv": ["--root", "/a", "/b", "--max-runs", "3"], "roots": ["/a", "/b"], "maxRuns": 3 },
+    { "argv": ["--root", "/a", "/b", "--root", "/c"], "roots": ["/a", "/b", "/c"] },
+    { "argv": ["--root=/a", "/b"], "roots": ["/a", "/b"] },
+    { "argv": ["--root", "C:\\Users\\Asha\\Recon", "D:\\Data"], "roots": ["C:\\Users\\Asha\\Recon", "D:\\Data"] },
+    { "argv": ["--root", "/Users/asha/My Files", "/b"], "roots": ["/Users/asha/My Files", "/b"], "_note": "A name with a space is one argument." },
+    { "argv": ["--max-runs", "3", "--root", "/a"], "roots": ["/a"], "maxRuns": 3 }
+  ],
+  "errors": [
+    { "argv": ["--root"], "message": "--root needs a value." },
+    { "argv": ["/a"], "messageStartsWith": "Unknown option /a." },
+    { "argv": ["--max-runs", "3", "/a"], "messageStartsWith": "Unknown option /a." },
+    { "argv": ["--max-runs", "3", "/a", "--root", "/b"], "messageStartsWith": "Unknown option /a." }
+  ]
+}

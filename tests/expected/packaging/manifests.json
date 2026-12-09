@@ -1,0 +1,90 @@
+{
+  "_note": "Phase 6 (SPEC §14.2 to §14.4, §12, §18.4 Phase 6 criterion 2), written from the specification, never by running the code. `<version>` is the package version in package.json.",
+  "version": { "pattern": "^1\\.0\\.0-rc\\.[0-9]+$", "_note": "Phase 6 produces release candidates of 1.0.0 (SPEC §14.8, MD2); the owner publishes 1.0.0-rc.1. Phase 7 moves it to 1.0.0." },
+  "versionCarriers": [
+    { "file": "package.json", "path": "version" },
+    { "file": "server.json", "path": "version" },
+    { "file": "server.json", "path": "packages.0.version" },
+    { "file": "mcpb/manifest.json", "path": "version" },
+    { "file": "plugin/.claude-plugin/plugin.json", "path": "version" },
+    { "file": "plugin/.mcp.json", "path": "mcpServers.pramaan.args.1", "equals": "pramaan-mcp@<version>" },
+    { "file": "Dockerfile", "text": "ARG PRAMAAN_MCP_VERSION=<version>" }
+  ],
+  "changelog": { "heading": "## <version>", "_note": "The release pull request adds the entry for the version (SPEC §14.8); an unreleased section stays above." },
+  "serverJson": {
+    "schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "publishedSchemaCopy": "tests/data/registry/server.schema.json",
+    "name": "io.github.pskaushik91/pramaan-mcp",
+    "title": "Pramaan",
+    "websiteUrl": "https://github.com/pskaushik91/pramaan-mcp",
+    "repository": { "url": "https://github.com/pskaushik91/pramaan-mcp", "source": "github" },
+    "packages": [
+      {
+        "registryType": "npm",
+        "identifier": "pramaan-mcp",
+        "transport": { "type": "stdio" },
+        "namedArguments": ["--root", "--max-result-chars", "--max-file-mb", "--max-runs"],
+        "rootIsRepeated": true,
+        "environmentVariables": []
+      }
+    ],
+    "remotes": "absent (a hosted server is out of scope, SPEC §17)"
+  },
+  "mcpb": {
+    "manifestVersion": "0.3",
+    "name": "pramaan-mcp",
+    "display_name": "Pramaan",
+    "license": "MIT",
+    "author": { "name": "Kaushik", "url": "https://github.com/pskaushik91" },
+    "serverType": "node",
+    "entryPoint": "server/cli.js",
+    "command": "node",
+    "platforms": ["darwin", "win32"],
+    "nodeRuntime": ">=22",
+    "userConfig": { "allowed_folders": { "type": "directory", "multiple": true, "required": true } },
+    "argsMustContain": ["--root", "${user_config.allowed_folders}"],
+    "toolNames": ["list_files", "describe_sheet", "suggest_setup", "check_setup", "compare", "compare_batch", "get_results", "export_results", "save_setup"],
+    "bundleFile": "pramaan-mcp.mcpb",
+    "bundleFiles": ["LICENSE", "THIRD_PARTY_LICENSES", "icon.png", "manifest.json", "server/cli.js"],
+    "bundleHasNoNodeModules": true,
+    "bundleStarts": { "protocolRevision": "2025-11-25", "tools": 9, "exitCodeWhenStdinCloses": 0 },
+    "rootsGiven": "Claude Desktop expands the directory list into separate arguments (MCPB MANIFEST.md, array expansion): `--root a b` must give the server two allowed folders, a and b."
+  },
+  "plugin": {
+    "name": "pramaan",
+    "license": "MIT",
+    "author": { "name": "Kaushik", "url": "https://github.com/pskaushik91" },
+    "mcpServer": {
+      "name": "pramaan",
+      "command": "npx",
+      "args": ["-y", "pramaan-mcp@<version>"],
+      "env": { "PRAMAAN_MCP_ROOTS": "${user_config.allowed_folders}" }
+    },
+    "userConfig": { "allowed_folders": { "type": "string", "sensitive": false, "default": "" } },
+    "marketplace": { "name": "pramaan-mcp", "plugins": [{ "name": "pramaan", "source": "./plugin" }], "installCommands": ["/plugin marketplace add pskaushik91/pramaan-mcp", "/plugin install pramaan@pramaan-mcp"] },
+    "validate": ["plugin", "."],
+    "folderRules": {
+      "onlyRegularFilesAndFolders": true,
+      "forbiddenNames": [".DS_Store"],
+      "windowsInvalidCharacters": "<>:\"|?*",
+      "windowsReservedNames": ["CON", "PRN", "AUX", "NUL", "COM1", "LPT1"],
+      "noTrailingDotOrSpace": true,
+      "noPathOutsideThePluginFolder": true,
+      "noReferenceToVendor": true
+    },
+    "readme": { "minWordsOutsideCode": 40, "mustMention": ["npx", "npm", "no network requests", "allowed folders", "Cowork"] },
+    "skill": {
+      "folder": "plugin/skills/compare-tables",
+      "frontmatterName": "compare-tables",
+      "descriptionStartsWith": "Use when",
+      "bodyWords": { "min": 350, "max": 1800 },
+      "mustMention": [
+        "Reference", "Comparison", "baseline", "candidate", "verdict", "excludeColumns", "Threshold", "pramaan://rules", "ask the user",
+        "list_files", "suggest_setup", "check_setup", "compare", "compare_batch", "get_results", "export_results", "save_setup", "describe_sheet",
+        "Only in Comparison", "Only in Reference", "time of day", "day first", "row order", "key"
+      ],
+      "onlyRealToolNames": true,
+      "forbiddenTerms": ["left side", "right side", "old file", "new file"]
+    }
+  }
+}

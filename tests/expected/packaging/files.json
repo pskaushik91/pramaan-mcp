@@ -1,0 +1,53 @@
+{
+  "_note": "Phase 6, Packaging suite (SPEC §14.1, §14.9, §18.4 Phase 6 criterion 2). Written from the specification, never by running the code.",
+  "tarball": {
+    "files": ["CHANGELOG.md", "LICENSE", "README.md", "THIRD_PARTY_LICENSES", "dist/cli.js", "package.json"],
+    "dependencyFields": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "bundleDependencies"],
+    "noScriptsThatRunOnInstall": ["preinstall", "install", "postinstall"]
+  },
+  "packageJson": {
+    "name": "pramaan-mcp",
+    "license": "MIT",
+    "type": "module",
+    "bin": { "pramaan-mcp": "dist/cli.js" },
+    "enginesNode": ">=22",
+    "files": ["dist/cli.js", "README.md", "LICENSE", "THIRD_PARTY_LICENSES", "CHANGELOG.md"],
+    "required": ["description", "keywords", "repository", "homepage", "bugs", "license", "mcpName", "bin", "files"],
+    "bugs": "https://github.com/pskaushik91/pramaan-mcp/issues",
+    "homepage": "https://github.com/pskaushik91/pramaan-mcp#readme"
+  },
+  "repositoryFiles": [
+    "README.md", "LICENSE", "CHANGELOG.md", "PRIVACY.md", "SECURITY.md", "CONTRIBUTING.md", "glama.json", "Dockerfile", ".dockerignore",
+    "server.json", "mcpb/manifest.json", "assets/icon.svg", "assets/icon-512.png", "docs/listing.md", "docs/manual-test-checklist.md",
+    "docs/security-review.md", ".github/workflows/ci.yml", ".github/workflows/release.yml", ".github/workflows/dependency-review.yml",
+    ".github/dependabot.yml", ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
+    ".github/ISSUE_TEMPLATE/config.yml", ".github/pull_request_template.md",
+    "plugin/.claude-plugin/plugin.json", "plugin/.mcp.json", "plugin/README.md", "plugin/LICENSE", "plugin/skills/compare-tables/SKILL.md",
+    ".claude-plugin/marketplace.json",
+    "examples/README.md", "examples/orders-reference.csv", "examples/orders-comparison.csv", "examples/orders-reference.xlsx",
+    "examples/orders-comparison.xlsx", "examples/orders-reference.json", "examples/orders-comparison.json", "examples/orders.pramaan-mcp.json"
+  ],
+  "issueTemplates": {
+    "bug_report.yml": { "fieldLabels": ["Client", "Operating system", "Node version", "Server version"] },
+    "feature_request.yml": { "fieldLabels": ["What do you want to do?"] },
+    "config.yml": { "blankIssuesEnabled": true }
+  },
+  "glamaJson": { "maintainers": ["pskaushik91"] },
+  "dockerfile": {
+    "mustContain": ["npm install -g pramaan-mcp@", "ENTRYPOINT"],
+    "versionArgument": "PRAMAAN_MCP_VERSION",
+    "mustNotContain": ["COPY", "vendor", "git clone", "submodule"]
+  },
+  "documents": {
+    "PRIVACY.md": ["no network requests", "npx", "npm", "telemetry", "children"],
+    "SECURITY.md": ["private vulnerability reporting", "latest minor", "current major"],
+    "CONTRIBUTING.md": ["Pramaan first", "vendor/", "expectations"]
+  },
+  "toolOutputSchemas": {
+    "folder": "schemas/tools",
+    "fileForEachTool": "<tool name>.output.schema.json",
+    "tools": ["list_files", "describe_sheet", "suggest_setup", "check_setup", "compare", "compare_batch", "get_results", "export_results", "save_setup"],
+    "_note": "SPEC §14.9: the JSON Schemas of each tool's output, beside the two file-format schemas. Each is the outputSchema the server itself lists in tools/list, so a schema cannot drift from the server."
+  },
+  "dependabot": { "ecosystems": ["npm", "github-actions"] }
+}

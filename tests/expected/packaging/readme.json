@@ -1,0 +1,37 @@
+{
+  "_note": "Phase 6, README (SPEC Appendix B, §14.4, §14.9, §18.4 Phase 6 criteria 5 and 6), written from the specification. The README is the content of Appendix B with the additions Phase 6 owes: the per-client table of how each client gives the allowed folders, and which clients were checked by hand.",
+  "headings": ["What you need", "Installing", "Using it", "In CI", "Settings", "Privacy", "Troubleshooting", "Allowed folders in each client", "Checked by hand"],
+  "opening": { "mustMention": ["Reference", "Comparison", "Excel", "CSV", "JSON", "Pramaan"], "firstParagraphWords": { "min": 25, "max": 120 } },
+  "clients": ["Claude Code", "Claude Desktop", "Cowork", "Cursor", "VS Code", "Windsurf", "Codex CLI", "Gemini CLI"],
+  "allowedFoldersTable": {
+    "heading": "Allowed folders in each client",
+    "rowsFor": ["Claude Code (plugin)", "Claude Code (server only)", "Claude Desktop (.mcpb)", "Claude Desktop (JSON)", "Cowork", "Cursor", "VS Code", "Windsurf", "Codex CLI", "Gemini CLI"],
+    "mustMention": ["CLAUDE_PROJECT_DIR", "${workspaceFolder}", "--root", "allowed_folders", "PRAMAAN_MCP_ROOTS"]
+  },
+  "checkedByHand": {
+    "heading": "Checked by hand",
+    "statesFor": ["Claude Code (server)", "Claude Code (plugin)", "Cowork", "Claude Desktop (.mcpb)", "Claude Desktop (JSON)", "Cursor", "VS Code"],
+    "allowedStates": ["checked by hand", "not checked by hand"],
+    "_note": "SPEC §18.4 Phase 6 criterion 5: the README marks any client not checked by hand. Phase 6 builds the table with every client 'not checked by hand' until docs/manual-test-checklist.md records a check; a client is marked 'checked by hand' only with a dated entry in that checklist (the test compares the two)."
+  },
+  "commands": [
+    { "text": "/plugin marketplace add pskaushik91/pramaan-mcp", "how": "client" },
+    { "text": "/plugin install pramaan@pramaan-mcp", "how": "client" },
+    { "text": "claude mcp add pramaan -- npx -y pramaan-mcp@1 --root ~/Recon", "how": "client" },
+    { "text": "npx -y pramaan-mcp@1 --help", "how": "local" },
+    { "text": "npx pramaan-mcp@1 compare --setup examples/orders.pramaan-mcp.json --export json --out reports/", "how": "local", "cwd": "repository copy with examples/", "exit": 1, "writes": "reports/*.json" },
+    { "text": "npx pramaan-mcp@1 compare-batch --reference out/baseline --comparison out/candidate --setup tests/template.pramaan-mcp.json", "how": "template", "_note": "A CI example whose folders belong to the user's own project; the test runs it with the repository's tests/data/differential folders and template in place of the names, and checks that the command line is accepted (exit 0 or 1, never 2)." },
+    { "text": "git clone --recurse-submodules https://github.com/pskaushik91/pramaan-mcp", "how": "client" },
+    { "text": "npm ci", "how": "local" },
+    { "text": "npm run build && npm test", "how": "local-skip-in-test", "_note": "The Packaging suite does not run the whole suite from inside itself; CI does." }
+  ],
+  "commandRule": "Every command in a bash block of the README is in this list. `local` commands are run by the Packaging suite with `npx pramaan-mcp@1` replaced by the local tarball (`npx --package <tgz> pramaan-mcp`), the only substitution, because `@1` exists on npm only from 1.0.0 (a release candidate is under `next`). After 1.0.0 is published, Phase 7 runs them again exactly as written. `client` commands belong to the client and are run by hand (docs/manual-test-checklist.md).",
+  "configBlocks": {
+    "json": { "mustParse": true, "mcpServersKeyForCursorWindsurfGemini": "mcpServers", "vsCodeKey": "servers", "argsStartWith": ["-y", "pramaan-mcp@1"] },
+    "toml": { "mustMention": ["[mcp_servers.pramaan]", "command = \"npx\"", "args = [\"-y\", \"pramaan-mcp@1\""] }
+  },
+  "troubleshooting": { "messagesQuotedVerbatim": ["No allowed folders are set.", "is outside the allowed folders.", "has expired.", "The source files changed after this run."] },
+  "privacy": { "mustMention": ["no network requests", "npx", "never changes your source files", "never logs your data"] },
+  "versionPin": "@1",
+  "screenshots": { "_note": "SPEC §14.9 asks for two screenshots or a short recording. They must show a real session, so Phase 6 does not make them; the report records them as the owner's task and the README names the place (docs/screenshots/) where they go. No screenshot is faked." }
+}

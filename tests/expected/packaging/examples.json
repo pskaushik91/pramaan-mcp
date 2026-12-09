@@ -1,0 +1,74 @@
+{
+  "_note": "Phase 6, examples/ (SPEC §14.9, Appendix B.3), worked out by hand from the data below, never by running the code. The same eight Reference orders and eight Comparison orders in Excel, CSV and JSON.",
+  "keyColumn": "order_id",
+  "columns": ["order_id", "customer", "amount", "order_date", "status"],
+  "reference": [
+    ["1001", "Asha Traders", 1200.5, "2027-04-03", "shipped"],
+    ["1002", "Bharat Foods", 845, "2027-04-03", "shipped"],
+    ["1003", "Chandra Textiles", 15000, "2027-04-04", "pending"],
+    ["1004", "Deepa Stores", 230.75, "2027-04-05", "shipped"],
+    ["1005", "Eshan Metals", 5600, "2027-04-05", "cancelled"],
+    ["1006", "Farida Spices", 99.99, "2027-04-06", "shipped"],
+    ["1007", "Gopal Cycles", 4100, "2027-04-07", "pending"],
+    ["1008", "Hari Paints", 760.25, "2027-04-07", "shipped"]
+  ],
+  "comparison": [
+    ["1001", "Asha Traders", 1200.5, "2027-04-03", "shipped"],
+    ["1002", "Bharat Foods", 854, "2027-04-03", "shipped"],
+    ["1003", "Chandra Textiles", 15000, "2027-04-04", "pending"],
+    ["1004", "Deepa Stores", 230.75, "2027-04-05", "shipped"],
+    ["1005", "Eshan Metals", 5600, "2027-04-05", "canceled"],
+    ["1007", "Gopal Cycles", 4100, "2027-04-07", "pending"],
+    ["1008", "Hari Paints", 760.25, "2027-04-07", "shipped"],
+    ["1009", "Ishwar Tools", 310, "2027-04-08", "shipped"]
+  ],
+  "_comparisonRows": "Eight rows in each file: the Comparison lacks 1006 and has 1009 instead.",
+  "knownDifferences": {
+    "1002": "amount 845 in the Reference, 854 in the Comparison (two digits swapped)",
+    "1005": "status cancelled in the Reference, canceled in the Comparison",
+    "1006": "only in the Reference",
+    "1009": "only in the Comparison"
+  },
+  "files": {
+    "csv": ["examples/orders-reference.csv", "examples/orders-comparison.csv"],
+    "xlsx": ["examples/orders-reference.xlsx", "examples/orders-comparison.xlsx"],
+    "json": ["examples/orders-reference.json", "examples/orders-comparison.json"]
+  },
+  "formatNotes": {
+    "csv": "comma-separated, a header row, no quotes unless needed, order_id as text of digits, dates as ISO text, amounts as plain numbers",
+    "xlsx": "one sheet named Orders, a header row, amount as a number cell, order_date as a date cell, order_id as text",
+    "json": "a top-level array of eight objects with the five members in the order above; amounts as JSON numbers, everything else as strings"
+  },
+  "expectedForEachFormat": {
+    "verdict": "different",
+    "reasons": [
+      { "code": "only_in_comparison", "count": 1 },
+      { "code": "only_in_reference", "count": 1 },
+      { "code": "false_results", "count": 2 }
+    ],
+    "found": 7,
+    "only_in_comparison": 1,
+    "only_in_reference": 1,
+    "all_match_false": 2,
+    "rows_compared": { "reference": 8, "comparison": 8 },
+    "mismatchedColumns": { "amount": 1, "status": 1 },
+    "mismatchedKeys": ["1002", "1005"],
+    "onlyInReferenceKeys": ["1006"],
+    "onlyInComparisonKeys": ["1009"]
+  },
+  "mixedFormats": { "_note": "The Excel Reference with the JSON Comparison, and the CSV Reference with the Excel Comparison, give the same result as above (SPEC §6.1: the same data gives the same result in every format).", "pairs": [["examples/orders-reference.xlsx", "examples/orders-comparison.json"], ["examples/orders-reference.csv", "examples/orders-comparison.xlsx"]] },
+  "savedSetup": {
+    "file": "examples/orders.pramaan-mcp.json",
+    "content": {
+      "format": "pramaan-mcp-setup",
+      "formatVersion": 1,
+      "comparison": { "file": "orders-comparison.json" },
+      "reference": { "file": "orders-reference.json" },
+      "keyPairs": ["order_id"]
+    },
+    "validatesAgainst": "schemas/pramaan-mcp-setup.schema.json",
+    "cli": { "args": ["compare", "--setup", "orders.pramaan-mcp.json"], "cwd": "examples", "exit": 1, "stdoutContains": ["Verdict: different."] },
+    "cliFormatJson": { "args": ["compare", "--setup", "orders.pramaan-mcp.json", "--format", "json"], "cwd": "examples", "exit": 1 }
+  },
+  "readme": { "file": "examples/README.md", "mustMention": ["orders-reference.csv", "orders-comparison.csv", "orders.pramaan-mcp.json", "1002", "1005", "1006", "1009", "Reference", "Comparison"], "examplePrompts": 3 }
+}
