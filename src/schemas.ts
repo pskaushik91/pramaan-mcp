@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { FILTER_CONDITIONS } from '../vendor/pramaan/src/engine/index';
+import { SECTIONS } from './results-view';
 
 const FORMATS = ['excel', 'csv', 'delimited', 'json', 'jsonl'] as const;
 const DELIMITERS = [',', ';', '\t', '|'] as const;
@@ -183,3 +184,233 @@ export type DescribeSheetOutput = z.infer<typeof describeSheetOutput>;
 export type SuggestSetupOutput = z.infer<typeof suggestSetupOutput>;
 export type SetupOut = z.infer<typeof setupOut>;
 export type KeyStats = z.infer<typeof keyStats>;
+
+
+// ---- Phase 2: Setup input shared by check_setup and compare (SPEC §5, Appendix A.2) ----
+
+const setupSideShape = {
+  ...sideShape,
+  aggregation: z.enum(['None', 'Aggregate by key']).optional().describe('Default None'),
+  duplicateHandling: z.enum(['Exclude', 'First occurrence', 'Last occurrence']).optional().describe('Default Exclude'),
+  filters: z.array(filterSchema).optional().describe('Row filters'),
+};
+const pairInputSchema = z.union([
+  z.string(),
+  z.object({ comparison: z.string(), reference: z.string(), function: z.enum(['Sum', 'Count', 'Min', 'Max', 'Avg']).optional() }),
+]).meta({ id: 'Pair' });
+// One definition each (`$defs`), so a tool's schema does not carry the side or the filter twice.
+const setupSide = z.object(setupSideShape).meta({ id: 'SetupSide' });
+const inlineSetup = z.object({
+  comparison: setupSide,
+  reference: setupSide,
+  keyPairs: z.array(pairInputSchema).min(1).describe('A header, or {comparison, reference}'),
+  comparePairs: z.array(pairInputSchema).optional().describe('Default: every header on both sides that is not a key or excluded'),
+  excludeColumns: z.array(z.string()).optional().describe('Headers or patterns (* matches any characters) left out of the made pairs'),
+  threshold: z.number().min(0).optional(),
+  ignoreSign: z.boolean().optional(),
+});
+export const setupInputShape = {
+  setup_file: z.string().optional().describe('Path of a .pramaan.json or .pramaan-mcp.json file; give this or setup'),
+  setup: inlineSetup.optional().describe('An inline Setup; give this or setup_file'),
+};
+
+export const checkSetupInput = z.object(setupInputShape);
+export const compareInput = z.object({
+  ...setupInputShape,
+  on_duplicates: z.enum(['proceed', 'stop']).optional().describe('Default proceed'),
+  preview_rows: z.number().int().min(0).max(50).optional().describe('Default 10'),
+});
+export const getResultsInput = z.object({
+  run_id: z.string(),
+  section: z.enum(SECTIONS).optional().describe('Default grid'),
+  view: z.string().optional().describe('Default all'),
+  key: z.string().optional().describe('Search the displayed key; an exact key returns it in detail'),
+  sort: z.string().optional().describe('source (default) or largest_difference:<Column>'),
+  columns: z.array(z.string()).optional().describe('Compare columns to include'),
+  limit: z.number().int().min(1).max(200).optional().describe('Default 20'),
+  cursor: z.string().optional(),
+});
+
+// ---- Phase 2: output schemas ----
+
+const sidesOut = z.object({ comparison: z.string(), reference: z.string() }).meta({ id: 'Sides' });
+const sideName = z.enum(['Comparison', 'Reference']);
+const driftOut = z.object({ only_in_comparison: z.array(z.string()), only_in_reference: z.array(z.string()), excluded: z.array(z.string()) }).meta({ id: 'Drift' });
+const mismatchOut = z
+  .object({
+    kind: z.enum(['number', 'date', 'text', 'blank', 'type', 'error']),
+    difference: z.number().optional(),
+    days: z.number().optional(),
+    reference_kind: z.string().optional(),
+    comparison_kind: z.string().optional(),
+    reference_error: nullableString.optional(),
+    comparison_error: nullableString.optional(),
+  })
+  .meta({ id: 'Mismatch' });
+const cellOutSchema = z
+  .object({ column: z.string(), reference: nullableString, comparison: z.string(), match: z.boolean().nullable(), detail: mismatchOut.optional() })
+  .meta({ id: 'Cell' });
+const rowNumbers = z.array(z.number());
+const gridRowOutSchema = z
+  .object({
+    key: z.string(),
+    key_status: z.enum(['Found', 'Only in Comparison']),
+    duplicate_note: z.string(),
+    all_match: z.boolean().nullable(),
+    columns: z.array(cellOutSchema),
+    source_rows: z.object({ comparison: rowNumbers, reference: rowNumbers }),
+  })
+  .meta({ id: 'GridRow' });
+const exceptionOutSchema = z
+  .object({ key: z.string(), source_rows: rowNumbers, values: z.array(z.object({ column: z.string(), reference: z.string() })) })
+  .meta({ id: 'Exception' });
+const validationOut = z
+  .object({ problem: z.string(), table: z.string().optional(), row: z.number().optional(), side: sideName.optional(), header: z.string().optional(), message: z.string() })
+  .meta({ id: 'Problem' });
+const pairsOut = z.array(z.object({ comparison: z.string(), reference: z.string() }));
+
+/** The full shape of a `check_setup` result; the schema sent to clients is the leaner `checkSetupOutput` below. */
+export const checkSetupOutputFull = z.object({
+  ready: z.boolean(),
+  sides: sidesOut,
+  problems: z.array(validationOut),
+  key_check: z.array(z.string()),
+  example_keys: z.array(z.object({ side: sideName, row: z.number(), key: z.string() })),
+  row_filters: z.array(z.object({ side: sideName, total: z.string(), lines: z.array(z.string()) })),
+  column_drift: driftOut,
+  compare_pairs: z.object({ made_by_server: z.boolean(), pairs: pairsOut }),
+  next_step: z.string(),
+});
+
+const verdictOutSchema = z
+  .object({
+    result: z.enum(['same', 'different']),
+    reasons: z.array(z.object({ code: z.string(), count: z.number(), text: z.string(), side: sideName.optional() })),
+  })
+  .meta({ id: 'Verdict' });
+const handlingOut = z.array(z.object({ side: sideName, handling: z.string() }));
+const sideSummary = z.object({ source_rows: z.number(), removed_by_filters: z.number(), rows_compared: z.number(), duplicate_keys: z.number(), duplicate_rows: z.number(), hidden_rows: z.number() });
+
+/** The full shape of a `compare` result; the schema sent to clients is the leaner `compareOutput` below. */
+export const compareOutputFull = z.object({
+  status: z.enum(['completed', 'stopped_for_duplicates']),
+  run_id: z.string().optional(),
+  sides: sidesOut,
+  duplicates_notice: z.object({ text: z.string(), handling: handlingOut, key_check: z.array(z.string()) }).optional(),
+  stopped: z.object({ text: z.string(), counts: z.object({ comparison: z.number(), reference: z.number(), total: z.number() }), key_check: z.array(z.string()), handling: handlingOut, ways_on: z.array(z.string()) }).optional(),
+  verdict: verdictOutSchema.optional(),
+  column_drift: driftOut.optional(),
+  summary: z
+    .object({
+      comparison: sideSummary,
+      reference: sideSummary,
+      found: z.number(),
+      only_in_comparison: z.number(),
+      only_in_reference: z.number(),
+      keys_duplicate_excluded: z.number(),
+      rows_duplicate_not_used: z.number(),
+      all_match_false: z.number(),
+      data_issues: z.record(z.string(), z.number()),
+      threshold: z.number(),
+      ignore_sign: z.boolean(),
+    })
+    .optional(),
+  columns: z
+    .array(
+      z.object({
+        column: z.string(),
+        mismatches: z.number(),
+        totals: z.object({ pairs: z.number(), reference: z.number(), comparison: z.number(), difference: z.number() }).optional(),
+      }),
+    )
+    .optional(),
+  time_of_day: z.array(z.object({ column: z.string(), keys: z.number(), text: z.string() })).optional(),
+  preview: z
+    .object({
+      false_keys: z.object({ items: z.array(gridRowOutSchema), total: z.number() }),
+      only_in_comparison: z.object({ items: z.array(gridRowOutSchema), total: z.number() }),
+      only_in_reference: z.object({ items: z.array(exceptionOutSchema), total: z.number() }),
+    })
+    .optional(),
+  sections: z.object({ grid: z.number(), exceptions: z.number(), duplicates: z.number(), data_issues: z.number(), filtered_out: z.number() }).optional(),
+  compare_pairs: z.object({ pairs: pairsOut, excluded: z.array(z.string()) }).optional(),
+  budget_limited: z.boolean(),
+  next_step: z.string(),
+});
+
+const duplicateOutSchema = z.object({ key: z.string(), repeats_on: z.string(), comparison_rows: z.number(), reference_rows: z.number(), handling: z.string() }).meta({ id: 'Duplicate' });
+const dataIssueOutSchema = z.object({ side: sideName, side_label: z.string(), rows: rowNumbers, column: z.string(), value: z.string(), type: z.string() }).meta({ id: 'DataIssue' });
+const filteredOutSchema = z.object({ side: sideName, side_label: z.string(), key: z.string(), row: z.number() }).meta({ id: 'FilteredOut' });
+
+const detailOutSchema = z
+  .object({
+    key: z.string(),
+    status: z.enum(['Found', 'Only in Comparison', 'Only in Reference', 'Duplicate']),
+    grid_row: gridRowOutSchema.nullable(),
+    exception: exceptionOutSchema.nullable(),
+    source_rows: z.array(
+      z.object({
+        side: sideName,
+        label: z.string(),
+        aggregated: z.boolean(),
+        columns: z.array(z.string()),
+        functions: z.array(nullableString),
+        rows: z.array(z.object({ location: z.string(), key: z.string(), values: z.array(z.string()) })),
+        rows_total: z.number().optional(),
+        result: z.array(z.string()).nullable(),
+      }),
+    ),
+    duplicate_review: z
+      .object({
+        columns: z.array(z.string()),
+        rows: z.array(z.object({ side: sideName, location: z.string(), values: z.array(nullableString) })),
+        total_rows: z.number(),
+        same: z.array(z.boolean()),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'Detail' });
+
+/** The full shape of a `get_results` result; the schema sent to clients is the leaner `getResultsOutput` below. */
+export const getResultsOutputFull = z.object({
+  run_id: z.string(),
+  section: z.enum(SECTIONS),
+  view: z.string(),
+  sides: sidesOut,
+  rows: z.array(z.union([gridRowOutSchema, exceptionOutSchema, duplicateOutSchema, dataIssueOutSchema, filteredOutSchema])),
+  detail: detailOutSchema.optional(),
+  total: z.number(),
+  returned: z.number(),
+  next_cursor: nullableString,
+  budget_limited: z.boolean(),
+  warning: z.string().optional(),
+  next_step: z.string(),
+});
+
+export type CheckSetupOutput = z.infer<typeof checkSetupOutputFull>;
+export type CompareOutput = z.infer<typeof compareOutputFull>;
+export type GetResultsOutput = z.infer<typeof getResultsOutputFull>;
+
+// The schemas clients receive. Tool schemas count against a token limit (SPEC Appendix A, G6), so the parts that are lists of
+// rows, details and notices say only what they hold and which field names the row; the full shape above is what the
+// tests validate every result against, and the text of each result shows the columns.
+const keyedRows = z.object({ items: z.array(z.looseObject({ key: z.string() })), total: z.number() });
+
+export const checkSetupOutput = checkSetupOutputFull.extend({
+  problems: z.array(z.looseObject({ message: z.string() })),
+  example_keys: z.array(z.looseObject({ key: z.string() })),
+  row_filters: z.array(z.looseObject({ total: z.string() })),
+  compare_pairs: z.looseObject({ made_by_server: z.boolean() }),
+});
+
+export const compareOutput = compareOutputFull.extend({
+  duplicates_notice: z.looseObject({ text: z.string() }).optional(),
+  stopped: z.looseObject({ text: z.string(), ways_on: z.array(z.string()) }).optional(),
+  preview: z.object({ false_keys: keyedRows, only_in_comparison: keyedRows, only_in_reference: keyedRows }).optional(),
+  compare_pairs: z.looseObject({ excluded: z.array(z.string()) }).optional(),
+});
+
+export const getResultsOutput = getResultsOutputFull.extend({
+  rows: z.array(z.looseObject({})),
+  detail: z.looseObject({ key: z.string(), status: z.string() }).optional(),
+});

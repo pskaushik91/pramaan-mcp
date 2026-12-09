@@ -1,0 +1,166 @@
+{
+  "_note": "Worked out by hand from SPEC §7.4 to §7.6, §8.4, §9.2 and §9.3 and Pramaan SPEC §6, §8 and §9, from the files in tests/data/differential/, never by running the code. Comparison is candidate/orders.csv and Reference is baseline/orders.csv. Both files have the same name, so Pramaan's side label rule (SPEC §2 rule 4) gives the labels below. CSV values are text, shown as written. Row numbers: the header is row 1.",
+  "allowedFolder": "tests/data/differential",
+  "setup": {
+    "comparison": { "file": "candidate/orders.csv" },
+    "reference": { "file": "baseline/orders.csv" },
+    "keyPairs": ["order_id"],
+    "excludeColumns": ["generated_at"]
+  },
+  "labels": { "comparison": "orders · orders (Comparison)", "reference": "orders · orders (Reference)" },
+  "comparePairsMade": ["customer", "total", "status", "placed_on"],
+  "excludedColumns": ["generated_at"],
+  "checkSetup": {
+    "ready": true,
+    "keyCheckLines": ["✓ Key is unique in both files (6 and 6 rows)"],
+    "exampleKeys": [
+      { "side": "Comparison", "row": 2, "key": "1001" },
+      { "side": "Reference", "row": 2, "key": "1001" }
+    ],
+    "rowFilterEffects": [],
+    "columnDrift": { "onlyInComparison": ["discount"], "onlyInReference": [] },
+    "nextStepMentions": ["compare"]
+  },
+  "compare": {
+    "status": "completed",
+    "duplicatesNotice": null,
+    "verdict": {
+      "result": "different",
+      "reasons": [
+        { "code": "only_in_comparison", "count": 1, "text": "1 key Only in orders · orders (Comparison)" },
+        { "code": "only_in_reference", "count": 1, "text": "1 key Only in orders · orders (Reference)" },
+        { "code": "false_results", "count": 2, "text": "2 FALSE results in total" },
+        { "code": "column_only_in_comparison", "count": 1, "text": "1 column only in orders · orders (Comparison): discount" }
+      ]
+    },
+    "columnDrift": { "onlyInComparison": ["discount"], "onlyInReference": [] },
+    "summaryCounts": {
+      "found": 5,
+      "onlyInComparison": 1,
+      "onlyInReference": 1,
+      "allMatchFalse": 2,
+      "mismatchesByColumn": { "customer": 0, "total": 1, "status": 1, "placed_on": 0 },
+      "comparedRows": { "comparison": 6, "reference": 6 },
+      "dataIssues": 0
+    },
+    "columns": [
+      { "column": "customer", "mismatches": 0, "totals": null },
+      { "column": "total", "mismatches": 1, "totals": { "pairs": 5, "reference": 735.5, "comparison": 745.5, "difference": 10 } },
+      { "column": "status", "mismatches": 1, "totals": null },
+      { "column": "placed_on", "mismatches": 0, "totals": null }
+    ],
+    "timeOfDay": [
+      {
+        "column": "placed_on",
+        "keys": 2,
+        "text": "Pramaan compares dates only. In placed_on, 2 keys match on the date but have different times."
+      }
+    ],
+    "sections": { "grid": 6, "exceptions": 1, "duplicates": 0, "data_issues": 0, "filtered_out": 0 },
+    "preview": {
+      "falseKeys": [
+        { "key": "1002", "columns": [{ "column": "total", "reference": "250.50", "comparison": "260.50", "match": false, "detail": { "kind": "number", "difference": 10 } }] },
+        { "key": "1003", "columns": [{ "column": "status", "reference": "pending", "comparison": "shipped", "match": false, "detail": { "kind": "text" } }] }
+      ],
+      "onlyInComparison": ["1006"],
+      "onlyInReference": ["1004"]
+    },
+    "nextStepMentions": ["get_results"],
+    "nextStepMentionsWhenExportToolExists": ["export_results"]
+  },
+  "getResults": [
+    {
+      "name": "grid, default view, all rows in source order",
+      "args": {},
+      "keys": ["1001", "1002", "1003", "1005", "1006", "1007"],
+      "total": 6,
+      "returned": 6,
+      "next_cursor": null,
+      "statuses": ["Found", "Found", "Found", "Found", "Only in Comparison", "Found"],
+      "allMatch": [true, false, false, true, null, true],
+      "columnsPerRow": 4
+    },
+    {
+      "name": "grid, All Match FALSE: only the FALSE columns of each row",
+      "args": { "view": "all_match_false" },
+      "keys": ["1002", "1003"],
+      "total": 2,
+      "falseColumns": [["total"], ["status"]]
+    },
+    {
+      "name": "grid, mismatches in total",
+      "args": { "view": "mismatches_in:total" },
+      "keys": ["1002"],
+      "total": 1,
+      "falseColumns": [["total"]]
+    },
+    {
+      "name": "grid, only in Comparison",
+      "args": { "view": "only_in_comparison" },
+      "keys": ["1006"],
+      "total": 1
+    },
+    {
+      "name": "grid sorted by the largest difference in total: numeric differences first (0 ties in source order), rows with no numeric difference last",
+      "args": { "sort": "largest_difference:total" },
+      "keys": ["1002", "1001", "1003", "1005", "1007", "1006"],
+      "total": 6
+    },
+    {
+      "name": "grid, key search is a substring of the displayed key",
+      "args": { "key": "100" },
+      "keys": ["1001", "1002", "1003", "1005", "1006", "1007"],
+      "total": 6
+    },
+    {
+      "name": "grid, key search with no match",
+      "args": { "key": "9999" },
+      "keys": [],
+      "total": 0,
+      "returned": 0
+    },
+    {
+      "name": "grid, columns limited to total",
+      "args": { "columns": ["total"] },
+      "keys": ["1001", "1002", "1003", "1005", "1006", "1007"],
+      "columnsPerRow": 1
+    },
+    {
+      "name": "exceptions: keys Only in Reference",
+      "args": { "section": "exceptions" },
+      "keys": ["1004"],
+      "total": 1,
+      "values": { "customer": "Kiran", "total": "20.00", "status": "shipped", "placed_on": "2027-03-16T12:00:00" },
+      "sourceRows": [5]
+    },
+    { "name": "duplicates section is empty", "args": { "section": "duplicates" }, "keys": [], "total": 0 },
+    { "name": "data issues section is empty", "args": { "section": "data_issues" }, "keys": [], "total": 0 },
+    { "name": "filtered-out section is empty", "args": { "section": "filtered_out" }, "keys": [], "total": 0 }
+  ],
+  "pageWalk": {
+    "args": { "limit": 2 },
+    "pages": [
+      { "keys": ["1001", "1002"], "hasNext": true },
+      { "keys": ["1003", "1005"], "hasNext": true },
+      { "keys": ["1006", "1007"], "hasNext": false }
+    ],
+    "total": 6
+  },
+  "detail": {
+    "args": { "key": "1003" },
+    "gridRowKey": "1003",
+    "sourceRows": {
+      "Comparison": [{ "location": "row 4", "values": { "customer": "Meena", "total": "75.00", "status": "shipped", "placed_on": "2027-03-16T08:00:00" } }],
+      "Reference": [{ "location": "row 4", "values": { "customer": "Meena", "total": "75.00", "status": "pending", "placed_on": "2027-03-16T08:00:00" } }]
+    },
+    "duplicateReview": null
+  },
+  "detailOnlyInComparison": {
+    "args": { "key": "1006" },
+    "sourceRows": { "Comparison": [{ "location": "row 6" }], "Reference": [] }
+  },
+  "detailOnlyInReference": {
+    "args": { "section": "exceptions", "key": "1004" },
+    "sourceRows": { "Comparison": [], "Reference": [{ "location": "row 5" }] }
+  }
+}

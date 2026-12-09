@@ -37,3 +37,30 @@ export function suggestNextStep(tools: ToolSet, confidence: 'high' | 'medium' | 
   const aggregate = aggregateOffered ? ' aggregate_alternative sets the sides with repeated keys to Aggregate by key; offer it if the user wants those rows added up.' : '';
   return `${confirm}${aggregate}${compare ? ' Then pass the agreed Setup to compare.' : ''}`;
 }
+
+export function checkSetupNextStep(tools: ToolSet, ready: boolean): string {
+  if (ready) return has(tools, 'compare') ? 'Call compare with the same Setup.' : 'The Setup is ready; the tools that run a comparison are not part of this version yet.';
+  return 'Fix the problems listed, using the headers describe_sheet shows for each file, then call check_setup again. compare refuses to run until none is left.';
+}
+
+export function compareNextStep(tools: ToolSet, same: boolean, anyFalse: boolean, anyOnlyReference: boolean): string {
+  const steps: string[] = [];
+  if (same) steps.push('The tables match under Pramaan\'s rules.');
+  if (has(tools, 'get_results')) {
+    if (anyFalse) steps.push('get_results (view all_match_false) lists the differences; sort largest_difference:<Column> ranks a numeric column.');
+    if (anyOnlyReference) steps.push('section exceptions lists keys Only in the Reference.');
+    if (!same) steps.push('An exact key shows its source rows.');
+  }
+  if (has(tools, 'export_results')) steps.push('export_results writes the full detail to a workbook or a results file.');
+  if (has(tools, 'save_setup')) steps.push('save_setup keeps this Setup so the comparison can run again.');
+  return steps.length > 0 ? steps.join(' ') : 'Report the verdict and the Summary to the user.';
+}
+
+export function getResultsNextStep(tools: ToolSet, section: string, more: boolean, detail: boolean): string {
+  const steps: string[] = [];
+  if (more) steps.push('Call get_results again with the same arguments and next_cursor only if the user needs more rows; do not page through everything.');
+  if (detail) steps.push('The key is shown in detail with its source rows.');
+  else if (section === 'grid') steps.push('Pass an exact key to see that key in detail; a key Only in the Reference is in section exceptions.');
+  if (has(tools, 'export_results')) steps.push('export_results writes the full detail to a file.');
+  return steps.length > 0 ? steps.join(' ') : 'Answer the user\'s question from these rows.';
+}

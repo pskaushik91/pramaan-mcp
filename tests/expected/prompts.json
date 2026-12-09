@@ -1,0 +1,15 @@
+{
+  "_note": "SPEC Appendix A.4, written from the table.",
+  "prompts": [
+    {
+      "name": "compare_two_files",
+      "arguments": [{ "name": "comparison", "required": true }, { "name": "reference", "required": true }],
+      "textMustMention": ["suggest_setup", "confidence", "compare", "confirm", "Summary", "get_results", "export_results", "verdict"]
+    },
+    {
+      "name": "differential_test",
+      "arguments": [{ "name": "reference", "required": true }, { "name": "comparison", "required": true }, { "name": "exclude", "required": false }],
+      "textMustMention": ["trusted", "suggest_setup", "excludeColumns", "volatile", "compare", "same", "different", "FALSE", "save_setup", "npx pramaan-mcp compare"]
+    }
+  ]
+}

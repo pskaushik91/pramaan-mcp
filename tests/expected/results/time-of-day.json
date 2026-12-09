@@ -1,0 +1,30 @@
+{
+  "_note": "SPEC §9.3 with the owner's answers to Pramaan issue 20 (2026-12-09): no time means midnight; times compare to whole seconds (fractions are cut, not rounded); the clock time is taken as written and offsets must match exactly (Z and +00:00 are the same offset; no offset differs from any offset); no tolerance; an impossible time (such as 25:00) is not read as a time, so it never counts. The warning counts Found keys whose two values both read as dates and match on the date (the engine's own TRUE) but have different times. Excel serials: 2027-03-15 is 46461; a time is the fraction (0.375 is 09:00:00, 0.5 is 12:00:00).",
+  "cases": [
+    { "name": "different clock times", "reference": "2027-03-15T09:00", "comparison": "2027-03-15T14:30", "differs": true },
+    { "name": "seconds written or not, a space or a T", "reference": "2027-03-15T09:00:00", "comparison": "2027-03-15 09:00", "differs": false },
+    { "name": "no time is midnight", "reference": "2027-03-15", "comparison": "2027-03-15T00:00:00", "differs": false },
+    { "name": "one second after midnight", "reference": "2027-03-15", "comparison": "2027-03-15T00:00:01", "differs": true },
+    { "name": "12-hour clock", "reference": "15/03/2027 2:30 PM", "comparison": "15/03/2027 14:30", "differs": false },
+    { "name": "12:00 AM is midnight", "reference": "15/03/2027 12:00 AM", "comparison": "15/03/2027", "differs": false },
+    { "name": "12:00 PM is noon", "reference": "15/03/2027 12:00 PM", "comparison": "15/03/2027 12:00", "differs": false },
+    { "name": "fractions of a second are cut", "reference": "2027-03-15T09:00:00.999", "comparison": "2027-03-15T09:00:00.100", "differs": false },
+    { "name": "a second apart", "reference": "2027-03-15T09:00:01", "comparison": "2027-03-15T09:00:00.900", "differs": true },
+    { "name": "Z and +00:00 are the same offset", "reference": "2027-03-15T09:00:00Z", "comparison": "2027-03-15T09:00:00+00:00", "differs": false },
+    { "name": "an offset against no offset", "reference": "2027-03-15T09:00:00Z", "comparison": "2027-03-15T09:00:00", "differs": true },
+    { "name": "the same instant in other offsets is not the same time", "reference": "2027-03-15T09:00:00+05:30", "comparison": "2027-03-15T03:30:00Z", "differs": true },
+    { "name": "the same offset and clock time", "reference": "2027-03-15T09:00:00+05:30", "comparison": "2027-03-15T09:00:00+0530", "differs": false },
+    { "name": "day-month-name format", "reference": "15-Mar-2027 09:00", "comparison": "2027-03-15T09:00:00", "differs": false },
+    { "name": "different dates are not counted at all (the cell is FALSE, not a time difference)", "reference": "2027-03-15T09:00", "comparison": "2027-03-16T09:00", "differs": false, "dateMatches": false },
+    { "name": "an impossible time is not read as a time", "reference": "15/03/2027 25:00", "comparison": "15/03/2027 09:00", "differs": false },
+    { "name": "Excel date values: times differ", "reference": { "type": "date", "date": "2027-03-15", "time": "09:00", "display": "15/03/2027 09:00", "serial": 46461.375, "format": "dd/mm/yyyy hh:mm" }, "comparison": { "type": "date", "date": "2027-03-15", "time": "12:00", "display": "15/03/2027 12:00", "serial": 46461.5, "format": "dd/mm/yyyy hh:mm" }, "differs": true },
+    { "name": "Excel date values: floating-point noise in the serial is rounded to the second", "reference": { "type": "date", "date": "2027-03-15", "time": "09:00", "display": "15/03/2027 09:00", "serial": 46461.375, "format": "dd/mm/yyyy hh:mm" }, "comparison": { "type": "date", "date": "2027-03-15", "time": "09:00", "display": "15/03/2027 09:00", "serial": 46461.37500000001, "format": "dd/mm/yyyy hh:mm" }, "differs": false },
+    { "name": "Excel date against text", "reference": { "type": "date", "date": "2027-03-15", "time": "09:00", "display": "15/03/2027 09:00", "serial": 46461.375, "format": "dd/mm/yyyy hh:mm" }, "comparison": "2027-03-15T09:00", "differs": false },
+    { "name": "a value that is not date-like is ignored", "reference": "soon", "comparison": "2027-03-15T09:00", "differs": false, "dateMatches": false }
+  ],
+  "warningText": {
+    "one": "Pramaan compares dates only. In placed_on, 1 key matches on the date but has a different time.",
+    "many": "Pramaan compares dates only. In placed_on, 41 keys match on the date but have different times."
+  },
+  "describeSheetAlreadyFlags": "describe_sheet's time_of_day (Phase 1) is unchanged"
+}

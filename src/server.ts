@@ -1,7 +1,9 @@
 /**
- * MCP wiring (SPEC §7, §7.11). The three discovery tools of Phase 1 are registered here with the descriptions and
- * annotations of Appendix A.3; their input and output schemas are in src/schemas.ts. A tool returns a text block and
- * the same result as structured content (SPEC §8.2); a failure the agent can act on is a tool error (SPEC §7.9).
+ * MCP wiring (SPEC §7, §7.11). The tools are registered here with the descriptions and annotations of Appendix A.3;
+ * their input and output schemas are in src/schemas.ts. A tool returns a text block and the same result as structured
+ * content (SPEC §8.2); a failure the agent can act on is a tool error (SPEC §7.9). The two prompts (A.4) and the
+ * `pramaan://rules` resource (A.5) are registered here too. `check_setup` and `compare` run in a worker thread in the
+ * built server, report progress when the client asks for it, and stop when the client cancels (SPEC §10).
  */
 import { inputRequired, McpServer, type CallToolResult, type InputRequiredResult, type ServerContext } from '@modelcontextprotocol/server';
 import { DEFAULT_CONFIG, type Config } from './config';
@@ -9,10 +11,32 @@ import type { ToolContext } from './context';
 import { ToolError, toolErrorResult } from './errors';
 import { SERVER_INSTRUCTIONS } from './instructions';
 import { foldersFromRoots } from './roots';
-import { describeSheetInput, describeSheetOutput, listFilesInput, listFilesOutput, suggestSetupInput, suggestSetupOutput } from './schemas';
+import { z } from 'zod';
+import { compareTwoFilesText, COMPARE_TWO_FILES, DIFFERENTIAL_TEST, differentialTestText } from './prompts';
+import { RULES_MIME_TYPE, RULES_TEXT, RULES_URI } from './rules';
+import { RunStore } from './runs';
+import type { ProgressStep } from './run-job';
+import { BUNDLED, inlineExecutor, workerExecutor, type Executor } from './worker';
+import {
+  checkSetupInput,
+  checkSetupOutput,
+  compareInput,
+  compareOutput,
+  describeSheetInput,
+  describeSheetOutput,
+  getResultsInput,
+  getResultsOutput,
+  listFilesInput,
+  listFilesOutput,
+  suggestSetupInput,
+  suggestSetupOutput,
+} from './schemas';
 import type { ToolOutput } from './budget';
 import { TOOL_DESCRIPTIONS } from './tool-text';
+import { checkSetup } from './tools/check-setup';
+import { compare } from './tools/compare';
 import { describeSheet } from './tools/describe-sheet';
+import { getResults } from './tools/get-results';
 import { listFiles } from './tools/list-files';
 import { suggestSetup } from './tools/suggest-setup';
 import { VERSION } from './version';
@@ -31,15 +55,27 @@ export interface ServerOptions {
   config?: Config;
   /** The folder `~` stands for (tests use a folder of their own). */
   homeFolder?: string;
+  /** Where runs execute. Defaults to a worker thread in the built bundle and to this thread otherwise. */
+  executor?: Executor;
 }
 
-type Handler<A> = (args: A, context: ToolContext, tools: ReadonlySet<string>) => ToolOutput;
+/** What a handler may use besides its arguments: the executor, the run store, progress and cancellation of the call. */
+interface Call {
+  executor: Executor;
+  store: RunStore;
+  progress?: (step: ProgressStep, message: string) => void;
+  signal: AbortSignal;
+}
+
+type Handler<A> = (args: A, context: ToolContext, tools: ReadonlySet<string>, call: Call) => ToolOutput | Promise<ToolOutput>;
 
 /** One server per connection: the stdio entry builds one for the revision the client opens with. */
 export function createServer(options: ServerOptions = {}): McpServer {
   const config = options.config ?? DEFAULT_CONFIG;
-  const server = new McpServer({ ...SERVER_INFO }, { capabilities: { tools: {} }, instructions: SERVER_INSTRUCTIONS });
-  const tools = new Set(['list_files', 'describe_sheet', 'suggest_setup']);
+  const server = new McpServer({ ...SERVER_INFO }, { capabilities: { tools: {}, prompts: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS });
+  const tools = new Set(['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results']);
+  const store = new RunStore(config.maxRuns);
+  const executor: Executor = options.executor ?? (BUNDLED && process.env.PRAMAAN_MCP_NO_WORKER !== '1' ? workerExecutor : inlineExecutor);
 
   // Folders the client offered as MCP roots; read once (SPEC §11.1).
   let offered: string[] | null = null;
@@ -72,6 +108,15 @@ export function createServer(options: ServerOptions = {}): McpServer {
     return [...config.roots, ...offered].filter((folder) => !seen.has(folder) && seen.add(folder));
   }
 
+  /** Progress notifications for this call, when the client sent a progress token (3 steps, SPEC §10). */
+  function progressFor(ctx: ServerContext): Call['progress'] | undefined {
+    const token = (ctx.mcpReq._meta as { progressToken?: string | number } | undefined)?.progressToken;
+    if (token === undefined) return undefined;
+    return (step, message) => {
+      void ctx.mcpReq.notify({ method: 'notifications/progress', params: { progressToken: token, progress: step, total: 3, message } }).catch(() => undefined);
+    };
+  }
+
   function register<A>(name: keyof typeof TOOL_DESCRIPTIONS, inputSchema: never, outputSchema: never, handler: Handler<A>): void {
     server.registerTool(
       name,
@@ -80,10 +125,18 @@ export function createServer(options: ServerOptions = {}): McpServer {
         const folders = await foldersFor(ctx);
         if (!Array.isArray(folders)) return folders;
         try {
-          const output = handler(args, { config, folders, ...(options.homeFolder !== undefined ? { homeFolder: options.homeFolder } : {}) }, tools);
+          const progress = progressFor(ctx);
+          const output = await handler(args, { config, folders, ...(options.homeFolder !== undefined ? { homeFolder: options.homeFolder } : {}) }, tools, {
+            executor,
+            store,
+            ...(progress ? { progress } : {}),
+            signal: ctx.mcpReq.signal,
+          });
           return { content: [{ type: 'text', text: output.text }], structuredContent: output.structured };
         } catch (error) {
           if (error instanceof ToolError) return toolErrorResult(error.message);
+          // A cancelled run stores nothing and the client no longer waits for an answer (SPEC §10).
+          if (ctx.mcpReq.signal.aborted) return toolErrorResult('The run was cancelled.');
           throw error;
         }
       }) as never,
@@ -93,5 +146,39 @@ export function createServer(options: ServerOptions = {}): McpServer {
   register('list_files', listFilesInput as never, listFilesOutput as never, listFiles as Handler<never>);
   register('describe_sheet', describeSheetInput as never, describeSheetOutput as never, describeSheet as Handler<never>);
   register('suggest_setup', suggestSetupInput as never, suggestSetupOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>) => suggestSetup(a, c, t)) as Handler<never>);
+  register('check_setup', checkSetupInput as never, checkSetupOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => checkSetup(a, c, t, call.executor, call.signal)) as Handler<never>);
+  register(
+    'compare',
+    compareInput as never,
+    compareOutput as never,
+    ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => compare(a, c, t, { executor: call.executor, store: call.store, progress: call.progress, signal: call.signal })) as Handler<never>,
+  );
+  register('get_results', getResultsInput as never, getResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => getResults(a, c, t, call.store)) as Handler<never>);
+
+  const text = (value: string) => ({ messages: [{ role: 'user' as const, content: { type: 'text' as const, text: value } }] });
+  server.registerPrompt(
+    COMPARE_TWO_FILES.name,
+    { title: COMPARE_TWO_FILES.title, description: COMPARE_TWO_FILES.description, argsSchema: z.object({ comparison: z.string().describe('The Comparison file'), reference: z.string().describe('The Reference file') }) as never },
+    ((args: { comparison: string; reference: string }) => text(compareTwoFilesText(args.comparison, args.reference))) as never,
+  );
+  server.registerPrompt(
+    DIFFERENTIAL_TEST.name,
+    {
+      title: DIFFERENTIAL_TEST.title,
+      description: DIFFERENTIAL_TEST.description,
+      argsSchema: z.object({
+        reference: z.string().describe('The baseline: the trusted output (Reference)'),
+        comparison: z.string().describe('The candidate: the output being checked (Comparison)'),
+        exclude: z.string().optional().describe('Columns to leave out, comma-separated'),
+      }) as never,
+    },
+    ((args: { reference: string; comparison: string; exclude?: string }) => text(differentialTestText(args.reference, args.comparison, args.exclude))) as never,
+  );
+  server.registerResource(
+    'rules',
+    RULES_URI,
+    { title: 'How Pramaan matches keys and compares values', description: 'Pramaan\'s rules for text, numbers, dates, blanks, error values and keys, and how each reader maps its format.', mimeType: RULES_MIME_TYPE },
+    (uri) => ({ contents: [{ uri: uri.href, mimeType: RULES_MIME_TYPE, text: RULES_TEXT }] }),
+  );
   return server;
 }

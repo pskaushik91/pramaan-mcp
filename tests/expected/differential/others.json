@@ -1,0 +1,49 @@
+{
+  "_note": "Worked out by hand from SPEC §7.5 (duplicates), §9.2 (verdict) and Pramaan SPEC §6.3 and §6.6, from tests/data/differential/. Both files of each pair have the same name, so Pramaan's label rule gives '<stem> · <stem> (Comparison)' and '(Reference)'. The popup text is Pramaan's (SPEC §6.5); a notice drops its closing question.",
+  "allowedFolder": "tests/data/differential",
+  "clean": {
+    "setup": { "comparison": { "file": "candidate/clean.csv" }, "reference": { "file": "baseline/clean.csv" }, "keyPairs": ["id"] },
+    "verdict": { "result": "same", "reasons": [] },
+    "columnDrift": { "onlyInComparison": [], "onlyInReference": [] },
+    "found": 3,
+    "timeOfDay": [],
+    "preview": { "falseKeys": [], "onlyInComparison": [], "onlyInReference": [] },
+    "nextStepMentions": [],
+    "nextStepMentionsWhenExportToolExists": ["export_results"]
+  },
+  "dupes": {
+    "setup": { "comparison": { "file": "candidate/dupes.csv" }, "reference": { "file": "baseline/dupes.csv" }, "keyPairs": ["id"] },
+    "noticeText": "There is 1 duplicate key (dupes · dupes (Comparison): 1, dupes · dupes (Reference): 0).",
+    "popupText": "There is 1 duplicate key (dupes · dupes (Comparison): 1, dupes · dupes (Reference): 0). Do you want to proceed?",
+    "noticeHandling": "Exclude",
+    "keyCheckLines": [
+      "⚠ 1 key repeats in dupes · dupes (Comparison) (2 rows). Handling: Exclude.",
+      "✓ Key is unique in dupes · dupes (Reference) (3 rows)"
+    ],
+    "proceed": {
+      "status": "completed",
+      "found": 2,
+      "onlyInComparison": 0,
+      "onlyInReference": 0,
+      "duplicateExcludedKeys": 1,
+      "verdict": {
+        "result": "different",
+        "reasons": [{ "code": "duplicate_keys", "count": 1, "text": "1 duplicate key in dupes · dupes (Comparison)" }]
+      },
+      "duplicatesSection": [{ "key": "3001", "repeatsOn": "dupes · dupes (Comparison)", "comparisonRows": 2, "referenceRows": 1, "handling": "Excluded" }],
+      "firstThingInText": "There is 1 duplicate key"
+    },
+    "proceedFirstOccurrence": {
+      "setup": { "comparison": { "file": "candidate/dupes.csv", "duplicateHandling": "First occurrence" }, "reference": { "file": "baseline/dupes.csv" }, "keyPairs": ["id"] },
+      "found": 3,
+      "verdict": "different",
+      "noticeHandling": "First occurrence",
+      "duplicatesSection": [{ "key": "3001", "handling": "First row used" }]
+    },
+    "stop": {
+      "status": "stopped_for_duplicates",
+      "runStored": false,
+      "waysOn": ["proceed", "duplicateHandling", "Aggregate by key"]
+    }
+  }
+}

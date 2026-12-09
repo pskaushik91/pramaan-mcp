@@ -125,6 +125,8 @@ export interface NormalisedSetup {
   tables: { comparison: LoadedTable; reference: LoadedTable };
   /** True when `comparePairs` was left out and the pairs were made from the headers (SPEC §5.3). */
   generatedComparePairs: boolean;
+  /** The `excludeColumns` entries of the Setup (SPEC §5.3). */
+  excludeColumns: string[];
 }
 
 function exactlyOne(input: SetupInput): void {
@@ -219,6 +221,7 @@ export function normaliseInline(setup: InlineSetup, context: ToolContext): Norma
     },
     tables: { comparison, reference },
     generatedComparePairs: generated,
+    excludeColumns: [...excludes],
   };
 }
 
@@ -253,7 +256,7 @@ function normaliseFile(file: string, context: ToolContext): NormalisedSetup {
   const setup = setupOfFile(parsed.setup);
   const open = (which: 'comparison' | 'reference') =>
     loadTable({ file: path.join(folder, setup[which].file), sheet: setup[which].sheet }, context);
-  return { setup, tables: { comparison: open('comparison'), reference: open('reference') }, generatedComparePairs: false };
+  return { setup, tables: { comparison: open('comparison'), reference: open('reference') }, generatedComparePairs: false, excludeColumns: [] };
 }
 
 /** Normalises a `SetupInput`: exactly one of `setup_file` and `setup`. Throws a `ToolError`. */

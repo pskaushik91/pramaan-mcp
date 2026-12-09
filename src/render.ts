@@ -10,11 +10,15 @@ export { formatCount };
 
 export const VALUE_MAX_CHARS = 120;
 
+/** A file value cut to 120 characters, with `…` and its full length (SPEC §8.2). Used as it is in structured content. */
+export function cutValue(value: string): string {
+  const characters = Array.from(value);
+  return characters.length > VALUE_MAX_CHARS ? `${characters.slice(0, VALUE_MAX_CHARS).join('')}… (${formatCount(characters.length)} characters)` : value;
+}
+
 /** A file value for a table cell: cut to 120 characters with its full length, `|` and line breaks escaped. */
 export function cell(value: string): string {
-  const characters = Array.from(value);
-  const shown = characters.length > VALUE_MAX_CHARS ? `${characters.slice(0, VALUE_MAX_CHARS).join('')}… (${formatCount(characters.length)} characters)` : value;
-  return shown.replace(/\|/g, '\\|').replace(/\r\n|\r|\n|\u2028|\u2029/g, ' ');
+  return cutValue(value).replace(/\|/g, '\\|').replace(/\r\n|\r|\n|\u2028|\u2029/g, ' ');
 }
 
 export function table(headers: readonly string[], rows: readonly (readonly string[])[]): string {

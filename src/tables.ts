@@ -95,7 +95,7 @@ export function openSource(input: { file: string; format?: FormatName | undefine
   try {
     bytes = new Uint8Array(readFileSync(resolved.path));
   } catch {
-    throw new ToolError(`${UNREADABLE_MESSAGE}: ${fileName}.`);
+    throw new ToolError(`${UNREADABLE_MESSAGE}: ${fileName}.`, 'unreadable');
   }
   return { path: resolved.path, fileName, format, size: stat.size, mtimeMs: stat.mtimeMs, bytes };
 }
@@ -125,7 +125,7 @@ export interface LoadedTable extends TableSource {
 export function loadTable(input: SideInput, context: ToolContext): LoadedTable {
   const source = openSource(input, context);
   const names = tableNames(source);
-  if (!names.ok) throw new ToolError(`${UNREADABLE_MESSAGE}: ${source.fileName}.`);
+  if (!names.ok) throw new ToolError(`${UNREADABLE_MESSAGE}: ${source.fileName}.`, 'unreadable');
   const tables = names.names;
 
   let tableName: string;
@@ -137,13 +137,13 @@ export function loadTable(input: SideInput, context: ToolContext): LoadedTable {
   } else {
     const wanted = input.sheet;
     const found = tables.find((name) => sameName(name, wanted));
-    if (found === undefined) throw new ToolError(`Sheet not found in ${source.fileName}: ${wanted}. Sheets: ${tables.join(', ')}.`);
+    if (found === undefined) throw new ToolError(`Sheet not found in ${source.fileName}: ${wanted}. Sheets: ${tables.join(', ')}.`, 'sheet_missing');
     tableName = found;
   }
 
   if (source.format === 'excel' || (source.format === 'csv' && input.delimiter === undefined)) {
     const read = readSheet(engineName(source.fileName, source.format), source.bytes, tableName);
-    if (!read.ok) throw new ToolError(`${UNREADABLE_MESSAGE}: ${source.fileName}.`);
+    if (!read.ok) throw new ToolError(`${UNREADABLE_MESSAGE}: ${source.fileName}.`, 'unreadable');
     const delimiter = source.format === 'csv' ? detectCsvDelimiter(source.bytes) : undefined;
     return { ...source, sheet: read.sheet, tableName, tables, ...(delimiter ? { delimiter } : {}) };
   }

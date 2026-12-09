@@ -1,0 +1,28 @@
+{
+  "_note": "SPEC §8.6, §10 and §7.9, written from the text. Messages the server words itself are checked by the words each must contain; the changed-files warning is quoted from SPEC §8.6.",
+  "progress": {
+    "total": 3,
+    "steps": [
+      { "progress": 1, "messageContains": "read" },
+      { "progress": 2, "messageContains": "prepared" },
+      { "progress": 3, "messageContains": "compared" }
+    ]
+  },
+  "expiredRunId": { "isError": true, "mustMention": ["run_id", "compare", "same Setup"] },
+  "unknownRunId": { "runId": "run-does-not-exist", "isError": true, "mustMention": ["run_id", "compare", "same Setup"] },
+  "evictedRunWithMaxRuns1": { "isError": true, "mustMention": ["compare", "same Setup"] },
+  "changedSourceWarning": "The source files changed after this run. Run compare again to see the current data.",
+  "cursorFromAnotherRun": { "isError": true, "mustMention": ["cursor", "run"] },
+  "cursorFromOtherArguments": { "isError": true, "mustMention": ["cursor"] },
+  "validationFailure": {
+    "_note": "A Setup naming a header that is not in the file: compare is a tool error with Pramaan's own message for every failure, a pointer to check_setup and describe_sheet, and nothing stored.",
+    "isError": true,
+    "mustMention": ["check_setup", "describe_sheet"]
+  },
+  "cancellation": {
+    "_note": "A cancelled compare stores nothing: with --max-runs 1, a completed run A stays readable after a second compare was started and cancelled.",
+    "storesNothing": true
+  },
+  "protocolErrorsOnlyFor": "malformed requests that fail the input schema",
+  "setupFileAndSetupTogether": { "isError": true, "mustMention": ["exactly one"] }
+}

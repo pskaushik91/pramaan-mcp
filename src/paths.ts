@@ -130,5 +130,5 @@ export function resolveAllowedPath(input: string, kind: 'file' | 'folder', conte
 
 function notFound(kind: 'file' | 'folder', input: string, why?: string): ToolError {
   const label = kind === 'file' ? 'File' : 'Folder';
-  return new ToolError(`${label} not found in the allowed folders: ${input}${why ? ` (${why})` : ''}. Check the name; list_files shows what is there.`);
+  return new ToolError(`${label} not found in the allowed folders: ${input}${why ? ` (${why})` : ''}. Check the name; list_files shows what is there.`, kind === 'file' ? 'file_not_found' : undefined);
 }
