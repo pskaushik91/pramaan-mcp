@@ -62,7 +62,7 @@
       "storedRuns": 1
     },
     "names": {
-      "_note": "batch/names: a.csv same (3 keys); b.csv different (B1 matches, B2 is 6 against 60, B3 is only in the Reference, B4 only in the Comparison); only-cand.csv and only-ref.csv have no partner; notes.txt is not a table Pramaan reads and nested/ is a subfolder (top level only).",
+      "_note": "batch/names: a.csv same (3 keys); b.csv different (B1 matches, B2 is 6 against 60, B3 is only in the Reference, B4 only in the Comparison); only-cand.csv and only-ref.csv have no partner; notes.md is not a table Pramaan reads and nested/ is a subfolder (top level only).",
       "args": { "comparison_folder": "batch/names/candidate", "reference_folder": "batch/names/baseline" },
       "match": "same_name",
       "verdict": {
@@ -90,7 +90,7 @@
       ],
       "storedRuns": 2,
       "textMustContain": ["only-cand.csv", "only-ref.csv", "1 file only in the Comparison folder"],
-      "textMustNotContain": ["notes.txt", "extra.csv"]
+      "textMustNotContain": ["notes.md", "extra.csv"]
     },
     "namesIncludeA": {
       "_note": "include ['a.csv'] keeps one pair, which is the same, and leaves the unpaired files out of both lists.",
@@ -170,7 +170,7 @@
     }
   },
   "empty": {
-    "_note": "Folders made by the test, with no table Pramaan reads on either side (only a .txt file): nothing is paired, and a batch that compared nothing is not the same (D2). With one CSV file in the Comparison folder only: that file is unpaired and nothing is paired.",
+    "_note": "Folders made by the test, with no table Pramaan reads on either side (only a .md file): nothing is paired, and a batch that compared nothing is not the same (D2). With one CSV file in the Comparison folder only: that file is unpaired and nothing is paired.",
     "neitherSide": {
       "verdict": { "result": "different", "reasons": [{ "code": "no_pairs", "count": 0, "text": "No files were paired" }] },
       "totals": { "pairs": 0, "same": 0, "different": 0, "could_not_run": 0, "stopped_for_duplicates": 0, "files_only_in_comparison": 0, "files_only_in_reference": 0, "keys_found": 0, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 0 },
