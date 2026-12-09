@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "pramaan-mcp@1.0.0-rc.1"
+        "pramaan-mcp@1.0.0-rc.2"
       ],
       "env": {
         "PRAMAAN_MCP_ROOTS": "${user_config.allowed_folders}"

@@ -6,6 +6,10 @@ One entry per release, engine moves included (SPEC §14.8).
 
 Nothing yet.
 
+## 1.0.0-rc.2
+
+Second release candidate, and the first published by the release workflow (npm trusted publishing with provenance, after the owner's approval in the `release` environment). It holds the same code as `1.0.0-rc.1`; only the version moves, in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README.
+
 ## 1.0.0-rc.1
 
 First release candidate of 1.0.0, published to npm under the dist-tag `next` (SPEC §14.8). It holds the work of Phases 0 to 6.
