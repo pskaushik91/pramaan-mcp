@@ -67,7 +67,7 @@ CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` a
 | CI system | Node 22 | Node 24 |
 |---|---|---|
 | Linux (ubuntu-latest) | 652 + 652, 528 + 528 passed | 652 + 652, 528 + 528 passed |
-| macOS (macos-latest) | queued on GitHub when this report was written; to be filled in | 652 + 652, 528 + 528 passed |
+| macOS (macos-latest) | 652 + 652, 528 + 528 passed | 652 + 652, 528 + 528 passed |
 | Windows (windows-latest) | 652 + 652, 528 + 528 passed | 652 + 652, 528 + 528 passed |
 
 ## 4. Deviations from SPEC.md and why
