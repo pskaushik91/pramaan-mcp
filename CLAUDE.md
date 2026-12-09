@@ -1,0 +1,76 @@
+# CLAUDE.md
+
+Guidance for Claude Code (claude.ai/code) when working in this repository.
+
+## What this is
+
+Pramaan MCP is a local, stdio Model Context Protocol server that wraps the comparison engine of the Pramaan web app
+(Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
+relevant sections before changing behaviour. This file records how to work here, not what to build.
+
+Status: Phase 0 (repositories, licence and conformance harness) is built; see `docs/phase-0-report.md`. Update this line
+and **Commands** as phases are accepted.
+
+## How work proceeds (SPEC §18)
+
+- One phase at a time (Phases 0 to 8). A phase is done only when every common gate (G1 to G8, §18.2) and every
+  acceptance criterion of the phase (§18.4) is met, each checked by a named test or a recorded manual check.
+- **Expectations first.** Before a phase's code, write the expected results its tests check, by reasoning from `SPEC.md`
+  and Pramaan's `SPEC.md`, never by running this code. Commit them in their own commit. **An expectation is never
+  changed to make a test pass**; one that looks wrong is raised in the phase report.
+- At the end of a phase write `docs/phase-<n>-report.md` (what was built; each criterion with its evidence; test counts
+  per suite on each CI system; deviations; decisions; open questions), commit, then **stop** for the owner's review.
+  The next phase starts only after the owner accepts the report.
+- When the spec is unclear or contradicts itself, ask the owner rather than guessing. The owner delegates small decisions
+  to the developer: decide them, then list each in the phase report.
+- Subagents (the Agent tool): never use the Fable model. The most capable model to use is Opus (`claude-opus-5-5`);
+  pick Sonnet or Haiku for lighter work (owner instruction).
+
+## Pramaan is a pinned submodule: never patch `vendor/`
+
+- `vendor/pramaan` is Pramaan at the commit recorded in this repository. **Nothing under `vendor/` is ever edited.**
+  When the MCP needs an engine change, it is made in Pramaan (SPEC §2.1) and the submodule is moved forward.
+- Only the modules of SPEC §2.2 may be imported from it, and ESLint enforces that (`eslint.config.js`;
+  `tests/lint/rules.test.ts` proves the rule fires). Tests may also use Pramaan's `tests/engine/*`,
+  `tests/export/read-export.ts` and `scripts/test-data/*`.
+- This repository adds **no comparison logic**: what matches, what is a duplicate, how values are read and every status
+  come from the engine.
+- Clone with `git clone --recurse-submodules`, or run `git submodule update --init`. Moving the submodule: run the whole
+  suite, re-count the scenarios in `tests/expected/conformance.json` (G3), and record the move in `CHANGELOG.md`.
+- `npm run check:engine-deps` fails when SheetJS, ExcelJS or Zod differ from `vendor/pramaan/package-lock.json`.
+  SheetJS comes from the `cdn.sheetjs.com` tarball, **never the npm registry `xlsx`**.
+
+## Terminology
+
+Use Pramaan's terms exactly (Reference and Comparison, never left/right, old/new or base/target; Key Pair, Compare Pair,
+Setup, Group, data issue). The six status values are literal strings. User-facing messages quoted in the specs are used
+verbatim.
+
+## Rules that are easy to get wrong
+
+- **Nothing but MCP messages on stdout.** Diagnostics go to stderr and never include values, headers or file contents
+  (SPEC §11.3).
+- **No network** in `src/`: ESLint forbids `fetch`, `http`, `https`, `net`, `tls`, `dgram`, `dns` (and related), and
+  `npm run test:no-network` runs the scenario suite with them replaced by functions that throw.
+- **Node only**: `tsconfig.json` has no DOM lib. Files are compared after Unicode NFC normalisation (`src/paths.ts`).
+- Every runtime library is **bundled** into `dist/cli.js` by `scripts/build.mjs`; the published `package.json` has no
+  dependencies at all (`scripts/pack-manifest.mjs` removes `devDependencies` while `npm pack` runs).
+- Dates and time zones: every suite runs under `TZ=Asia/Kolkata` and `TZ=UTC` (as Pramaan does).
+
+## Commands
+
+- `npm run typecheck`, `npm run lint` (G1).
+- `npm test`: Vitest under `TZ=Asia/Kolkata`, then `TZ=UTC`. A global setup builds `dist/cli.js` first. Suites live in
+  `tests/`: `conformance/` (engine conformance and step-by-step path over every Pramaan scenario), `protocol/` (the built
+  server over stdio, every supported MCP revision), `packaging/` (`npm pack`, `npx` from the tarball, no `xlsx`),
+  `lint/`, `tooling/`.
+- `npm run test:no-network`: the conformance suite with network functions replaced by throwing ones (G5).
+- `npm run check:engine-deps` (G4), `npm run scan:secrets` (secret scan of tracked files and all history).
+- `npm run build`: `dist/cli.js` (esbuild bundle) and `THIRD_PARTY_LICENSES`.
+- One test: `TZ=UTC npx vitest run tests/conformance/engine.test.ts -t "AG-13"`.
+
+## Layout
+
+`src/server.ts` (MCP wiring), `src/cli.ts` (the `pramaan-mcp` command, stdio), `src/run.ts` (reading and the two
+engine routes), `src/paths.ts` (NFC file lookup), `src/instructions.ts` (Appendix A.1 text), `tests/expected/` (expected
+results, written first), `plugin/` (skeleton Claude plugin), `docs/` (phase reports). See SPEC §2.2 for the full plan.
