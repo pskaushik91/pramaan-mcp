@@ -65,8 +65,8 @@ Local, Linux, Node 22, per time zone (`TZ=Asia/Kolkata` and `TZ=UTC` give the sa
 | Budget and paging (`discovery/budget`) | 1 | 14 |
 | Security (`security/paths`, `security/config`) | 2 | 41 |
 | Protocol (`protocol/stdio`, `protocol/tools`, `protocol/roots`) | 3 | 90 |
-| Lint rules, packaging, tooling (Phase 0) | 6 | 116 |
-| **Total** | **21** | **901** |
+| Lint rules, packaging, tooling (Phase 0, plus `tooling/pack-manifest`) | 7 | 118 |
+| **Total** | **22** | **903** |
 
 `npm run test:no-network`: 13 files, 696 tests per time zone.
 
@@ -93,7 +93,12 @@ Windows account that cannot create links, and the macOS file system stores names
 6. **The similarity cases and the CSV reader comparison of `engine-agreement.test.ts`** were written after the code, from the four rules of
    SPEC §7.3 step 1, not before it (the expectations-first rule covers the suites of §18.3; these are unit tests added on
    top). They are listed here so they are not mistaken for expectations written first.
-7. **JSON and JSON Lines are not read yet.** `format: "json"` or `"jsonl"` gives a message saying they arrive in Phase 3;
+7. **A race in Phase 0's `prepack` step, found by the first CI run of this PR and fixed here.** `scripts/pack-manifest.mjs` rewrote
+   `package.json` in place, so a protocol test that started `node dist/cli.js` during `npm pack` could read a half-written file
+   ("Invalid package config", Linux Node 24). Phase 0 had fewer protocol tests and did not hit it. The script now replaces the manifest
+   atomically (write beside it, rename over it). `tests/tooling/pack-manifest.test.ts` hammers a copy with a reader: 6,851 bad
+   reads in 1.5 million before the fix, 0 after; the new test fails on the old script and passes on the new one.
+8. **JSON and JSON Lines are not read yet.** `format: "json"` or `"jsonl"` gives a message saying they arrive in Phase 3;
    `.json` and `.jsonl` files are not listed by `list_files` (they would all show as unreadable), though their formats are in
    the input schema as Appendix A.2 has them.
 
