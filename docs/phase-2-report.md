@@ -1,6 +1,6 @@
 # Phase 2 report: checking, comparing and results
 
-Status: built and waiting for the owner's review. Branch `claude/project-thread-bss3lo`. Pramaan submodule unchanged at `af37c9f`;
+Status: built, CI green on all six cells, waiting for the owner's review. Branch `claude/project-thread-bss3lo`. Pramaan submodule unchanged at `af37c9f`;
 nothing under `vendor/` is edited. The expectations were committed first (`59d6266`) and **no expectation file has changed since**;
 the places where an expectation looks wrong or cannot hold are raised in §4, not edited.
 Criterion 11 (the manual check in the owner's signed-in Claude Code) is the one thing still open (§2).
@@ -56,7 +56,7 @@ Criterion 11 (the manual check in the owner's signed-in Claude Code) is the one 
 | Gate | Result |
 |---|---|
 | G1 typecheck and lint | Clean locally. |
-| G2 all suites on macOS, Windows, Linux; Node 22 and 24; both time zones | Local Linux, Node 22: green under both time zones. CI: see §3 (filled in when the six cells have run). |
+| G2 all suites on macOS, Windows, Linux; Node 22 and 24; both time zones | All six CI cells green on `40e3ac1`, both time zones each (§3). |
 | G3 174 Pramaan scenarios | `tests/conformance` unchanged and green (181 + 340 + 4 + 2 tests, as in Phase 0), plus the 170 runs through the tools. The submodule did not move. |
 | G4 `check:engine-deps`; no `xlsx` in the built package | Green. `tests/packaging` still proves the packed tarball has no `xlsx` dependency. |
 | G5 no-network run | `npm run test:no-network` now also runs the differential and results suites: 1,070 tests per time zone (it was 696). Green. |
@@ -83,7 +83,10 @@ Local, Linux, Node 22, per time zone (`TZ=Asia/Kolkata` and `TZ=UTC` give the sa
 
 `npm run test:no-network`: 21 files, 1,070 tests per time zone.
 
-CI matrix: filled in below once the pull request's six cells (macOS, Windows, Linux × Node 22 and 24) have run.
+CI matrix on commit `40e3ac1` (macOS, Windows, Linux × Node 22 and 24): **all six cells green**. Each cell ran typecheck, lint,
+`check:engine-deps`, build, `npm test` and `npm run test:no-network`, and each reports the same counts as the local run: 32 files and
+1,360 tests (3 skipped) under `TZ=Asia/Kolkata` and again under `TZ=UTC`, and 21 files and 1,070 tests per time zone for the no-network run.
+The cancellation test passed on all three systems.
 
 ## 4. Deviations from SPEC.md and expectations raised
 
