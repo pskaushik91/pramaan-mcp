@@ -70,5 +70,10 @@ Every value, header, member name and sheet name in a result comes from the user'
 - Excel and CSV are read by Pramaan's own readers. Delimited text (.tsv, .tab, .txt, .psv, .dat) uses Pramaan's decoder and parser (SPEC §6.2, SPEC §6.3).
 - Every reader produces a header row and data rows. A value keeps its original text, text stays text, and Pramaan reads numeric and date-like text by its own rules. A reader makes a value a number, boolean or date only when the format itself says so (SPEC §6.1).
 - Each data row records where it came from: a row number for sheets and delimited text, a line number for JSON Lines, and a record number with a JSON Pointer for JSON (SPEC §6.1).
+- JSON: the records are the objects of a top-level array, or of the array that the records option names with a JSON Pointer; with no option, the one array of objects within two levels of a top-level object is used, and several such arrays are refused with their pointers (SPEC §6.4).
+- JSON members become columns in the order first seen; nested objects are flattened, with member names joined with a dot (customer.id), and an array becomes text: compact JSON with object members sorted by name (SPEC §6.4).
+- A JSON string is text, a JSON number is a number with its text exactly as written, and true and false are booleans. A number that a 64-bit float cannot hold exactly, such as a 19-digit ID, stays text as written so it compares exactly (SPEC §6.4).
+- A JSON null and a member missing from a record are both blank, and neither changes how values compare; describe_sheet counts them apart. A member written twice in one object uses the last value (SPEC §6.4).
+- JSON Lines: each line that is not blank is one JSON object and one record, read as JSON; a line that is not valid JSON makes the file unreadable and the message names its line (SPEC §6.5). JSON and JSON Lines files must be valid UTF-8; a byte order mark is removed (SPEC §6.4).
 - Files of different formats can be compared with each other (SPEC §6.1).
 `;

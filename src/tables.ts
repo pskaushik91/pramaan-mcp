@@ -1,7 +1,6 @@
 /**
  * Opening a file and reading one table from it (SPEC §6, §7.2). Excel and CSV go through Pramaan's reader; delimited
- * text through `src/readers/delimited.ts`. JSON and JSON Lines come in Phase 3 and are refused with a message until
- * then.
+ * text through `src/readers/delimited.ts`; JSON and JSON Lines through `src/readers/json.ts`.
  */
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -9,7 +8,9 @@ import { UNREADABLE_MESSAGE, csvSheetName, listSheets, readSheet, sameName, type
 import type { ToolContext } from './context';
 import { ToolError } from './errors';
 import { resolveAllowedPath } from './paths';
+import { ROW_LOCATIONS, type RowLocations } from './locations';
 import { detectCsvDelimiter, readDelimited, type Delimiter } from './readers/delimited';
+import { readJson, readJsonLines, type JsonRead } from './readers/json';
 import { CSV_DELIMITERS } from '../vendor/pramaan/src/engine/index';
 
 export type FormatName = 'excel' | 'csv' | 'delimited' | 'json' | 'jsonl';
@@ -44,13 +45,7 @@ export function formatOfName(fileName: string): FormatName | null {
   return extension === undefined ? null : (EXTENSIONS[extension] ?? null);
 }
 
-/** The formats Phase 1 reads. */
-export function isReadableFormat(format: FormatName): boolean {
-  return format === 'excel' || format === 'csv' || format === 'delimited';
-}
-
-export const JSON_NOT_YET_MESSAGE =
-  'JSON and JSON Lines files cannot be read by this version of Pramaan yet; they come in a later release. Save the output as CSV or Excel to compare it now.';
+export const RECORDS_ONLY_JSON_MESSAGE = 'The records option applies only to JSON files.';
 
 export function megabytes(bytes: number): string {
   const mb = bytes / (1024 * 1024);
@@ -85,10 +80,9 @@ export function openSource(input: { file: string; format?: FormatName | undefine
   const format = input.format ?? formatOfName(fileName);
   if (format === null) {
     throw new ToolError(
-      `The file type of ${fileName} is not supported. Pramaan reads Excel (.xlsx, .xlsm, .xls), CSV (.csv) and delimited text (.tsv, .tab, .txt, .psv, .dat); use the format option for a file with another extension.`,
+      `The file type of ${fileName} is not supported. Pramaan reads Excel (.xlsx, .xlsm, .xls), CSV (.csv), delimited text (.tsv, .tab, .txt, .psv, .dat), JSON (.json) and JSON Lines (.jsonl, .ndjson); use the format option for a file with another extension.`,
     );
   }
-  if (!isReadableFormat(format)) throw new ToolError(JSON_NOT_YET_MESSAGE);
   const stat = statSync(resolved.path);
   if (stat.size > context.config.maxFileBytes) throw new ToolError(sizeLimitMessage(context.config.maxFileBytes));
   let bytes: Uint8Array;
@@ -119,11 +113,18 @@ export interface LoadedTable extends TableSource {
   tables: string[];
   /** The delimiter used, for CSV and delimited text. */
   delimiter?: Delimiter;
+  /** Where each data row came from, in the format's own terms (SPEC §6.1 rule 4). */
+  locations: RowLocations;
+  /** What the JSON reader found: records, null and missing counts, repeated members. Only for JSON and JSON Lines. */
+  json?: JsonRead;
+  /** The `records` option as given, for reading the same table again. */
+  records?: string;
 }
 
 /** Reads one table (SPEC §5.3: `sheet` may be left out only when the file has one table). Throws a `ToolError`. */
 export function loadTable(input: SideInput, context: ToolContext): LoadedTable {
   const source = openSource(input, context);
+  if (input.records !== undefined && input.records !== '' && source.format !== 'json') throw new ToolError(RECORDS_ONLY_JSON_MESSAGE);
   const names = tableNames(source);
   if (!names.ok) throw new ToolError(`${UNREADABLE_MESSAGE}: ${source.fileName}.`, 'unreadable');
   const tables = names.names;
@@ -145,11 +146,23 @@ export function loadTable(input: SideInput, context: ToolContext): LoadedTable {
     const read = readSheet(engineName(source.fileName, source.format), source.bytes, tableName);
     if (!read.ok) throw new ToolError(`${UNREADABLE_MESSAGE}: ${source.fileName}.`, 'unreadable');
     const delimiter = source.format === 'csv' ? detectCsvDelimiter(source.bytes) : undefined;
-    return { ...source, sheet: read.sheet, tableName, tables, ...(delimiter ? { delimiter } : {}) };
+    return { ...source, sheet: read.sheet, tableName, tables, locations: ROW_LOCATIONS, ...(delimiter ? { delimiter } : {}) };
+  }
+  if (source.format === 'json' || source.format === 'jsonl') {
+    const read = source.format === 'json' ? readJson(source.bytes, tableName, source.fileName, { records: input.records }) : readJsonLines(source.bytes, tableName, source.fileName);
+    return {
+      ...source,
+      sheet: read.sheet,
+      tableName,
+      tables,
+      locations: read.locations,
+      json: read,
+      ...(source.format === 'json' && input.records !== undefined && input.records !== '' ? { records: input.records } : {}),
+    };
   }
   const read = readDelimited(source.bytes, tableName, {
     ...(input.delimiter ? { delimiter: input.delimiter } : {}),
     ...(source.format === 'csv' ? { candidates: CSV_DELIMITERS } : {}),
   });
-  return { ...source, sheet: read.sheet, tableName, tables, delimiter: read.delimiter };
+  return { ...source, sheet: read.sheet, tableName, tables, delimiter: read.delimiter, locations: ROW_LOCATIONS };
 }

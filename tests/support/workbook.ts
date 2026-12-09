@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 
-type CellSpec = string | null | { n: number; z?: string };
+type CellSpec = string | null | { n: number; z?: string } | { b: boolean };
 export interface WorkbookSheetSpec {
   rows: CellSpec[][];
   /** 1-based sheet row numbers. */
@@ -19,7 +19,8 @@ export function writeWorkbook(file: string, sheets: Record<string, WorkbookSheet
       row.forEach((value, c) => {
         if (value === null) return;
         const address = XLSX.utils.encode_cell({ r, c });
-        sheet[address] = typeof value === 'string' ? { t: 's', v: value } : { t: 'n', v: value.n, ...(value.z ? { z: value.z } : {}) };
+        sheet[address] =
+          typeof value === 'string' ? { t: 's', v: value } : 'b' in value ? { t: 'b', v: value.b } : { t: 'n', v: value.n, ...(value.z ? { z: value.z } : {}) };
         maxColumn = Math.max(maxColumn, c);
       }),
     );

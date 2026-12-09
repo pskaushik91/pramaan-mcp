@@ -63,4 +63,12 @@ describe('the rules resource', () => {
   it('puts no value from a file in the text', () => {
     expect(RULES_TEXT).not.toMatch(/orders|candidate|baseline/);
   });
+
+  it('says how JSON and JSON Lines are read, in statements that cite their sections (Phase 3)', () => {
+    const { section, phrases } = expected.readerPhrases as { section: string; phrases: string[] };
+    const body = RULES_TEXT.split(/^## /m).find((part) => part.toLowerCase().startsWith(section.toLowerCase()))!;
+    expect(body).toBeDefined();
+    for (const phrase of phrases) expect(body, phrase).toContain(phrase);
+    for (const line of body.split('\n').filter((l) => l.startsWith('- ') && /JSON/.test(l))) expect(line, line.slice(0, 60)).toMatch(/SPEC §6\.[1-5]/);
+  });
 });

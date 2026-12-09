@@ -94,6 +94,9 @@ const profile = z.object({
   long_numbers: z.boolean(),
   time_of_day: z.boolean(),
   examples: z.array(z.string()),
+  /** JSON and JSON Lines only: records whose member is JSON null, and records that lack the member (SPEC §6.4). */
+  nulls: z.number().optional(),
+  missing: z.number().optional(),
 });
 
 export const describeSheetOutput = z.object({
@@ -103,6 +106,11 @@ export const describeSheetOutput = z.object({
   tables: z.array(z.string()),
   tables_total: z.number(),
   delimiter: nullableString,
+  /** JSON only: where the records came from (SPEC §6.4). */
+  records_from: z.object({ pointer: z.string(), how: z.enum(['top-level array', 'records option', 'found within two levels', 'single object']), records: z.number() }).nullable().optional(),
+  /** JSON and JSON Lines: member names written twice in one object, with the number of records that do (the last value is used). */
+  duplicate_members: z.array(z.object({ name: z.string(), records: z.number() })).optional(),
+  duplicate_members_total: z.number().optional(),
   data_rows: z.number(),
   hidden_rows: z.number().nullable(),
   merged_cells_note: nullableString,
@@ -262,7 +270,7 @@ const gridRowOutSchema = z
   })
   .meta({ id: 'GridRow' });
 const exceptionOutSchema = z
-  .object({ key: z.string(), source_rows: rowNumbers, values: z.array(z.object({ column: z.string(), reference: z.string() })) })
+  .object({ key: z.string(), source_rows: rowNumbers, locations: z.array(z.string()).optional(), values: z.array(z.object({ column: z.string(), reference: z.string() })) })
   .meta({ id: 'Exception' });
 const validationOut = z
   .object({ problem: z.string(), table: z.string().optional(), row: z.number().optional(), side: sideName.optional(), header: z.string().optional(), message: z.string() })
@@ -339,8 +347,8 @@ export const compareOutputFull = z.object({
 });
 
 const duplicateOutSchema = z.object({ key: z.string(), repeats_on: z.string(), comparison_rows: z.number(), reference_rows: z.number(), handling: z.string() }).meta({ id: 'Duplicate' });
-const dataIssueOutSchema = z.object({ side: sideName, side_label: z.string(), rows: rowNumbers, column: z.string(), value: z.string(), type: z.string() }).meta({ id: 'DataIssue' });
-const filteredOutSchema = z.object({ side: sideName, side_label: z.string(), key: z.string(), row: z.number() }).meta({ id: 'FilteredOut' });
+const dataIssueOutSchema = z.object({ side: sideName, side_label: z.string(), rows: rowNumbers, locations: z.array(z.string()).optional(), column: z.string(), value: z.string(), type: z.string() }).meta({ id: 'DataIssue' });
+const filteredOutSchema = z.object({ side: sideName, side_label: z.string(), key: z.string(), row: z.number(), location: z.string().optional() }).meta({ id: 'FilteredOut' });
 
 const detailOutSchema = z
   .object({

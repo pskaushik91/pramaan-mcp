@@ -82,7 +82,12 @@ function proposedSetup(args: SuggestSetupArgs, comparison: LoadedTable, referenc
     file: t.path,
     ...(t.tables.length > 1 || a.sheet !== undefined ? { sheet: t.tableName } : {}),
     ...(a.format !== undefined ? { format: a.format } : {}),
-    ...(a.records !== undefined ? { records: a.records } : {}),
+    // The records option as given, or the array the reader found within two levels, so the Setup that runs is what was read (SPEC §6.4).
+    ...(a.records !== undefined && a.records !== ''
+      ? { records: a.records }
+      : t.json?.recordsFrom?.how === 'found within two levels'
+        ? { records: t.json.recordsFrom.pointer }
+        : {}),
     ...(a.delimiter !== undefined ? { delimiter: a.delimiter } : {}),
     ...(aggregated ? { aggregation: 'Aggregate by key' as const } : {}),
     ...(a.filters !== undefined && a.filters.length > 0 ? { filters: a.filters.map((f) => ({ column: f.column, condition: f.condition, ...(f.values !== undefined ? { values: f.values } : {}) })) } : {}),

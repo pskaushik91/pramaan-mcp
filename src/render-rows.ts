@@ -59,7 +59,11 @@ export function gridTable(rows: readonly GridRowOut[], falseOnly: boolean): stri
 export function exceptionTable(rows: readonly ExceptionOut[]): string {
   if (rows.length === 0) return 'No rows.';
   const columns = rows[0]!.values.map((v) => v.column);
-  return table(['Key', 'Source rows', ...columns.map(cell)], rows.map((row) => [cell(row.key), row.source_rows.join(', '), ...row.values.map((v) => cell(v.reference))]));
+  const native = rows.some((row) => row.locations !== undefined);
+  return table(
+    ['Key', native ? 'Locations' : 'Source rows', ...columns.map(cell)],
+    rows.map((row) => [cell(row.key), (row.locations ?? row.source_rows).join(', '), ...row.values.map((v) => cell(v.reference))]),
+  );
 }
 
 export function duplicateTable(rows: readonly DuplicateOut[]): string {
@@ -69,12 +73,16 @@ export function duplicateTable(rows: readonly DuplicateOut[]): string {
 
 export function dataIssueTable(rows: readonly DataIssueOut[]): string {
   if (rows.length === 0) return 'No rows.';
-  return table(['Side', 'Rows', 'Column', 'Value', 'Type'], rows.map((r) => [cell(r.side_label), locationsOf(r.rows), cell(r.column), cell(r.value), r.type]));
+  const native = rows.some((r) => r.locations !== undefined);
+  return table(
+    ['Side', native ? 'Locations' : 'Rows', 'Column', 'Value', 'Type'],
+    rows.map((r) => [cell(r.side_label), r.locations !== undefined ? r.locations.join(', ') : locationsOf(r.rows), cell(r.column), cell(r.value), r.type]),
+  );
 }
 
 export function filteredOutTable(rows: readonly FilteredOutOut[]): string {
   if (rows.length === 0) return 'No rows.';
-  return table(['Side', 'Key', 'Location'], rows.map((r) => [cell(r.side_label), cell(r.key), locationsOf([r.row])]));
+  return table(['Side', 'Key', 'Location'], rows.map((r) => [cell(r.side_label), cell(r.key), r.location ?? locationsOf([r.row])]));
 }
 
 export function detailLines(detail: DetailOut): string[] {

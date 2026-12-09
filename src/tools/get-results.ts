@@ -46,6 +46,7 @@ type Row = GetResultsOutput['rows'][number];
 
 function listing(run: StoredRun, args: GetResultsArgs, section: SectionName, view: string, sort: string, search: string): { indices: number[]; keys: (i: number) => string; build: (i: number) => Row; render: (rows: Row[]) => string } {
   const { results, labels } = run;
+  const locationsOf = (side: 'Comparison' | 'Reference') => run.sources[side === 'Comparison' ? 'comparison' : 'reference'].locations;
   const search_ = search.trim();
   const pick = (all: number[], key: (i: number) => string) => (search_ === '' ? all : all.filter((i) => normalisedKeyMatch(key(i), search_)));
   const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -67,7 +68,7 @@ function listing(run: StoredRun, args: GetResultsArgs, section: SectionName, vie
     }
     case 'exceptions': {
       if (view !== 'all') throw new ToolError(`"${view}" is not a view of exceptions. The only view is all.`);
-      return { indices: pick(range(results.exceptions.length), (i) => results.exceptions[i]!.key), keys: (i) => results.exceptions[i]!.key, build: (i) => exceptionOut(results.exceptions[i]!), render: (rows) => exceptionTable(rows as never) };
+      return { indices: pick(range(results.exceptions.length), (i) => results.exceptions[i]!.key), keys: (i) => results.exceptions[i]!.key, build: (i) => exceptionOut(results.exceptions[i]!, run.sources.reference.locations), render: (rows) => exceptionTable(rows as never) };
     }
     case 'duplicates': {
       const side = parseSideView(view, labels, 'duplicates');
@@ -78,7 +79,7 @@ function listing(run: StoredRun, args: GetResultsArgs, section: SectionName, vie
     }
     case 'data_issues': {
       if (search_ !== '') throw new ToolError('key does not apply to data_issues, which have no key. Use view type:<data issue type> or side:<side>.');
-      const all = dataIssueOut(results, labels);
+      const all = dataIssueOut(results, labels, locationsOf);
       let kept = range(all.length);
       if (view.startsWith('type:')) {
         const type = view.slice('type:'.length);
@@ -92,7 +93,7 @@ function listing(run: StoredRun, args: GetResultsArgs, section: SectionName, vie
     }
     case 'filtered_out': {
       const side = parseSideView(view, labels, 'filtered_out');
-      const all = filteredOutRows(results, labels);
+      const all = filteredOutRows(results, labels, locationsOf);
       const kept = range(all.length).filter((i) => side === null || all[i]!.side === side);
       return { indices: pick(kept, (i) => all[i]!.out.key), keys: (i) => all[i]!.out.key, build: (i) => all[i]!.out, render: (rows) => filteredOutTable(rows as never) };
     }
