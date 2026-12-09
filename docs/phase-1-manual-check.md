@@ -68,7 +68,24 @@ Next: Confirm the key, and any possible pairs, with the user before comparing; t
 Amt (old) look like the same column but their names differ, so the user should confirm that pair before comparing; the
 Setup leaves Notional out until then.
 
-**To close criterion 6 as written**, run this once in a signed-in Claude Code (the owner's machine), with the repository
+**3. The agent run, in the owner's signed-in Claude Code (2026-12-09, Claude Code 2.1.274, macOS).** The same `claude -p`
+command as in 1, with `--strict-mcp-config`, only the three Pramaan tools allowed and the built-in tools disallowed. It
+exited 0 with no permission denials. The agent's calls, in order: `ToolSearch` (Claude Code's own loader for the tool
+schemas), `list_files`, `suggest_setup`, `suggest_setup` again with `excludeColumns` for the two Notional columns,
+`describe_sheet` on each file for the Trade ID column. It called no other tool and **wrote no script**.
+
+Its explanation was right on the points the criterion asks for: the two files found; Trade ID alone identifies a trade (unique
+on both sides, no blanks, 19 of the IDs on both sides); Pramaan's overall confidence is medium because `Notional` (new) and
+`Notional Amt` (old) look like the same column but are named differently, so notional is not compared until the user
+confirms the pair. Two deviations: it said the key was "high" and the overall rating medium (a defensible split of the
+reasons), and it named `T1005` as the ID only in the new file, which is wrong (`T1011` is only in the new file and `T1021`
+only in the old) and which no tool result supports. `suggest_setup` says that one key is on one side only, not which; the
+agent filled the gap. Whether the result should list example keys found on one side only is a question for Phase 2's
+`check_setup`, which SPEC §7.4 already gives example keys.
+
+Raw output: `/tmp/pramaan-check/run.jsonl` on the owner's Mac (49 lines; not committed, as it holds paths).
+
+**Criterion 6 as originally written (kept for anyone who wants to repeat it)**, run this once in a signed-in Claude Code (the owner's machine), with the repository
 built (`npm run build`):
 
 ```

@@ -1,6 +1,6 @@
 # Phase 1 report: discovery for Excel, CSV and delimited text
 
-Status: reviewed by the owner on 2026-12-09 (token limit raised, decisions D1 to D19 accepted with "use your judgment"); CI green on all six cells. Waiting on the merge of the pull request.
+Status: reviewed by the owner on 2026-12-09 (token limit raised, decisions D1 to D19 accepted with "use your judgment"); CI green on all six cells; criterion 6 run in the owner's signed-in Claude Code. Waiting on the merge of the pull request.
 Branch `claude/project-thread-jzrwa6`. Pramaan submodule unchanged at `af37c9f`; nothing under `vendor/` is edited.
 
 ## 1. What was built
@@ -35,7 +35,7 @@ Branch `claude/project-thread-jzrwa6`. Pramaan submodule unchanged at `af37c9f`;
 | 3 | No allowed folder: refusal with the §11.1 message; paths outside, `..`, symlink escapes, NFC names; folders from `--root`, `PRAMAAN_MCP_ROOTS`, `CLAUDE_PROJECT_DIR`, MCP roots | `tests/security/paths.test.ts` (15 path cases, 3 symlink cases, no-folder refusal in every tool, "outside" answer independent of whether the outside file exists), `tests/security/config.test.ts`, `tests/protocol/tools.test.ts` "allowed folders" (each way, under every revision), `tests/protocol/roots.test.ts` (roots asked once on 2025-era revisions; asked inside the call on 2026-07-28). Cases from `tests/expected/discovery/security.json`, written before the code. |
 | 4 | `suggest_setup` matches every hand-written expectation | `tests/discovery/suggest.test.ts`: 13 cases (key, alternatives, confidence and reasons, possible pairs, volatile columns, aggregate alternative) from `tests/expected/suggest/`. `tests/discovery/engine-agreement.test.ts` also prepares each suggested key with the engine's own `prepare` and requires equal duplicate, blank and matched-key counts. Two of the 13 cases failed on the first run and the code, not the expectation, was changed (§4). |
 | 5 | Messages Pramaan words equal Pramaan's strings | `tests/discovery/describe.test.ts` "messages Pramaan words": an unreadable workbook gives `UNREADABLE_MESSAGE` (compared with the engine export); the merged-cells note equals `mergedCellsNote` for the same sheet. `list_files` unreadable reasons equal `UNREADABLE_MESSAGE` for Corrupt.xlsx and Protected.xlsx. |
-| 6 | Manual check in Claude Code | **Partly met; needs a signed-in Claude Code.** Claude Code connects to the built server and lists the three tools; the model turn could not run because Claude Code is not signed in inside the cloud container. The same two-call conversation (find the files, get and explain the suggestion) was run over stdio by this session's author. See `docs/phase-1-manual-check.md`, which also gives the three-line check for the owner to run. |
+| 6 | Manual check in Claude Code | **Met.** Run in the owner's signed-in Claude Code on 2026-12-09: the agent called `list_files` then `suggest_setup` (plus a repeat with `excludeColumns`, two `describe_sheet` calls and Claude Code's own `ToolSearch`), wrote no script, found the two files, and explained the key (Trade ID), the medium confidence and the unconfirmed Notional pair correctly. One detail was invented: it named the wrong ID as the one only in the new file. See `docs/phase-1-manual-check.md` §3. |
 
 ### Gates (SPEC §18.2)
 
@@ -178,8 +178,8 @@ overrule it; the hand-written expectations were written from these.
    ruled on 2026-12-09 to raise the limit; I chose 15,000 (about three times the current size for nine tools, with room for
    the larger `SetupInput` and result schemas of Phases 2 to 4) and edited `SPEC.md` (Appendix A and G6) and the Appendix A
    expectation to match. If Phases 2 to 4 approach it, shared `$defs` and shorter schema descriptions come before another rise.
-2. **Criterion 6 needs one run in a signed-in Claude Code** (`docs/phase-1-manual-check.md` has it). I could not do it in
-   the cloud container.
+2. **Criterion 6 is met** (see §2). The agent invented which key is only on one side, because `suggest_setup` says one is but
+   not which. Phase 2's `check_setup` gives example keys (SPEC §7.4); whether `suggest_setup` should too is open.
 3. **Roots on 2026-07-28 cost one extra round trip on the first call** (and again on every call if a client never sends them,
    since the answer is only kept once received). A client that offers roots but does not answer inputRequired requests
    would get no folder from them; the other three ways still work. Phase 6 records which clients do what.
