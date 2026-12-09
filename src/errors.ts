@@ -3,9 +3,12 @@
  * requests that fail the input schema.
  */
 export class ToolError extends Error {
-  constructor(message: string) {
+  /** What kind of problem it is, for the code that may turn it into a validation failure of Pramaan's (SPEC §4.8). */
+  readonly code: 'file_not_found' | 'unreadable' | 'sheet_missing' | undefined;
+  constructor(message: string, code?: 'file_not_found' | 'unreadable' | 'sheet_missing') {
     super(message);
     this.name = 'ToolError';
+    this.code = code;
   }
 }
 

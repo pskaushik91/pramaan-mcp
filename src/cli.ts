@@ -5,20 +5,30 @@
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { ConfigError, parseConfig } from './config';
 import { createServer } from './server';
+import { isRunWorker, runWorkerMain } from './worker';
 
-let config;
-try {
-  config = parseConfig(process.argv.slice(2), process.env);
-} catch (error) {
-  if (error instanceof ConfigError) {
-    process.stderr.write(`pramaan-mcp: ${error.message}\n`);
-    process.exit(2);
-  }
-  throw error;
+if (isRunWorker) {
+  // Started by the server to run one comparison in a thread of its own (src/worker.ts).
+  runWorkerMain();
+} else {
+  main();
 }
 
-serveStdio(() => createServer({ config }), {
-  onerror: (error) => {
-    process.stderr.write(`pramaan-mcp: ${error.name}\n`);
-  },
-});
+function main(): void {
+  let config;
+  try {
+    config = parseConfig(process.argv.slice(2), process.env);
+  } catch (error) {
+    if (error instanceof ConfigError) {
+      process.stderr.write(`pramaan-mcp: ${error.message}\n`);
+      process.exit(2);
+    }
+    throw error;
+  }
+
+  serveStdio(() => createServer({ config }), {
+    onerror: (error) => {
+      process.stderr.write(`pramaan-mcp: ${error.name}\n`);
+    },
+  });
+}
