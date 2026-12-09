@@ -51,7 +51,7 @@ describe('npm pack', () => {
 
 describe('npx from the tarball', () => {
   it('starts, answers initialize, lists zero tools and exits when stdin closes', async () => {
-    const client = StdioClient.start(npx, ['--yes', tarball], { shell: windows, cwd: packDir });
+    const client = StdioClient.start(npx, ['--yes', '--package', tarball, 'pramaan-mcp'], { shell: windows, cwd: packDir });
     const reply = await openLegacy(client, '2025-11-25');
     expect(reply.result).toMatchObject({ protocolVersion: '2025-11-25', serverInfo: { name: 'pramaan-mcp', version } });
     const tools = await client.request('tools/list', {});

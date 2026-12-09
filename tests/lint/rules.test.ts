@@ -8,7 +8,20 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const cases = JSON.parse(readFileSync(path.join(root, 'tests/expected/lint.json'), 'utf8'));
+interface Case {
+  file?: string;
+  specifier?: string;
+  name?: string;
+  code?: string;
+  rule: string | null;
+}
+const cases = JSON.parse(readFileSync(path.join(root, 'tests/expected/lint.json'), 'utf8')) as {
+  vendorImports: (Case & { file: string; specifier: string })[];
+  vendorImportForms: (Case & { name: string; code: string })[];
+  networkImports: { file: string; forbidden: string[]; allowed: string[] };
+  networkCode: (Case & { name: string; code: string })[];
+  testsMayUseNetworkModules: Case & { file: string; code: string };
+};
 const eslint = new ESLint({ cwd: root });
 
 async function rulesFor(code: string, file: string): Promise<string[]> {
@@ -36,10 +49,10 @@ describe('Pramaan import rule (SPEC §2.2)', () => {
 
 describe('network rule (SPEC §11.3)', () => {
   const { file, forbidden, allowed } = cases.networkImports;
-  it.each(forbidden as string[])('src/ may not import %s', async (specifier) => {
+  it.each(forbidden)('src/ may not import %s', async (specifier) => {
     expectRule(await rulesFor(`import * as probe from '${specifier}';\nexport { probe };\n`, file), 'no-restricted-imports');
   });
-  it.each(allowed as string[])('src/ may import %s', async (specifier) => {
+  it.each(allowed)('src/ may import %s', async (specifier) => {
     expectRule(await rulesFor(`import * as probe from '${specifier}';\nexport { probe };\n`, file), null);
   });
   it.each(cases.networkCode)('$name', async ({ code, rule }) => {

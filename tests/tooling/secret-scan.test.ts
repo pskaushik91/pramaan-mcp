@@ -28,11 +28,11 @@ const secrets: [string, string][] = [
 
 describe('scanText', () => {
   it.each(secrets)('finds %s', (_, text) => {
-    expect(scanText(`line one\nconst x = ${text};\nline three\n`, 'src/x.ts')).toEqual([expect.objectContaining({ line: 2 })]);
+    expect(scanText(`line one\nconst x = ${text};\nline three\n`)).toEqual([expect.objectContaining({ line: 2 })]);
   });
   it('is quiet on ordinary text, hashes and the words password and token', () => {
     const text = ['Set a password in the settings.', 'commit af37c9f815559ec50b9fa4aa91dfcdc1df1246f6', 'The token count is shown.', 'const key = row.key;'].join('\n');
-    expect(scanText(text, 'README.md')).toEqual([]);
+    expect(scanText(text)).toEqual([]);
   });
 });
 

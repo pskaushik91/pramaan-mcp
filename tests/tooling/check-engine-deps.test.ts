@@ -13,7 +13,11 @@ const root = path.resolve(import.meta.dirname, '../..');
 const SHEETJS = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz';
 const registry = (name: string, version: string) => `https://registry.npmjs.org/${name}/-/${name}-${version}.tgz`;
 
-function lock(entries: Record<string, { version: string; resolved: string }>) {
+interface Lock {
+  lockfileVersion: number;
+  packages: Record<string, { version?: string; resolved?: string }>;
+}
+function lock(entries: Record<string, { version: string; resolved: string }>): Lock {
   return { lockfileVersion: 3, packages: { '': {}, ...Object.fromEntries(Object.entries(entries).map(([name, entry]) => [`node_modules/${name}`, entry])) } };
 }
 const vendor = lock({

@@ -55,11 +55,21 @@ describe(`revision ${expected.modernRevision} (server/discover)`, () => {
     await client.closeStdin();
   });
 
-  it('refuses a request that does not carry the envelope with invalid params', async () => {
+  it('refuses, once a connection has opened with the envelope, a request without it or without client capabilities (-32602)', async () => {
     const client = startBuiltServer();
-    await client.request('server/discover', { _meta: modernMeta() });
-    const reply = await client.request('tools/list', {});
-    expect(reply.error?.code).toBe(-32602);
+    expect((await client.request('tools/list', { _meta: modernMeta() })).error).toBeUndefined();
+    expect((await client.request('tools/list', {})).error?.code).toBe(-32602);
+    const withoutCapabilities = modernMeta();
+    delete withoutCapabilities['io.modelcontextprotocol/clientCapabilities'];
+    expect((await client.request('tools/list', { _meta: withoutCapabilities })).error?.code).toBe(-32602);
+    await client.closeStdin();
+  });
+
+  it('answers a revision it does not support with UnsupportedProtocolVersion (-32022) naming the supported ones', async () => {
+    const client = startBuiltServer();
+    const reply = await client.request('tools/list', { _meta: { ...modernMeta(), 'io.modelcontextprotocol/protocolVersion': '2099-01-01' } });
+    expect(reply.error?.code).toBe(-32022);
+    expect(reply.error?.data).toMatchObject({ supported: [expected.modernRevision], requested: '2099-01-01' });
     await client.closeStdin();
   });
 });

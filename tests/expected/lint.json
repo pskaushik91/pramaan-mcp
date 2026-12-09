@@ -28,7 +28,7 @@
     { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/src/engine/compare", "rule": "no-restricted-imports" }
   ],
   "vendorImportForms": [
-    { "name": "dynamic import", "code": "export const load = () => import('../vendor/pramaan/src/ui/components/App');", "rule": "no-restricted-imports" },
+    { "name": "dynamic import", "code": "export const load = () => import('../vendor/pramaan/src/ui/components/App');", "rule": "no-restricted-syntax" },
     { "name": "re-export all", "code": "export * from '../vendor/pramaan/src/engine/compare';", "rule": "no-restricted-imports" },
     { "name": "named re-export", "code": "export { x } from '../vendor/pramaan/src/engine/compare';", "rule": "no-restricted-imports" },
     { "name": "type-only import", "code": "import type { X } from '../vendor/pramaan/src/engine/compare';\nexport type Y = X;", "rule": "no-restricted-imports" }
@@ -44,7 +44,8 @@
     { "name": "WebSocket", "code": "export const open = () => new WebSocket('wss://example.com');", "rule": "no-restricted-globals" },
     { "name": "XMLHttpRequest", "code": "export const open = () => new XMLHttpRequest();", "rule": "no-restricted-globals" },
     { "name": "require of net", "code": "export const net = require('node:net');", "rule": "no-restricted-syntax" },
-    { "name": "dynamic import of https", "code": "export const load = () => import('node:https');", "rule": "no-restricted-imports" },
+    { "name": "dynamic import of https", "code": "export const load = () => import('node:https');", "rule": "no-restricted-syntax" },
+    { "name": "computed dynamic import", "code": "export const load = (name: string) => import(name);", "rule": "no-restricted-syntax" },
     { "name": "plain code", "code": "export const add = (a: number, b: number) => a + b;", "rule": null }
   ],
   "testsMayUseNetworkModules": { "file": "tests/probe.test.ts", "code": "import net from 'node:net';\nexport { net };", "rule": null }
