@@ -66,7 +66,11 @@ Tests per suite (`TZ=UTC`; the `Asia/Kolkata` run is identical): conformance 697
 packaging 285, protocol 235 (6 skipped), results 153, security 205 (3 skipped), tooling 54. The skips are the same kind as before (a test that needs a
 platform or a non-root user; the two new case-sensitivity and network-share cases run on macOS and Windows).
 
-CI on GitHub (Linux, macOS, Windows; Node 22 and 24): to be filled in when the pull request's checks finish.
+CI on GitHub at `12142fb` (all six cells green, Node 22 and 24, both time zones in each): `npm test` has 64 files and 2622 tests in every cell, and passes 2614
+(8 skipped) on Linux and macOS and 2610 (12 skipped) on Windows, where the tests that need POSIX permissions or case-sensitive names are skipped. `npm run
+test:no-network` has 40 files and 1970 tests: 1968 passed on Linux and macOS, 1964 on Windows. The Windows cell's first run failed two of the new
+review tests (§3 items 3 and 4, both real findings, now fixed); the rerun is green. The "Dependency review" check fails only because the repository's
+Dependency graph setting is off; that is a setting, not a code problem.
 
 ## 5. Deviations and expectations that look wrong
 
