@@ -165,12 +165,11 @@ CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` a
    version pin in `.mcp.json` and `PRAMAAN_MCP_ROOTS` as built, because both still work and nothing in Phase 1 has to read
    `CLAUDE_PLUGIN_OPTION_ALLOWED_FOLDERS`. Whether Cowork and Claude Code load a marketplace plugin with a local server and an
    empty folder setting is still checked in Phase 6.
-   **Proposed changes to `SPEC.md`, not made** (the owner is asked first): §14.4 (the plugin is for the repository's own
-   marketplace; drop the directory rules paragraph and the `release` branch and publishing-setting paragraph); §14.5 (remove
-   the Anthropic directory row); §14.7 (drop the paid Claude plan and the Validate step from the accounts and money lines);
-   §14.8 step 6 (no `release` branch); ruling MD3; Appendix B.2 (the plugin installs from the marketplace only); Phase 0
-   criterion 7 (record the outcome above); Phase 6 criterion 4 (the portal's Validate) and Phase 7 item 2 (the directory
-   submission) removed; §14.9 "directory reviewers" reworded to "people trying the server".
+   **`SPEC.md` is in sync** (draft 6, owner approved, own commit "SPEC draft 6: Anthropic's directory is out of scope
+   (MR7)"): §14.4 (plugin for the repository's own marketplace; directory rules and the `release` branch removed), §14.5
+   (Anthropic row removed), §14.7 (paid Claude plan and portal Validate removed), §14.8 (no `release` branch), §14.9
+   (reviewers reworded), MD3, new ruling MR7, Phase 0 criterion 7 (outcome recorded), Phase 6 criterion 4 and Phase 7
+   item 2 removed with renumbering, and Appendix B.2 (install from the marketplace only).
 
 2. **`npm audit`** reports a high-severity Zod advisory (GHSA-mrhx-c7xc-m3w5, memory exhaustion validating oversized
    collections; fixed in 4.6.6) and, through ExcelJS 4.4.0, advisories in `unzipper` (zip slip, high), `glob` and `uuid`.
