@@ -67,7 +67,7 @@ verbatim.
   configuration), `protocol/` (the built server over stdio, every supported MCP revision, the Appendix A test, roots, results tools, the worker),
   `packaging/` (`npm pack`, `npx` from the tarball, no `xlsx`),
   `lint/`, `tooling/`.
-- `npm run test:no-network`: the conformance, discovery, differential, results and security suites with network functions replaced by throwing ones (G5).
+- `npm run test:no-network`: the conformance, discovery, formats, differential, results and security suites with network functions replaced by throwing ones (G5).
 - `npm run check:engine-deps` (G4), `npm run scan:secrets` (secret scan of tracked files and all history).
 - `npm run build`: `dist/cli.js` (esbuild bundle) and `THIRD_PARTY_LICENSES`.
 - One test: `TZ=UTC npx vitest run tests/conformance/engine.test.ts -t "AG-13"`.
