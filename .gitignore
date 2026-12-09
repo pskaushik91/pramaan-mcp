@@ -4,3 +4,4 @@ dist/
 *.mcpb
 .DS_Store
 package.json.pack-backup
+dist/*.tmp
