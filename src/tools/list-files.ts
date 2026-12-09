@@ -22,7 +22,7 @@ export const LIST_PAGE_CAP = 100;
 /** At most this many table names are listed for one file. */
 const TABLES_PER_FILE = 20;
 
-type Entry = { folder: string; name: string; kind: 'file' | 'setup' };
+export type Entry = { folder: string; name: string; kind: 'file' | 'setup' };
 
 const compareNames = (a: string, b: string): number => {
   const [x, y] = [a.normalize('NFC'), b.normalize('NFC')];
@@ -86,7 +86,8 @@ function claimsToBeSetup(file: string): boolean {
   }
 }
 
-function entriesOf(folder: string): Entry[] {
+/** The files and setup files at the top level of a folder, as `list_files` lists them (SPEC §7.1); `compare_batch` pairs the files (SPEC §9.4). */
+export function entriesOf(folder: string): Entry[] {
   let names: string[];
   try {
     names = readdirSync(folder);

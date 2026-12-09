@@ -21,8 +21,16 @@ export const SOURCE_CHANGED_WARNING = 'The source files changed after this run. 
 export const UNKNOWN_RUN_MESSAGE =
   'That run_id is unknown or has expired: runs are kept in memory, only the most recent ones, and are lost when the server restarts. Run compare again with the same Setup to get a new run_id.';
 
+/** What `get_results` and `export_results` say about a run of `compare_batch` that no longer fits in the run store (SPEC §9.4). */
+export const BATCH_RUN_DROPPED_MESSAGE =
+  'That run came from compare_batch and was dropped, because the run store keeps only the most recent runs (the --max-runs option sets how many). Run that pair again: compare with the same Setup and the two files, or compare_batch with include set to the file name.';
+
+/** How many batch run ids are remembered, so that a dropped run can be told from an unknown one. */
+const REMEMBERED_BATCH_RUNS = 10_000;
+
 export class RunStore {
   private runs = new Map<string, StoredRun>();
+  private batchRuns = new Set<string>();
 
   constructor(
     private readonly maxRuns: number,
@@ -36,6 +44,28 @@ export class RunStore {
     this.runs.set(id, run);
     this.trim();
     return run;
+  }
+
+  /** Stores a run that another store made (the runs of a batch, which are kept in a store of their own until the batch is done). */
+  adopt(run: StoredRun): void {
+    this.runs.set(run.id, run);
+    this.trim();
+  }
+
+  /** The runs held, oldest first. */
+  list(): StoredRun[] {
+    return [...this.runs.values()];
+  }
+
+  /** True when the run is held (it does not count as a use). */
+  has(id: string): boolean {
+    return this.runs.has(id);
+  }
+
+  /** Remembers that these runs belong to a batch, so a dropped one is reported as such (SPEC §9.4). */
+  rememberBatch(ids: readonly string[]): void {
+    for (const id of ids) this.batchRuns.add(id);
+    while (this.batchRuns.size > REMEMBERED_BATCH_RUNS) this.batchRuns.delete(this.batchRuns.values().next().value as string);
   }
 
   private total(): number {
@@ -54,7 +84,7 @@ export class RunStore {
   /** The run, marked as most recently used. Throws a `ToolError` for an unknown or expired id. */
   get(id: string): StoredRun {
     const run = this.runs.get(id);
-    if (run === undefined) throw new ToolError(UNKNOWN_RUN_MESSAGE);
+    if (run === undefined) throw new ToolError(this.batchRuns.has(id) ? BATCH_RUN_DROPPED_MESSAGE : UNKNOWN_RUN_MESSAGE);
     this.runs.delete(id);
     this.runs.set(id, run);
     return run;

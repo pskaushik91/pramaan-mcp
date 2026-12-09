@@ -133,7 +133,7 @@ export interface NormalisedSetup {
   excludeColumns: string[];
 }
 
-function exactlyOne(input: SetupInput): void {
+export function exactlyOne(input: SetupInput): void {
   if ((input.setup_file === undefined) === (input.setup === undefined)) {
     throw new ToolError('Give exactly one of setup_file (the path of a setup file) and setup (an inline Setup).');
   }
