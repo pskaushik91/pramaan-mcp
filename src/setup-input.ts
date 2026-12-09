@@ -81,8 +81,8 @@ export const AGGREGATIONS = ['None', 'Aggregate by key'] as const;
 export const HANDLINGS = ['Exclude', 'First occurrence', 'Last occurrence'] as const;
 export const FUNCTIONS = ['Sum', 'Count', 'Min', 'Max', 'Avg'] as const;
 
-const filterInput = z.object({ column: z.string(), condition: z.enum(FILTER_CONDITIONS), values: z.array(z.string()).optional() });
-const sideInput = z.object({
+const filterInput = z.strictObject({ column: z.string(), condition: z.enum(FILTER_CONDITIONS), values: z.array(z.string()).optional() });
+const sideInput = z.strictObject({
   file: z.string().optional(),
   sheet: z.string().optional(),
   format: z.enum(['excel', 'csv', 'delimited', 'json', 'jsonl']).optional(),
@@ -92,10 +92,10 @@ const sideInput = z.object({
   duplicateHandling: z.enum(HANDLINGS).optional(),
   filters: z.array(filterInput).optional(),
 });
-const pairInput = z.union([z.string(), z.object({ comparison: z.string(), reference: z.string(), function: z.enum(FUNCTIONS).optional() })]);
+const pairInput = z.union([z.string(), z.strictObject({ comparison: z.string(), reference: z.string(), function: z.enum(FUNCTIONS).optional() })]);
 
 /** The inline Setup (SPEC §5.2). A `file` may be missing in a batch template (§9.4) and is then refused by `normaliseSetup`. */
-export const inlineSetupSchema = z.object({
+export const inlineSetupSchema = z.strictObject({
   comparison: sideInput,
   reference: sideInput,
   keyPairs: z.array(pairInput),
@@ -115,7 +115,11 @@ export interface SetupInput {
 
 /** The format of `.pramaan-mcp.json` files (SPEC §7.8): the inline Setup with file names relative to the file's folder. */
 export const MCP_SETUP_FORMAT = 'pramaan-mcp-setup';
-export const mcpSetupFileSchema = inlineSetupSchema.extend({ format: z.literal(MCP_SETUP_FORMAT), formatVersion: z.literal(1) });
+export const mcpSetupFileSchema = inlineSetupSchema.extend({
+  format: z.literal(MCP_SETUP_FORMAT),
+  formatVersion: z.literal(1),
+  keyPairs: z.array(pairInput).min(1),
+});
 
 // ---- normalisation ----
 

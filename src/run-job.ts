@@ -15,6 +15,7 @@ import {
   type DuplicateCounts,
   type PreparedData,
   type Results,
+  type Sheet,
   type ValidationFailure,
 } from '../vendor/pramaan/src/engine/index';
 import { sideLabels, type SideLabels } from '../vendor/pramaan/src/ui/state/labels';
@@ -65,6 +66,8 @@ export interface StoredRunData {
   setup: Results['setup'];
   results: Results;
   labels: SideLabels;
+  /** The two tables as read (the export's Annotated Comparison and Duplicates sheets are built from them, SPEC §7.7). */
+  sheets: { comparison: Sheet; reference: Sheet };
   sources: { comparison: SideSource; reference: SideSource };
   duplicateCounts: DuplicateCounts;
   /** The key check lines for duplicates and the handling on each side (SPEC §7.5), when keys repeat. */
@@ -184,6 +187,7 @@ export function runJob(job: JobInput, hooks: JobHooks = {}): JobResult {
       setup: run.setup,
       results,
       labels: fixedLabels,
+      sheets,
       sources: { comparison: source('comparison'), reference: source('reference') },
       duplicateCounts: counts,
       duplicateNotice: notice,

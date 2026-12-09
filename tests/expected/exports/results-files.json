@@ -1,0 +1,1361 @@
+{
+  "_note": "Phase 4, Export conformance suite (SPEC §7.7, §13). The JSON results file (format pramaan-mcp-results, version 1) that export_results writes for six runs, worked out by hand from SPEC §7.5 to §7.7, §8.4, §9.2 and §9.3 and from Pramaan's expected results for the scenarios (test-data/expected/, SCENARIOS.md) and the files in tests/data/differential/, never by running this code. Each `file` is the whole results file except the parts that depend on the run: `engine` (the Pramaan commit and the pramaan-mcp version), `run_time` (see `runTime`) and each source's `path`, `size` and `modified`. Rows where All Match is TRUE are counted (`counts.all_match_true`), never listed. A side's `locations` are in the format's own terms (SPEC §8.5): `row N` for these files. `values` of a key only on one side hold the value of every Compare Pair on that side; `cells` of a key where All Match is FALSE hold only the FALSE cells. A mismatch `detail` is the one of SPEC §8.4 (Comparison minus Reference). `duplicates[].handling` is the handling Pramaan applied on each side where the key repeats. Lists are in the engine's order: keys in the Comparison table's source order (mismatches, only_in_comparison), the Reference's source order (only_in_reference), Pramaan's duplicate order, Pramaan's data issue order, then the Comparison side's filtered-out rows before the Reference side's. The files of the differential scenarios have the same name on both sides, so Pramaan's label rule 3 gives `<stem> · <sheet> (Comparison)`; Excel files named Comparison.xlsx and Reference.xlsx are labelled by file name (Pramaan SPEC §2 rule 1, role words).",
+  "runTime": {
+    "_note": "compare ran at 09:30 on 1 April 2027 local time (the tests set the system clock). `run_time` is that instant in UTC (ISO 8601, milliseconds, Z): 09:30 in UTC, and 04:00 UTC when the time zone is Asia/Kolkata (UTC+05:30, no daylight saving).",
+    "UTC": "2027-04-01T09:30:00.000Z",
+    "Asia/Kolkata": "2027-04-01T04:00:00.000Z"
+  },
+  "runs": {
+    "orders": {
+      "scenario": "differential orders: Comparison candidate/orders.csv, Reference baseline/orders.csv, key order_id, excludeColumns generated_at",
+      "file": {
+        "format": "pramaan-mcp-results",
+        "format_version": 1,
+        "sides": {
+          "comparison": "orders · orders (Comparison)",
+          "reference": "orders · orders (Reference)"
+        },
+        "setup": {
+          "comparison": {
+            "file": "orders.csv",
+            "sheet": "orders",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "reference": {
+            "file": "orders.csv",
+            "sheet": "orders",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "keyPairs": [
+            {
+              "comparison": "order_id",
+              "reference": "order_id"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "customer",
+              "reference": "customer",
+              "function": null
+            },
+            {
+              "comparison": "total",
+              "reference": "total",
+              "function": null
+            },
+            {
+              "comparison": "status",
+              "reference": "status",
+              "function": null
+            },
+            {
+              "comparison": "placed_on",
+              "reference": "placed_on",
+              "function": null
+            }
+          ],
+          "threshold": 0,
+          "ignoreSign": false
+        },
+        "exclude_columns": [
+          "generated_at"
+        ],
+        "sources": {
+          "comparison": {
+            "table": "orders",
+            "format": "csv",
+            "delimiter": ","
+          },
+          "reference": {
+            "table": "orders",
+            "format": "csv",
+            "delimiter": ","
+          }
+        },
+        "verdict": {
+          "result": "different",
+          "reasons": [
+            {
+              "code": "only_in_comparison",
+              "count": 1,
+              "text": "1 key Only in orders · orders (Comparison)"
+            },
+            {
+              "code": "only_in_reference",
+              "count": 1,
+              "text": "1 key Only in orders · orders (Reference)"
+            },
+            {
+              "code": "false_results",
+              "count": 2,
+              "text": "2 FALSE results in total"
+            },
+            {
+              "code": "column_only_in_comparison",
+              "count": 1,
+              "text": "1 column only in orders · orders (Comparison): discount"
+            }
+          ]
+        },
+        "column_drift": {
+          "only_in_comparison": [
+            "discount"
+          ],
+          "only_in_reference": [],
+          "excluded": [
+            "generated_at"
+          ]
+        },
+        "summary": {
+          "comparison": {
+            "source_rows": 6,
+            "removed_by_filters": 0,
+            "rows_compared": 6,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "reference": {
+            "source_rows": 6,
+            "removed_by_filters": 0,
+            "rows_compared": 6,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "found": 5,
+          "only_in_comparison": 1,
+          "only_in_reference": 1,
+          "keys_duplicate_excluded": 0,
+          "rows_duplicate_not_used": 0,
+          "all_match_false": 2,
+          "data_issues": {},
+          "threshold": 0,
+          "ignore_sign": false
+        },
+        "columns": [
+          {
+            "column": "customer",
+            "mismatches": 0
+          },
+          {
+            "column": "total",
+            "mismatches": 1,
+            "totals": {
+              "pairs": 5,
+              "reference": 735.5,
+              "comparison": 745.5,
+              "difference": 10
+            }
+          },
+          {
+            "column": "status",
+            "mismatches": 1
+          },
+          {
+            "column": "placed_on",
+            "mismatches": 0
+          }
+        ],
+        "time_of_day": [
+          {
+            "column": "placed_on",
+            "keys": 2,
+            "text": "Pramaan compares dates only. In placed_on, 2 keys match on the date but have different times."
+          }
+        ],
+        "counts": {
+          "keys_compared": 6,
+          "all_match_true": 3,
+          "all_match_false": 2,
+          "only_in_comparison": 1,
+          "only_in_reference": 1,
+          "duplicate_keys": 0,
+          "data_issues": 0,
+          "filtered_out": 0
+        },
+        "differences": {
+          "mismatches": [
+            {
+              "key": "1002",
+              "source_rows": {
+                "comparison": [
+                  3
+                ],
+                "reference": [
+                  3
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 3"
+                ],
+                "reference": [
+                  "row 3"
+                ]
+              },
+              "duplicate_note": "",
+              "cells": [
+                {
+                  "column": "total",
+                  "reference": "250.50",
+                  "comparison": "260.50",
+                  "detail": {
+                    "kind": "number",
+                    "difference": 10
+                  }
+                }
+              ]
+            },
+            {
+              "key": "1003",
+              "source_rows": {
+                "comparison": [
+                  4
+                ],
+                "reference": [
+                  4
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 4"
+                ],
+                "reference": [
+                  "row 4"
+                ]
+              },
+              "duplicate_note": "",
+              "cells": [
+                {
+                  "column": "status",
+                  "reference": "pending",
+                  "comparison": "shipped",
+                  "detail": {
+                    "kind": "text"
+                  }
+                }
+              ]
+            }
+          ],
+          "only_in_comparison": [
+            {
+              "key": "1006",
+              "source_rows": [
+                6
+              ],
+              "locations": [
+                "row 6"
+              ],
+              "values": [
+                {
+                  "column": "customer",
+                  "comparison": "Sunil"
+                },
+                {
+                  "column": "total",
+                  "comparison": "40.00"
+                },
+                {
+                  "column": "status",
+                  "comparison": "shipped"
+                },
+                {
+                  "column": "placed_on",
+                  "comparison": "2027-03-18T09:00:00"
+                }
+              ]
+            }
+          ],
+          "only_in_reference": [
+            {
+              "key": "1004",
+              "source_rows": [
+                5
+              ],
+              "locations": [
+                "row 5"
+              ],
+              "values": [
+                {
+                  "column": "customer",
+                  "reference": "Kiran"
+                },
+                {
+                  "column": "total",
+                  "reference": "20.00"
+                },
+                {
+                  "column": "status",
+                  "reference": "shipped"
+                },
+                {
+                  "column": "placed_on",
+                  "reference": "2027-03-16T12:00:00"
+                }
+              ]
+            }
+          ],
+          "duplicates": [],
+          "data_issues": [],
+          "filtered_out": []
+        }
+      }
+    },
+    "dupes": {
+      "scenario": "differential dupes: Comparison candidate/dupes.csv, Reference baseline/dupes.csv, key id, on_duplicates proceed, Exclude",
+      "file": {
+        "format": "pramaan-mcp-results",
+        "format_version": 1,
+        "sides": {
+          "comparison": "dupes · dupes (Comparison)",
+          "reference": "dupes · dupes (Reference)"
+        },
+        "setup": {
+          "comparison": {
+            "file": "dupes.csv",
+            "sheet": "dupes",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "reference": {
+            "file": "dupes.csv",
+            "sheet": "dupes",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "keyPairs": [
+            {
+              "comparison": "id",
+              "reference": "id"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "name",
+              "reference": "name",
+              "function": null
+            },
+            {
+              "comparison": "amount",
+              "reference": "amount",
+              "function": null
+            }
+          ],
+          "threshold": 0,
+          "ignoreSign": false
+        },
+        "exclude_columns": [],
+        "sources": {
+          "comparison": {
+            "table": "dupes",
+            "format": "csv",
+            "delimiter": ","
+          },
+          "reference": {
+            "table": "dupes",
+            "format": "csv",
+            "delimiter": ","
+          }
+        },
+        "verdict": {
+          "result": "different",
+          "reasons": [
+            {
+              "code": "duplicate_keys",
+              "count": 1,
+              "side": "Comparison",
+              "text": "1 duplicate key in dupes · dupes (Comparison)"
+            }
+          ]
+        },
+        "column_drift": {
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "excluded": []
+        },
+        "summary": {
+          "comparison": {
+            "source_rows": 4,
+            "removed_by_filters": 0,
+            "rows_compared": 2,
+            "duplicate_keys": 1,
+            "duplicate_rows": 2,
+            "hidden_rows": 0
+          },
+          "reference": {
+            "source_rows": 3,
+            "removed_by_filters": 0,
+            "rows_compared": 2,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "found": 2,
+          "only_in_comparison": 0,
+          "only_in_reference": 0,
+          "keys_duplicate_excluded": 1,
+          "rows_duplicate_not_used": 0,
+          "all_match_false": 0,
+          "data_issues": {},
+          "threshold": 0,
+          "ignore_sign": false
+        },
+        "columns": [
+          {
+            "column": "name",
+            "mismatches": 0
+          },
+          {
+            "column": "amount",
+            "mismatches": 0,
+            "totals": {
+              "pairs": 2,
+              "reference": 50,
+              "comparison": 50,
+              "difference": 0
+            }
+          }
+        ],
+        "time_of_day": [],
+        "counts": {
+          "keys_compared": 2,
+          "all_match_true": 2,
+          "all_match_false": 0,
+          "only_in_comparison": 0,
+          "only_in_reference": 0,
+          "duplicate_keys": 1,
+          "data_issues": 0,
+          "filtered_out": 0
+        },
+        "differences": {
+          "mismatches": [],
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "duplicates": [
+            {
+              "key": "3001",
+              "repeats_on": [
+                "Comparison"
+              ],
+              "handling": {
+                "comparison": "Excluded"
+              },
+              "rows": {
+                "comparison": [
+                  2,
+                  3
+                ],
+                "reference": [
+                  2
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 2",
+                  "row 3"
+                ],
+                "reference": [
+                  "row 2"
+                ]
+              }
+            }
+          ],
+          "data_issues": [],
+          "filtered_out": []
+        }
+      }
+    },
+    "clean": {
+      "scenario": "differential clean: Comparison candidate/clean.csv, Reference baseline/clean.csv, key id; no differences",
+      "file": {
+        "format": "pramaan-mcp-results",
+        "format_version": 1,
+        "sides": {
+          "comparison": "clean · clean (Comparison)",
+          "reference": "clean · clean (Reference)"
+        },
+        "setup": {
+          "comparison": {
+            "file": "clean.csv",
+            "sheet": "clean",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "reference": {
+            "file": "clean.csv",
+            "sheet": "clean",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "keyPairs": [
+            {
+              "comparison": "id",
+              "reference": "id"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "name",
+              "reference": "name",
+              "function": null
+            },
+            {
+              "comparison": "amount",
+              "reference": "amount",
+              "function": null
+            }
+          ],
+          "threshold": 0,
+          "ignoreSign": false
+        },
+        "exclude_columns": [],
+        "sources": {
+          "comparison": {
+            "table": "clean",
+            "format": "csv",
+            "delimiter": ","
+          },
+          "reference": {
+            "table": "clean",
+            "format": "csv",
+            "delimiter": ","
+          }
+        },
+        "verdict": {
+          "result": "same",
+          "reasons": []
+        },
+        "column_drift": {
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "excluded": []
+        },
+        "summary": {
+          "comparison": {
+            "source_rows": 3,
+            "removed_by_filters": 0,
+            "rows_compared": 3,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "reference": {
+            "source_rows": 3,
+            "removed_by_filters": 0,
+            "rows_compared": 3,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "found": 3,
+          "only_in_comparison": 0,
+          "only_in_reference": 0,
+          "keys_duplicate_excluded": 0,
+          "rows_duplicate_not_used": 0,
+          "all_match_false": 0,
+          "data_issues": {},
+          "threshold": 0,
+          "ignore_sign": false
+        },
+        "columns": [
+          {
+            "column": "name",
+            "mismatches": 0
+          },
+          {
+            "column": "amount",
+            "mismatches": 0,
+            "totals": {
+              "pairs": 3,
+              "reference": 60,
+              "comparison": 60,
+              "difference": 0
+            }
+          }
+        ],
+        "time_of_day": [],
+        "counts": {
+          "keys_compared": 3,
+          "all_match_true": 3,
+          "all_match_false": 0,
+          "only_in_comparison": 0,
+          "only_in_reference": 0,
+          "duplicate_keys": 0,
+          "data_issues": 0,
+          "filtered_out": 0
+        },
+        "differences": {
+          "mismatches": [],
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "duplicates": [],
+          "data_issues": [],
+          "filtered_out": []
+        }
+      }
+    },
+    "EX-08": {
+      "scenario": "Pramaan EX-08 (Excel; setup file EX-08.pramaan.json): FALSE cells, keys only on each side, three data issues, columns only in Comparison",
+      "file": {
+        "format": "pramaan-mcp-results",
+        "format_version": 1,
+        "sides": {
+          "comparison": "Comparison.xlsx",
+          "reference": "Reference.xlsx"
+        },
+        "setup": {
+          "comparison": {
+            "file": "Comparison.xlsx",
+            "sheet": "EX-08",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "reference": {
+            "file": "Reference.xlsx",
+            "sheet": "EX-08",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": []
+          },
+          "keyPairs": [
+            {
+              "comparison": "Trade ID",
+              "reference": "Trade ID"
+            },
+            {
+              "comparison": "Book",
+              "reference": "Book"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "Notional",
+              "reference": "Notional",
+              "function": null
+            },
+            {
+              "comparison": "Counterparty",
+              "reference": "Counterparty",
+              "function": null
+            }
+          ],
+          "threshold": 0,
+          "ignoreSign": false
+        },
+        "exclude_columns": [],
+        "sources": {
+          "comparison": {
+            "table": "EX-08",
+            "format": "excel"
+          },
+          "reference": {
+            "table": "EX-08",
+            "format": "excel"
+          }
+        },
+        "verdict": {
+          "result": "different",
+          "reasons": [
+            {
+              "code": "only_in_comparison",
+              "count": 1,
+              "text": "1 key Only in Comparison.xlsx"
+            },
+            {
+              "code": "only_in_reference",
+              "count": 1,
+              "text": "1 key Only in Reference.xlsx"
+            },
+            {
+              "code": "false_results",
+              "count": 2,
+              "text": "2 FALSE results in total"
+            },
+            {
+              "code": "column_only_in_comparison",
+              "count": 2,
+              "text": "2 columns only in Comparison.xlsx: Notional_Reference.xlsx, Currency"
+            }
+          ]
+        },
+        "column_drift": {
+          "only_in_comparison": [
+            "Notional_Reference.xlsx",
+            "Currency"
+          ],
+          "only_in_reference": [],
+          "excluded": []
+        },
+        "summary": {
+          "comparison": {
+            "source_rows": 4,
+            "removed_by_filters": 0,
+            "rows_compared": 4,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "reference": {
+            "source_rows": 4,
+            "removed_by_filters": 0,
+            "rows_compared": 4,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "found": 3,
+          "only_in_comparison": 1,
+          "only_in_reference": 1,
+          "keys_duplicate_excluded": 0,
+          "rows_duplicate_not_used": 0,
+          "all_match_false": 2,
+          "data_issues": {
+            "Excel error value": 2,
+            "Partly blank key": 1
+          },
+          "threshold": 0,
+          "ignore_sign": false
+        },
+        "columns": [
+          {
+            "column": "Notional",
+            "mismatches": 1,
+            "totals": {
+              "pairs": 3,
+              "reference": 4000000,
+              "comparison": 3500000,
+              "difference": -500000
+            }
+          },
+          {
+            "column": "Counterparty",
+            "mismatches": 1
+          }
+        ],
+        "time_of_day": [],
+        "counts": {
+          "keys_compared": 4,
+          "all_match_true": 1,
+          "all_match_false": 2,
+          "only_in_comparison": 1,
+          "only_in_reference": 1,
+          "duplicate_keys": 0,
+          "data_issues": 3,
+          "filtered_out": 0
+        },
+        "differences": {
+          "mismatches": [
+            {
+              "key": "E0802|FX-LDN",
+              "source_rows": {
+                "comparison": [
+                  3
+                ],
+                "reference": [
+                  3
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 3"
+                ],
+                "reference": [
+                  "row 3"
+                ]
+              },
+              "duplicate_note": "",
+              "cells": [
+                {
+                  "column": "Notional",
+                  "reference": "2500000",
+                  "comparison": "2000000",
+                  "detail": {
+                    "kind": "number",
+                    "difference": -500000
+                  }
+                }
+              ]
+            },
+            {
+              "key": "E0803|IR-LDN",
+              "source_rows": {
+                "comparison": [
+                  5
+                ],
+                "reference": [
+                  4
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 5"
+                ],
+                "reference": [
+                  "row 4"
+                ]
+              },
+              "duplicate_note": "",
+              "cells": [
+                {
+                  "column": "Counterparty",
+                  "reference": "UBS",
+                  "comparison": "#N/A",
+                  "detail": {
+                    "kind": "error",
+                    "reference_error": null,
+                    "comparison_error": "#N/A"
+                  }
+                }
+              ]
+            }
+          ],
+          "only_in_comparison": [
+            {
+              "key": "E0804|CR-LDN",
+              "source_rows": [
+                6
+              ],
+              "locations": [
+                "row 6"
+              ],
+              "values": [
+                {
+                  "column": "Notional",
+                  "comparison": "750000"
+                },
+                {
+                  "column": "Counterparty",
+                  "comparison": "Nomura"
+                }
+              ]
+            }
+          ],
+          "only_in_reference": [
+            {
+              "key": "E0805|",
+              "source_rows": [
+                5
+              ],
+              "locations": [
+                "row 5"
+              ],
+              "values": [
+                {
+                  "column": "Notional",
+                  "reference": "#DIV/0!"
+                },
+                {
+                  "column": "Counterparty",
+                  "reference": "BNP Paribas"
+                }
+              ]
+            }
+          ],
+          "duplicates": [],
+          "data_issues": [
+            {
+              "side": "Comparison",
+              "rows": [
+                5
+              ],
+              "locations": [
+                "row 5"
+              ],
+              "column": "Counterparty",
+              "value": "#N/A",
+              "type": "Excel error value"
+            },
+            {
+              "side": "Reference",
+              "rows": [
+                5
+              ],
+              "locations": [
+                "row 5"
+              ],
+              "column": "Book",
+              "value": "",
+              "type": "Partly blank key"
+            },
+            {
+              "side": "Reference",
+              "rows": [
+                5
+              ],
+              "locations": [
+                "row 5"
+              ],
+              "column": "Notional",
+              "value": "#DIV/0!",
+              "type": "Excel error value"
+            }
+          ],
+          "filtered_out": []
+        }
+      }
+    },
+    "DU-06": {
+      "scenario": "Pramaan DU-06 (Excel; setup file DU-06.pramaan.json): First occurrence on both sides, three duplicate keys, one FALSE cell",
+      "file": {
+        "format": "pramaan-mcp-results",
+        "format_version": 1,
+        "sides": {
+          "comparison": "Comparison.xlsx",
+          "reference": "Reference.xlsx"
+        },
+        "setup": {
+          "comparison": {
+            "file": "Comparison.xlsx",
+            "sheet": "DU-06",
+            "aggregation": "None",
+            "duplicateHandling": "First occurrence",
+            "filters": []
+          },
+          "reference": {
+            "file": "Reference.xlsx",
+            "sheet": "DU-06",
+            "aggregation": "None",
+            "duplicateHandling": "First occurrence",
+            "filters": []
+          },
+          "keyPairs": [
+            {
+              "comparison": "Trade ID",
+              "reference": "Trade ID"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "Notional",
+              "reference": "Notional",
+              "function": null
+            },
+            {
+              "comparison": "Counterparty",
+              "reference": "Counterparty",
+              "function": null
+            }
+          ],
+          "threshold": 0,
+          "ignoreSign": false
+        },
+        "exclude_columns": [],
+        "sources": {
+          "comparison": {
+            "table": "DU-06",
+            "format": "excel"
+          },
+          "reference": {
+            "table": "DU-06",
+            "format": "excel"
+          }
+        },
+        "verdict": {
+          "result": "different",
+          "reasons": [
+            {
+              "code": "false_results",
+              "count": 1,
+              "text": "1 FALSE result in total"
+            },
+            {
+              "code": "duplicate_keys",
+              "count": 2,
+              "side": "Comparison",
+              "text": "2 duplicate keys in Comparison.xlsx"
+            },
+            {
+              "code": "duplicate_keys",
+              "count": 2,
+              "side": "Reference",
+              "text": "2 duplicate keys in Reference.xlsx"
+            }
+          ]
+        },
+        "column_drift": {
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "excluded": []
+        },
+        "summary": {
+          "comparison": {
+            "source_rows": 7,
+            "removed_by_filters": 0,
+            "rows_compared": 4,
+            "duplicate_keys": 2,
+            "duplicate_rows": 5,
+            "hidden_rows": 0
+          },
+          "reference": {
+            "source_rows": 6,
+            "removed_by_filters": 0,
+            "rows_compared": 4,
+            "duplicate_keys": 2,
+            "duplicate_rows": 4,
+            "hidden_rows": 0
+          },
+          "found": 4,
+          "only_in_comparison": 0,
+          "only_in_reference": 0,
+          "keys_duplicate_excluded": 0,
+          "rows_duplicate_not_used": 5,
+          "all_match_false": 1,
+          "data_issues": {},
+          "threshold": 0,
+          "ignore_sign": false
+        },
+        "columns": [
+          {
+            "column": "Notional",
+            "mismatches": 1,
+            "totals": {
+              "pairs": 4,
+              "reference": 5250000,
+              "comparison": 4250000,
+              "difference": -1000000
+            }
+          },
+          {
+            "column": "Counterparty",
+            "mismatches": 0
+          }
+        ],
+        "time_of_day": [],
+        "counts": {
+          "keys_compared": 4,
+          "all_match_true": 3,
+          "all_match_false": 1,
+          "only_in_comparison": 0,
+          "only_in_reference": 0,
+          "duplicate_keys": 3,
+          "data_issues": 0,
+          "filtered_out": 0
+        },
+        "differences": {
+          "mismatches": [
+            {
+              "key": "T8602",
+              "source_rows": {
+                "comparison": [
+                  3
+                ],
+                "reference": [
+                  3
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 3"
+                ],
+                "reference": [
+                  "row 3"
+                ]
+              },
+              "duplicate_note": "Comparison.xlsx: first of 3 rows used",
+              "cells": [
+                {
+                  "column": "Notional",
+                  "reference": "3000000",
+                  "comparison": "2000000",
+                  "detail": {
+                    "kind": "number",
+                    "difference": -1000000
+                  }
+                }
+              ]
+            }
+          ],
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "duplicates": [
+            {
+              "key": "T8602",
+              "repeats_on": [
+                "Comparison"
+              ],
+              "handling": {
+                "comparison": "First row used"
+              },
+              "rows": {
+                "comparison": [
+                  3,
+                  4,
+                  5
+                ],
+                "reference": [
+                  3
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 3",
+                  "row 4",
+                  "row 5"
+                ],
+                "reference": [
+                  "row 3"
+                ]
+              }
+            },
+            {
+              "key": "T8603",
+              "repeats_on": [
+                "Reference"
+              ],
+              "handling": {
+                "reference": "First row used"
+              },
+              "rows": {
+                "comparison": [
+                  6
+                ],
+                "reference": [
+                  4,
+                  5
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 6"
+                ],
+                "reference": [
+                  "row 4",
+                  "row 5"
+                ]
+              }
+            },
+            {
+              "key": "T8604",
+              "repeats_on": [
+                "Comparison",
+                "Reference"
+              ],
+              "handling": {
+                "comparison": "First row used",
+                "reference": "First row used"
+              },
+              "rows": {
+                "comparison": [
+                  7,
+                  8
+                ],
+                "reference": [
+                  6,
+                  7
+                ]
+              },
+              "locations": {
+                "comparison": [
+                  "row 7",
+                  "row 8"
+                ],
+                "reference": [
+                  "row 6",
+                  "row 7"
+                ]
+              }
+            }
+          ],
+          "data_issues": [],
+          "filtered_out": []
+        }
+      }
+    },
+    "RF-07": {
+      "scenario": "Pramaan RF-07 (Excel; setup file RF-07.pramaan.json, format version 2): row filters on each side, two keys only in Comparison, one filtered-out row per side",
+      "file": {
+        "format": "pramaan-mcp-results",
+        "format_version": 1,
+        "sides": {
+          "comparison": "Comparison.xlsx",
+          "reference": "Reference.xlsx"
+        },
+        "setup": {
+          "comparison": {
+            "file": "Comparison.xlsx",
+            "sheet": "RF-07",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": [
+              {
+                "column": "Status",
+                "condition": "Not equal to",
+                "values": [
+                  "Cancelled"
+                ]
+              }
+            ]
+          },
+          "reference": {
+            "file": "Reference.xlsx",
+            "sheet": "RF-07",
+            "aggregation": "None",
+            "duplicateHandling": "Exclude",
+            "filters": [
+              {
+                "column": "Status",
+                "condition": "Not equal to",
+                "values": [
+                  "Cancelled; Void"
+                ]
+              }
+            ]
+          },
+          "keyPairs": [
+            {
+              "comparison": "Trade ID",
+              "reference": "Trade ID"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "Notional",
+              "reference": "Notional",
+              "function": null
+            }
+          ],
+          "threshold": 0,
+          "ignoreSign": false
+        },
+        "exclude_columns": [],
+        "sources": {
+          "comparison": {
+            "table": "RF-07",
+            "format": "excel"
+          },
+          "reference": {
+            "table": "RF-07",
+            "format": "excel"
+          }
+        },
+        "verdict": {
+          "result": "different",
+          "reasons": [
+            {
+              "code": "only_in_comparison",
+              "count": 2,
+              "text": "2 keys Only in Comparison.xlsx"
+            }
+          ]
+        },
+        "column_drift": {
+          "only_in_comparison": [],
+          "only_in_reference": [],
+          "excluded": []
+        },
+        "summary": {
+          "comparison": {
+            "source_rows": 5,
+            "removed_by_filters": 1,
+            "rows_compared": 4,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "reference": {
+            "source_rows": 3,
+            "removed_by_filters": 1,
+            "rows_compared": 2,
+            "duplicate_keys": 0,
+            "duplicate_rows": 0,
+            "hidden_rows": 0
+          },
+          "found": 2,
+          "only_in_comparison": 2,
+          "only_in_reference": 0,
+          "keys_duplicate_excluded": 0,
+          "rows_duplicate_not_used": 0,
+          "all_match_false": 0,
+          "data_issues": {},
+          "threshold": 0,
+          "ignore_sign": false
+        },
+        "columns": [
+          {
+            "column": "Notional",
+            "mismatches": 0,
+            "totals": {
+              "pairs": 2,
+              "reference": 4,
+              "comparison": 4,
+              "difference": 0
+            }
+          }
+        ],
+        "time_of_day": [],
+        "counts": {
+          "keys_compared": 4,
+          "all_match_true": 2,
+          "all_match_false": 0,
+          "only_in_comparison": 2,
+          "only_in_reference": 0,
+          "duplicate_keys": 0,
+          "data_issues": 0,
+          "filtered_out": 2
+        },
+        "differences": {
+          "mismatches": [],
+          "only_in_comparison": [
+            {
+              "key": "T0704",
+              "source_rows": [
+                5
+              ],
+              "locations": [
+                "row 5"
+              ],
+              "values": [
+                {
+                  "column": "Notional",
+                  "comparison": "4"
+                }
+              ]
+            },
+            {
+              "key": "T0705",
+              "source_rows": [
+                6
+              ],
+              "locations": [
+                "row 6"
+              ],
+              "values": [
+                {
+                  "column": "Notional",
+                  "comparison": "5"
+                }
+              ]
+            }
+          ],
+          "only_in_reference": [],
+          "duplicates": [],
+          "data_issues": [],
+          "filtered_out": [
+            {
+              "side": "Comparison",
+              "key": "T0702",
+              "row": 3,
+              "location": "row 3"
+            },
+            {
+              "side": "Reference",
+              "key": "T0702",
+              "row": 3,
+              "location": "row 3"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

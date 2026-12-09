@@ -422,3 +422,37 @@ export const getResultsOutput = getResultsOutputFull.extend({
   rows: z.array(z.looseObject({})),
   detail: z.looseObject({ key: z.string(), status: z.string() }).optional(),
 });
+
+
+// ---- Phase 4: export_results and save_setup (SPEC §7.7, §7.8, Appendix A.3) ----
+
+export const exportResultsInput = z.object({
+  run_id: z.string(),
+  format: z.enum(['xlsx', 'json']).optional().describe('Default xlsx'),
+  folder: z.string().optional().describe("An allowed folder; default the Comparison file's folder"),
+});
+export const exportResultsOutput = z.object({
+  run_id: z.string(),
+  path: z.string(),
+  format: z.enum(['xlsx', 'json']),
+  bytes: z.number(),
+  written: z.union([z.object({ sheets: z.array(z.string()) }), z.object({ counts: z.record(z.string(), z.number()) })]),
+  engine: z.object({ pramaan: z.string(), pramaan_mcp: z.string() }),
+  warning: z.string().optional(),
+  next_step: z.string(),
+});
+export type ExportResultsOutput = z.infer<typeof exportResultsOutput>;
+
+export const saveSetupInput = z.object({
+  ...setupInputShape,
+  folder: z.string().optional().describe('An allowed folder; default the files\' folder (Pramaan setup file) or the Comparison file\'s folder'),
+  file_name: z.string().optional().describe('A plain file name; the right ending is added'),
+});
+export const saveSetupOutput = z.object({
+  path: z.string(),
+  format: z.enum(['pramaan-setup', 'pramaan-mcp-setup']),
+  format_version: z.number(),
+  replaced: z.boolean(),
+  next_step: z.string(),
+});
+export type SaveSetupOutput = z.infer<typeof saveSetupOutput>;

@@ -1,0 +1,467 @@
+{
+  "_note": "Phase 4, Setup input suite (round trips) and Export conformance (SPEC §5.1, §7.8, §13). The setup files save_setup writes, worked out by hand from SPEC §7.8 and from Pramaan §4.9 and F22 (the format, its versions, and the name rule), never by running the code. Every case is run in a temporary copy of the folder named in `folder`. A `.pramaan.json` file is written as Pramaan's serialiseSetupFile writes it (two-space indent, a closing newline, keys in the order shown); a `.pramaan-mcp.json` file the same way. In an MCP setup file each side's `file` is relative to the setup file's folder, with `/` as the separator on every system, `sheet` is written only when the Setup named one or the file has more than one table, the defaults `aggregation` and `duplicateHandling` are always written, `filters` only when there are some, a Key Pair or Compare Pair as one string when both sides use the same header and as `{comparison, reference}` otherwise (a Compare Pair with a `function` is always an object), `comparePairs` only when the Setup named them (a Setup that left them out keeps leaving them out, so a later run pairs the headers it then finds), `excludeColumns` only when there are some, and `threshold` and `ignoreSign` always.",
+  "pramaanFileRule": "A pramaan-setup file is written when the web app could run the Setup (SPEC §7.8): both files are Excel or CSV by their extensions (.xlsx, .xlsm, .xls, .csv, as Pramaan reads them), both are in the same folder, the Setup names no `format`, `delimiter` or `records` of its own, and it has no `excludeColumns`; `folder`, when given, is that same folder. Otherwise a pramaan-mcp-setup file is written. Version 1 when neither side has a row filter, version 2 when one has.",
+  "cases": {
+    "S-01": {
+      "title": "Two folders, excludeColumns: an MCP setup file beside the Comparison file",
+      "folder": "tests/data/differential",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "candidate/orders.csv"
+          },
+          "reference": {
+            "file": "baseline/orders.csv"
+          },
+          "keyPairs": [
+            "order_id"
+          ],
+          "excludeColumns": [
+            "generated_at"
+          ]
+        }
+      },
+      "output": {
+        "path": "candidate/orders_vs_orders.pramaan-mcp.json",
+        "format": "pramaan-mcp-setup",
+        "format_version": 1,
+        "replaced": false
+      },
+      "content": {
+        "format": "pramaan-mcp-setup",
+        "formatVersion": 1,
+        "comparison": {
+          "file": "orders.csv",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "reference": {
+          "file": "../baseline/orders.csv",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "keyPairs": [
+          "order_id"
+        ],
+        "excludeColumns": [
+          "generated_at"
+        ],
+        "threshold": 0,
+        "ignoreSign": false
+      },
+      "again": {
+        "output": {
+          "path": "candidate/orders_vs_orders.pramaan-mcp.json",
+          "format": "pramaan-mcp-setup",
+          "format_version": 1,
+          "replaced": true
+        },
+        "sameBytes": true
+      }
+    },
+    "S-02": {
+      "title": "Excel files in one folder with row filters: a version 2 Pramaan setup file named Pramaan.pramaan.json",
+      "folder": "a new folder holding copies of vendor/pramaan/test-data/Comparison.xlsx and Reference.xlsx and nothing else",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "Comparison.xlsx",
+            "sheet": "RF-07",
+            "filters": [
+              {
+                "column": "status",
+                "condition": "Not equal to",
+                "values": [
+                  "Cancelled"
+                ]
+              }
+            ]
+          },
+          "reference": {
+            "file": "Reference.xlsx",
+            "sheet": "RF-07",
+            "filters": [
+              {
+                "column": "Status",
+                "condition": "Not equal to",
+                "values": [
+                  "Cancelled; Void"
+                ]
+              }
+            ]
+          },
+          "keyPairs": [
+            "trade id"
+          ],
+          "comparePairs": [
+            "notional"
+          ]
+        }
+      },
+      "output": {
+        "path": "Pramaan.pramaan.json",
+        "format": "pramaan-setup",
+        "format_version": 2,
+        "replaced": false
+      },
+      "content": {
+        "format": "pramaan-setup",
+        "formatVersion": 2,
+        "comparison": {
+          "file": "Comparison.xlsx",
+          "sheet": "RF-07",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude",
+          "filters": [
+            {
+              "column": "Status",
+              "condition": "Not equal to",
+              "values": [
+                "Cancelled"
+              ]
+            }
+          ]
+        },
+        "reference": {
+          "file": "Reference.xlsx",
+          "sheet": "RF-07",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude",
+          "filters": [
+            {
+              "column": "Status",
+              "condition": "Not equal to",
+              "values": [
+                "Cancelled; Void"
+              ]
+            }
+          ]
+        },
+        "keyPairs": [
+          {
+            "comparison": "Trade ID",
+            "reference": "Trade ID"
+          }
+        ],
+        "comparePairs": [
+          {
+            "comparison": "Notional",
+            "reference": "Notional",
+            "function": null
+          }
+        ],
+        "threshold": 0,
+        "ignoreSign": false
+      },
+      "pramaanLoads": "parseSetupFile (Pramaan's own) accepts the text, and setupOfFile of the result equals the engine Setup of the run."
+    },
+    "S-03": {
+      "title": "CSV files in one folder, no filters: a version 1 Pramaan setup file; the made Compare Pairs are written out",
+      "folder": "a new folder holding tests/data/differential/baseline/clean.csv as a.csv and tests/data/differential/candidate/clean.csv as b.csv",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "b.csv"
+          },
+          "reference": {
+            "file": "a.csv"
+          },
+          "keyPairs": [
+            "id"
+          ]
+        }
+      },
+      "output": {
+        "path": "Pramaan.pramaan.json",
+        "format": "pramaan-setup",
+        "format_version": 1,
+        "replaced": false
+      },
+      "content": {
+        "format": "pramaan-setup",
+        "formatVersion": 1,
+        "comparison": {
+          "file": "b.csv",
+          "sheet": "b",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "reference": {
+          "file": "a.csv",
+          "sheet": "a",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "keyPairs": [
+          {
+            "comparison": "id",
+            "reference": "id"
+          }
+        ],
+        "comparePairs": [
+          {
+            "comparison": "name",
+            "reference": "name",
+            "function": null
+          },
+          {
+            "comparison": "amount",
+            "reference": "amount",
+            "function": null
+          }
+        ],
+        "threshold": 0,
+        "ignoreSign": false
+      },
+      "pramaanLoads": "as S-02"
+    },
+    "S-04": {
+      "title": "The same files with excludeColumns: an MCP setup file that keeps the Compare Pairs unnamed",
+      "folder": "as S-03",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "b.csv"
+          },
+          "reference": {
+            "file": "a.csv"
+          },
+          "keyPairs": [
+            "id"
+          ],
+          "excludeColumns": [
+            "amount"
+          ]
+        }
+      },
+      "output": {
+        "path": "b_vs_a.pramaan-mcp.json",
+        "format": "pramaan-mcp-setup",
+        "format_version": 1,
+        "replaced": false
+      },
+      "content": {
+        "format": "pramaan-mcp-setup",
+        "formatVersion": 1,
+        "comparison": {
+          "file": "b.csv",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "reference": {
+          "file": "a.csv",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "keyPairs": [
+          "id"
+        ],
+        "excludeColumns": [
+          "amount"
+        ],
+        "threshold": 0,
+        "ignoreSign": false
+      },
+      "afterReload": "compare with this file gives the Compare Pair `name` only, and column_drift.excluded of [\"amount\"], as the inline Setup does."
+    },
+    "S-05": {
+      "title": "A JSON Lines file against a JSON file: an MCP setup file, options of the Setup kept",
+      "folder": "a new folder holding a copy of tests/data/formats/cross/base",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "candidate.jsonl",
+            "aggregation": "Aggregate by key",
+            "duplicateHandling": "First occurrence"
+          },
+          "reference": {
+            "file": "baseline.json"
+          },
+          "keyPairs": [
+            {
+              "comparison": "id",
+              "reference": "id"
+            }
+          ],
+          "comparePairs": [
+            {
+              "comparison": "amount",
+              "reference": "amount",
+              "function": "Sum"
+            }
+          ],
+          "threshold": 0.5,
+          "ignoreSign": true
+        }
+      },
+      "output": {
+        "path": "candidate_vs_baseline.pramaan-mcp.json",
+        "format": "pramaan-mcp-setup",
+        "format_version": 1,
+        "replaced": false
+      },
+      "content": {
+        "format": "pramaan-mcp-setup",
+        "formatVersion": 1,
+        "comparison": {
+          "file": "candidate.jsonl",
+          "aggregation": "Aggregate by key",
+          "duplicateHandling": "First occurrence"
+        },
+        "reference": {
+          "file": "baseline.json",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "keyPairs": [
+          "id"
+        ],
+        "comparePairs": [
+          {
+            "comparison": "amount",
+            "reference": "amount",
+            "function": "Sum"
+          }
+        ],
+        "threshold": 0.5,
+        "ignoreSign": true
+      },
+      "note": "A Compare Pair with a function is written as an object with it, and read back as the same Setup. The Setup's other options (aggregation, duplicateHandling, threshold, ignoreSign) are written as given."
+    },
+    "S-06": {
+      "title": "The name of a Pramaan setup file when no file_name is given (Pramaan F22)",
+      "folder": "as S-03",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "b.csv"
+          },
+          "reference": {
+            "file": "a.csv"
+          },
+          "keyPairs": [
+            "id"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "existing": [],
+          "name": "Pramaan.pramaan.json",
+          "replaced": false
+        },
+        {
+          "existing": [
+            "old.pramaan.json (a pramaan-setup file)"
+          ],
+          "name": "old.pramaan.json",
+          "replaced": true,
+          "reason": "the only setup file in the folder"
+        },
+        {
+          "existing": [
+            "one.pramaan.json",
+            "two.pramaan.json (both pramaan-setup files)"
+          ],
+          "name": "Pramaan.pramaan.json",
+          "replaced": false,
+          "reason": "more than one setup file"
+        },
+        {
+          "existing": [
+            "x.pramaan-mcp.json (a pramaan-mcp-setup file)"
+          ],
+          "name": "Pramaan.pramaan.json",
+          "replaced": false,
+          "reason": "only pramaan-setup files count for a Pramaan setup file"
+        },
+        {
+          "existing": [
+            "setup.json (a file whose content is a pramaan-setup file, found by content)"
+          ],
+          "name": "setup.json",
+          "replaced": true,
+          "reason": "setup files are found by content, whatever the name"
+        }
+      ],
+      "mcpName": "an MCP setup file with no file_name is <Comparison file name without extension>_vs_<Reference file name without extension>.pramaan-mcp.json in `folder`, or the Comparison file's folder (S-01, S-04, S-05); an existing file of that name is replaced only when it is a pramaan-mcp-setup file."
+    },
+    "S-07": {
+      "title": "A Setup loaded from a setup file is saved back to that file",
+      "folder": "a copy of vendor/pramaan/test-data/ with run-RF-07.pramaan.json beside the data (tests/support/scenario-folder.ts)",
+      "call": {
+        "setup_file": "run-RF-07.pramaan.json"
+      },
+      "output": {
+        "path": "run-RF-07.pramaan.json",
+        "format": "pramaan-setup",
+        "format_version": 2,
+        "replaced": true
+      },
+      "content": "parseSetupFile gives the same setup as before the call (the file is rewritten in Pramaan's own layout)",
+      "mcpFile": "a setup_file that is a pramaan-mcp-setup file is saved back to the same path when the Setup still needs the MCP format (S-01 again)"
+    },
+    "S-08": {
+      "title": "A hand-written MCP setup file that the web app could run is saved as a Pramaan setup file beside it",
+      "folder": "as S-03, with hand.pramaan-mcp.json holding comparison b.csv, reference a.csv, keyPairs [\"id\"]",
+      "call": {
+        "setup_file": "hand.pramaan-mcp.json"
+      },
+      "output": {
+        "path": "Pramaan.pramaan.json",
+        "format": "pramaan-setup",
+        "format_version": 1,
+        "replaced": false
+      },
+      "unchanged": "hand.pramaan-mcp.json is byte for byte unchanged"
+    },
+    "S-09": {
+      "title": "folder different from the files' folder: an MCP setup file there, with relative paths",
+      "folder": "as S-03, and an empty allowed folder `out` beside it",
+      "call": {
+        "setup": {
+          "comparison": {
+            "file": "b.csv"
+          },
+          "reference": {
+            "file": "a.csv"
+          },
+          "keyPairs": [
+            "id"
+          ]
+        },
+        "folder": "out"
+      },
+      "output": {
+        "path": "out/b_vs_a.pramaan-mcp.json",
+        "format": "pramaan-mcp-setup",
+        "format_version": 1,
+        "replaced": false
+      },
+      "content": {
+        "format": "pramaan-mcp-setup",
+        "formatVersion": 1,
+        "comparison": {
+          "file": "../b.csv",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "reference": {
+          "file": "../a.csv",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude"
+        },
+        "keyPairs": [
+          "id"
+        ],
+        "threshold": 0,
+        "ignoreSign": false
+      },
+      "note": "a Pramaan setup file saved away from its files would not load in the web app, so the MCP format is used; with `folder` equal to the files' folder, S-03 applies"
+    }
+  },
+  "roundTrips": {
+    "_note": "Setup input suite: for S-01 to S-05 and S-08 the compare of the saved file (`setup_file`) gives the same run as compare of the inline Setup: the same verdict (result, reasons), summary, columns, column drift, and for every row of the grid, the key, key status, All Match, every cell's match and values, and source rows. A Pramaan setup file also loads through Pramaan's own parseSetupFile and setupOfFile to the engine Setup the run used. list_files lists each saved file under its folder's setup_files with the right format."
+  },
+  "schemas": "Every file written validates against schemas/pramaan-mcp-setup.schema.json (the MCP setup file) with a JSON Schema validator; a Pramaan setup file validates with Pramaan's own parser. The results files of results-files.json validate against schemas/pramaan-mcp-results.schema.json."
+}

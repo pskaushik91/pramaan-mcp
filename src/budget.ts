@@ -6,9 +6,17 @@
  */
 import { ToolError } from './errors';
 
+/** A file a tool wrote, offered to clients that can open one as a `resource_link` content block (SPEC §7.7). */
+export interface ResourceLinkOut {
+  uri: string;
+  name: string;
+  mimeType: string;
+}
+
 export interface ToolOutput {
   text: string;
   structured: Record<string, unknown>;
+  links?: ResourceLinkOut[];
 }
 
 /** The characters a result takes: its text and its structured content together (SPEC §8.1). */

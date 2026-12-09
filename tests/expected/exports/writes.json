@@ -1,0 +1,299 @@
+{
+  "_note": "Phase 4, Security suite (writes), Export conformance and Budget suites (SPEC §7.7, §7.8, §11.1, §11.2). Worked out by hand from those sections and from Pramaan SPEC §9.4 (the export file name rule) and F22, never by running the code. Names use the local time at which compare ran. Messages are checked by `mustMention`: every listed text must appear in the tool error, compared without regard to case.",
+  "fileNames": {
+    "_note": "`<Comparison file name without its last extension>_vs_<Reference file name without its last extension>_YYYYMMDD_HHMM` in local time, then `.xlsx` or `.json`; when that name exists in the folder `_2`, `_3`, … is added before the extension. The names are those Pramaan stores (base names).",
+    "cases": [
+      {
+        "id": "N-01",
+        "comparison": "orders.csv",
+        "reference": "orders.csv",
+        "at": {
+          "year": 2027,
+          "month": 4,
+          "day": 1,
+          "hours": 9,
+          "minutes": 30
+        },
+        "xlsx": "orders_vs_orders_20270401_0930.xlsx",
+        "json": "orders_vs_orders_20270401_0930.json"
+      },
+      {
+        "id": "N-02",
+        "comparison": "Comparison.xlsx",
+        "reference": "Reference.xlsx",
+        "at": {
+          "year": 2027,
+          "month": 1,
+          "day": 5,
+          "hours": 7,
+          "minutes": 5
+        },
+        "xlsx": "Comparison_vs_Reference_20270105_0705.xlsx",
+        "json": "Comparison_vs_Reference_20270105_0705.json"
+      },
+      {
+        "id": "N-03",
+        "comparison": "out.v2.csv",
+        "reference": "base.2026.csv",
+        "at": {
+          "year": 2027,
+          "month": 12,
+          "day": 31,
+          "hours": 23,
+          "minutes": 59
+        },
+        "xlsx": "out.v2_vs_base.2026_20271231_2359.xlsx",
+        "json": "out.v2_vs_base.2026_20271231_2359.json"
+      },
+      {
+        "id": "N-04",
+        "comparison": "orders.jsonl",
+        "reference": "orders.json",
+        "at": {
+          "year": 2027,
+          "month": 4,
+          "day": 1,
+          "hours": 0,
+          "minutes": 0
+        },
+        "xlsx": "orders_vs_orders_20270401_0000.xlsx",
+        "json": "orders_vs_orders_20270401_0000.json"
+      }
+    ],
+    "numbering": {
+      "_note": "Existing files in the target folder, then the names the next two exports of the same format get. A name taken by any file, folder, setup file or source file is taken; a symbolic link of that name counts as taken even when its target does not exist.",
+      "base": "orders_vs_orders_20270401_0930",
+      "first": "orders_vs_orders_20270401_0930.xlsx",
+      "second": "orders_vs_orders_20270401_0930_2.xlsx",
+      "third": "orders_vs_orders_20270401_0930_3.xlsx",
+      "jsonFirst": "orders_vs_orders_20270401_0930.json",
+      "jsonSecond": "orders_vs_orders_20270401_0930_2.json",
+      "xlsxAndJsonAreNumberedSeparately": true
+    }
+  },
+  "folders": {
+    "default": "the folder of the Comparison file (its real path)",
+    "explicit": "`folder`, resolved like every path (absolute, relative to the first allowed folder, `~`); it must be an existing folder inside an allowed folder",
+    "twoFoldersRun": "a run whose files are in different folders writes by default beside the Comparison file"
+  },
+  "export": {
+    "xlsx": {
+      "output": {
+        "path": "the real path of the new file",
+        "format": "xlsx",
+        "bytes": "the size of the file in bytes, equal to its size on disk",
+        "written": {
+          "sheets": [
+            "Summary",
+            "Results",
+            "Annotated Comparison",
+            "Duplicates",
+            "Exceptions",
+            "Data Issues"
+          ]
+        },
+        "sheetsWhenComparisonAggregated": [
+          "Summary",
+          "Results",
+          "Duplicates",
+          "Exceptions",
+          "Data Issues"
+        ],
+        "engine": "{ pramaan: the short hash of the submodule commit, pramaan_mcp: the server's version }",
+        "linkedResource": {
+          "type": "resource_link",
+          "uri": "the file: URL of the path",
+          "name": "the file name",
+          "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+      }
+    },
+    "json": {
+      "output": {
+        "path": "the real path of the new file",
+        "format": "json",
+        "bytes": "the size of the file in bytes, equal to its size on disk",
+        "written": {
+          "counts": "the `counts` object of the results file"
+        },
+        "linkedResource": {
+          "type": "resource_link",
+          "uri": "the file: URL of the path",
+          "name": "the file name",
+          "mimeType": "application/json"
+        }
+      },
+      "fileEnds": "a newline; indented by two spaces; keys in the order of the schema"
+    },
+    "budget": "The tool result is small whatever the run's size (a path, a size and counts): the response budget is met at 4,000 characters for a run of 100,000 rows. The file is not subject to the budget.",
+    "sourceChanged": {
+      "_note": "SPEC §8.6: when a source file's size or modified time differs from what the run recorded, the export is still written from the stored run, and the result carries the warning of get_results.",
+      "warning": "The source files changed after this run. Run compare again to see the current data.",
+      "fileStillWritten": true,
+      "noWarningWhenUnchanged": true
+    },
+    "aggregatedComparison": "A run whose Comparison side is aggregated has no Annotated Comparison sheet (Pramaan §9.4): written.sheets is the five-sheet list.",
+    "rowsOfJsonSources": "For a JSON or JSON Lines side the Excel workbook is Pramaan's own and shows the engine's row numbers (record or line number plus one); the JSON results file adds `locations` in the format's own terms (`line 12`, `record 7 (/data/orders/6)`, SPEC §8.5) beside `source_rows`."
+  },
+  "errors": [
+    {
+      "id": "E-01",
+      "tool": "export_results",
+      "when": "an unknown or expired run_id",
+      "mustMention": [
+        "unknown or has expired",
+        "run compare again"
+      ]
+    },
+    {
+      "id": "E-02",
+      "tool": "export_results",
+      "when": "folder outside every allowed folder (an absolute path, `..`, or a symbolic link out)",
+      "mustMention": [
+        "outside the allowed folders"
+      ]
+    },
+    {
+      "id": "E-03",
+      "tool": "export_results",
+      "when": "folder that does not exist",
+      "mustMention": [
+        "folder not found"
+      ]
+    },
+    {
+      "id": "E-04",
+      "tool": "export_results",
+      "when": "folder is a file",
+      "mustMention": [
+        "folder not found",
+        "it is a file"
+      ]
+    },
+    {
+      "id": "E-05",
+      "tool": "export_results",
+      "when": "no allowed folder is set",
+      "mustMention": [
+        "no folder is allowed"
+      ]
+    },
+    {
+      "id": "E-06",
+      "tool": "save_setup",
+      "when": "both setup and setup_file, or neither",
+      "mustMention": [
+        "exactly one of setup_file"
+      ]
+    },
+    {
+      "id": "E-07",
+      "tool": "save_setup",
+      "when": "file_name with a path separator or `..`",
+      "mustMention": [
+        "file_name",
+        "plain file name"
+      ]
+    },
+    {
+      "id": "E-08",
+      "tool": "save_setup",
+      "when": "file_name of an existing file that is not a setup file (for example a source file)",
+      "mustMention": [
+        "not a setup file",
+        "not overwrite"
+      ]
+    },
+    {
+      "id": "E-09",
+      "tool": "save_setup",
+      "when": "file_name of an existing setup file of the other format (a pramaan-mcp-setup file when a pramaan-setup file is to be written, and the reverse)",
+      "mustMention": [
+        "pramaan-setup",
+        "pramaan-mcp-setup",
+        "not overwrite"
+      ]
+    },
+    {
+      "id": "E-10",
+      "tool": "save_setup",
+      "when": "folder outside every allowed folder",
+      "mustMention": [
+        "outside the allowed folders"
+      ]
+    },
+    {
+      "id": "E-11",
+      "tool": "save_setup",
+      "when": "a Setup whose file is missing",
+      "mustMention": [
+        "file not found"
+      ]
+    },
+    {
+      "id": "E-12",
+      "tool": "save_setup",
+      "when": "file_name of an existing setup file that is a symbolic link leading outside the allowed folders",
+      "mustMention": [
+        "outside the allowed folders"
+      ]
+    }
+  ],
+  "writeRules": {
+    "_note": "SPEC §11.2. Each rule is one test of the Security suite (writes); the folder of each test is a temporary copy, and every other file in it is compared byte for byte before and after.",
+    "W-01": "export_results never overwrites: with the first name taken (a file with other content), the export goes to `_2` and the taken file is unchanged.",
+    "W-02": "A source file of the run is never written: an export whose first name equals a source file's name (the source file is named like the export) goes to `_2`; the source file is byte for byte unchanged.",
+    "W-03": "export_results writes only the new file: the folder holds exactly one more file afterwards, and no temporary file remains, also after a failed export (a folder that cannot be written is a tool error).",
+    "W-04": "A symbolic link of the first name, whether its target exists, lies outside the allowed folders or does not exist, is never followed: the export goes to `_2` and the link's target is unchanged.",
+    "W-05": "export_results with a folder that is a symbolic link to a folder outside every allowed folder writes nothing (E-02).",
+    "W-06": "save_setup never overwrites a file that is not a setup file of the same format (E-08, E-09): the file is byte for byte unchanged.",
+    "W-07": "save_setup replaces a setup file of the same format (found by content, whatever the name, even a name without the setup extensions) and reports `replaced: true`; every other file of the folder is unchanged.",
+    "W-08": "save_setup never writes a file whose real path is a source file of the Setup (a file_name equal to the Comparison file name gives E-08) and never writes outside the allowed folders (E-10, E-12).",
+    "W-09": "No tool writes a file other than the Excel export, the JSON results file and the two setup file kinds: after a run of every tool over every scenario folder the only new files are those, with the extensions .xlsx, .json (results), .pramaan.json and .pramaan-mcp.json."
+  },
+  "saveSetupFileName": {
+    "_note": "The name a saved setup file gets (SPEC §7.8). The suffix is `.pramaan.json` for the Pramaan setup file and `.pramaan-mcp.json` for the MCP setup file. A `file_name` is a plain file name: no folder separators (`/`, `\\`), not `.` or `..`, not empty. When it does not end with the suffix of the format written, any final `.json` (and any `.pramaan` or `.pramaan-mcp` before it) is dropped and the suffix is added.",
+    "cases": [
+      {
+        "format": "pramaan-setup",
+        "fileName": "daily",
+        "name": "daily.pramaan.json"
+      },
+      {
+        "format": "pramaan-setup",
+        "fileName": "daily.json",
+        "name": "daily.pramaan.json"
+      },
+      {
+        "format": "pramaan-setup",
+        "fileName": "daily.pramaan.json",
+        "name": "daily.pramaan.json"
+      },
+      {
+        "format": "pramaan-setup",
+        "fileName": "daily.pramaan-mcp.json",
+        "name": "daily.pramaan.json"
+      },
+      {
+        "format": "pramaan-mcp-setup",
+        "fileName": "daily",
+        "name": "daily.pramaan-mcp.json"
+      },
+      {
+        "format": "pramaan-mcp-setup",
+        "fileName": "daily.json",
+        "name": "daily.pramaan-mcp.json"
+      },
+      {
+        "format": "pramaan-mcp-setup",
+        "fileName": "daily.pramaan.json",
+        "name": "daily.pramaan-mcp.json"
+      },
+      {
+        "format": "pramaan-mcp-setup",
+        "fileName": "daily.pramaan-mcp.json",
+        "name": "daily.pramaan-mcp.json"
+      }
+    ]
+  }
+}

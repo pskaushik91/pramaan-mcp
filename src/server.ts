@@ -24,10 +24,14 @@ import {
   compareOutput,
   describeSheetInput,
   describeSheetOutput,
+  exportResultsInput,
+  exportResultsOutput,
   getResultsInput,
   getResultsOutput,
   listFilesInput,
   listFilesOutput,
+  saveSetupInput,
+  saveSetupOutput,
   suggestSetupInput,
   suggestSetupOutput,
 } from './schemas';
@@ -36,8 +40,10 @@ import { TOOL_DESCRIPTIONS } from './tool-text';
 import { checkSetup } from './tools/check-setup';
 import { compare } from './tools/compare';
 import { describeSheet } from './tools/describe-sheet';
+import { exportResults } from './tools/export-results';
 import { getResults } from './tools/get-results';
 import { listFiles } from './tools/list-files';
+import { saveSetup } from './tools/save-setup';
 import { suggestSetup } from './tools/suggest-setup';
 import { VERSION } from './version';
 
@@ -49,6 +55,11 @@ export const SERVER_INFO = {
 } as const;
 
 const ANNOTATIONS = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
+/** The tools that write a file (SPEC §7.7, §7.8): they create files, never delete or overwrite one (a setup file excepted), so they are not destructive. */
+const WRITE_ANNOTATIONS = {
+  export_results: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  save_setup: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+} as const;
 const CAPABILITIES_KEY = 'io.modelcontextprotocol/clientCapabilities';
 
 export interface ServerOptions {
@@ -73,7 +84,7 @@ type Handler<A> = (args: A, context: ToolContext, tools: ReadonlySet<string>, ca
 export function createServer(options: ServerOptions = {}): McpServer {
   const config = options.config ?? DEFAULT_CONFIG;
   const server = new McpServer({ ...SERVER_INFO }, { capabilities: { tools: {}, prompts: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS });
-  const tools = new Set(['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results']);
+  const tools = new Set(['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results', 'export_results', 'save_setup']);
   const store = new RunStore(config.maxRuns);
   const executor: Executor = options.executor ?? (BUNDLED && process.env.PRAMAAN_MCP_NO_WORKER !== '1' ? workerExecutor : inlineExecutor);
 
@@ -120,7 +131,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   function register<A>(name: keyof typeof TOOL_DESCRIPTIONS, inputSchema: never, outputSchema: never, handler: Handler<A>): void {
     server.registerTool(
       name,
-      { description: TOOL_DESCRIPTIONS[name], inputSchema, outputSchema, annotations: { ...ANNOTATIONS } } as never,
+      { description: TOOL_DESCRIPTIONS[name], inputSchema, outputSchema, annotations: { ...(name in WRITE_ANNOTATIONS ? WRITE_ANNOTATIONS[name as keyof typeof WRITE_ANNOTATIONS] : ANNOTATIONS) } } as never,
       (async (args: A, ctx: ServerContext): Promise<CallToolResult | InputRequiredResult> => {
         const folders = await foldersFor(ctx);
         if (!Array.isArray(folders)) return folders;
@@ -132,7 +143,10 @@ export function createServer(options: ServerOptions = {}): McpServer {
             ...(progress ? { progress } : {}),
             signal: ctx.mcpReq.signal,
           });
-          return { content: [{ type: 'text', text: output.text }], structuredContent: output.structured };
+          return {
+            content: [{ type: 'text', text: output.text }, ...(output.links ?? []).map((link) => ({ type: 'resource_link' as const, uri: link.uri, name: link.name, mimeType: link.mimeType }))],
+            structuredContent: output.structured,
+          };
         } catch (error) {
           if (error instanceof ToolError) return toolErrorResult(error.message);
           // A cancelled run stores nothing and the client no longer waits for an answer (SPEC §10).
@@ -154,6 +168,8 @@ export function createServer(options: ServerOptions = {}): McpServer {
     ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => compare(a, c, t, { executor: call.executor, store: call.store, progress: call.progress, signal: call.signal })) as Handler<never>,
   );
   register('get_results', getResultsInput as never, getResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => getResults(a, c, t, call.store)) as Handler<never>);
+  register('export_results', exportResultsInput as never, exportResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => exportResults(a, c, t, call.store)) as Handler<never>);
+  register('save_setup', saveSetupInput as never, saveSetupOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>) => saveSetup(a, c, t)) as Handler<never>);
 
   const text = (value: string) => ({ messages: [{ role: 'user' as const, content: { type: 'text' as const, text: value } }] });
   server.registerPrompt(
