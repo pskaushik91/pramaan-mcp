@@ -67,6 +67,8 @@ export default defineConfig([
     files: ['tests/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [vendorPattern(TEST_ALLOWED)] }],
+      // Tests read hand-written expectation files (tests/expected/**) whose shapes are checked by the assertions, not by types.
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
 ]);

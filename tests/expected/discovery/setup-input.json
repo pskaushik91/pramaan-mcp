@@ -1,0 +1,482 @@
+{
+  "_note": "Written by hand from SPEC §5.2 and §5.3. Each case gives an inline Setup and the engine Setup §5.3 requires (side headers are the table's own text), or the error it must give (the message must contain every string in 'contains'). File names in the engine Setup are base names.",
+  "files": {
+    "comparison": "vendor/pramaan/test-data/Comparison.csv",
+    "reference": "vendor/pramaan/test-data/Reference.csv"
+  },
+  "cases": [
+    {
+      "name": "string pair and defaults",
+      "setup": {
+        "keyPairs": [
+          "trade id"
+        ],
+        "comparePairs": [
+          "Book"
+        ]
+      },
+      "expect": {
+        "comparison": {
+          "file": "Comparison.csv",
+          "sheet": "Comparison",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude",
+          "filters": []
+        },
+        "reference": {
+          "file": "Reference.csv",
+          "sheet": "Reference",
+          "aggregation": "None",
+          "duplicateHandling": "Exclude",
+          "filters": []
+        },
+        "keyPairs": [
+          {
+            "comparison": "Trade ID",
+            "reference": "Trade ID"
+          }
+        ],
+        "comparePairs": [
+          {
+            "comparison": "Book",
+            "reference": "Book",
+            "function": null
+          }
+        ],
+        "threshold": 0,
+        "ignoreSign": false,
+        "generatedComparePairs": false
+      }
+    },
+    {
+      "name": "object pair names different headers",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          {
+            "comparison": "Notional",
+            "reference": "Notional Amt"
+          }
+        ]
+      },
+      "expect": {
+        "keyPairs": [
+          {
+            "comparison": "Trade ID",
+            "reference": "Trade ID"
+          }
+        ],
+        "comparePairs": [
+          {
+            "comparison": "Notional",
+            "reference": "Notional Amt",
+            "function": null
+          }
+        ],
+        "generatedComparePairs": false
+      }
+    },
+    {
+      "name": "comparePairs omitted: every header on both sides, in Comparison order",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ]
+      },
+      "expect": {
+        "keyPairs": [
+          {
+            "comparison": "Trade ID",
+            "reference": "Trade ID"
+          }
+        ],
+        "comparePairs": [
+          {
+            "comparison": "Book",
+            "reference": "Book",
+            "function": null
+          },
+          {
+            "comparison": "Trade Date",
+            "reference": "Trade Date",
+            "function": null
+          },
+          {
+            "comparison": "Counterparty",
+            "reference": "Counterparty",
+            "function": null
+          },
+          {
+            "comparison": "Rate",
+            "reference": "Rate",
+            "function": null
+          },
+          {
+            "comparison": "Currency",
+            "reference": "Currency",
+            "function": null
+          }
+        ],
+        "generatedComparePairs": true
+      }
+    },
+    {
+      "name": "excludeColumns by name and pattern, matched with the header rule",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "excludeColumns": [
+          "rate",
+          "coun*"
+        ]
+      },
+      "expect": {
+        "comparePairs": [
+          {
+            "comparison": "Book",
+            "reference": "Book",
+            "function": null
+          },
+          {
+            "comparison": "Trade Date",
+            "reference": "Trade Date",
+            "function": null
+          },
+          {
+            "comparison": "Currency",
+            "reference": "Currency",
+            "function": null
+          }
+        ],
+        "generatedComparePairs": true
+      }
+    },
+    {
+      "name": "excludeColumns pattern with * at the start",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "excludeColumns": [
+          "*ency",
+          "*Date"
+        ]
+      },
+      "expect": {
+        "comparePairs": [
+          {
+            "comparison": "Book",
+            "reference": "Book",
+            "function": null
+          },
+          {
+            "comparison": "Counterparty",
+            "reference": "Counterparty",
+            "function": null
+          },
+          {
+            "comparison": "Rate",
+            "reference": "Rate",
+            "function": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "excludeColumns does not touch an explicit comparePairs",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          "Rate"
+        ],
+        "excludeColumns": [
+          "Book"
+        ]
+      },
+      "expect": {
+        "comparePairs": [
+          {
+            "comparison": "Rate",
+            "reference": "Rate",
+            "function": null
+          }
+        ],
+        "generatedComparePairs": false
+      }
+    },
+    {
+      "name": "excludeColumns naming a Key Pair header is an error",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "excludeColumns": [
+          "trade*"
+        ]
+      },
+      "error": {
+        "contains": [
+          "excludeColumns",
+          "keyPairs"
+        ]
+      }
+    },
+    {
+      "name": "excludeColumns naming a Compare Pair header is an error",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          "Book"
+        ],
+        "excludeColumns": [
+          "Book"
+        ]
+      },
+      "error": {
+        "contains": [
+          "excludeColumns",
+          "comparePairs"
+        ]
+      }
+    },
+    {
+      "name": "Aggregate by key gives Sum to a Compare Pair with no function",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          "Rate",
+          {
+            "comparison": "Notional",
+            "reference": "Notional Amt",
+            "function": "Max"
+          }
+        ],
+        "comparison": {
+          "aggregation": "Aggregate by key"
+        }
+      },
+      "expect": {
+        "comparison": {
+          "aggregation": "Aggregate by key"
+        },
+        "comparePairs": [
+          {
+            "comparison": "Rate",
+            "reference": "Rate",
+            "function": "Sum"
+          },
+          {
+            "comparison": "Notional",
+            "reference": "Notional Amt",
+            "function": "Max"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Aggregate by key on the Reference side also gives Sum",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          "Rate"
+        ],
+        "reference": {
+          "aggregation": "Aggregate by key"
+        }
+      },
+      "expect": {
+        "reference": {
+          "aggregation": "Aggregate by key"
+        },
+        "comparePairs": [
+          {
+            "comparison": "Rate",
+            "reference": "Rate",
+            "function": "Sum"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no aggregation leaves function null",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          "Rate"
+        ]
+      },
+      "expect": {
+        "comparePairs": [
+          {
+            "comparison": "Rate",
+            "reference": "Rate",
+            "function": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "threshold, ignoreSign and duplicate handling are carried over",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "threshold": 0.005,
+        "ignoreSign": true,
+        "comparison": {
+          "duplicateHandling": "First occurrence"
+        },
+        "reference": {
+          "duplicateHandling": "Last occurrence"
+        }
+      },
+      "expect": {
+        "threshold": 0.005,
+        "ignoreSign": true,
+        "comparison": {
+          "duplicateHandling": "First occurrence"
+        },
+        "reference": {
+          "duplicateHandling": "Last occurrence"
+        }
+      }
+    },
+    {
+      "name": "row filters are carried over as typed",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparison": {
+          "filters": [
+            {
+              "column": "currency",
+              "condition": "Not equal to",
+              "values": [
+                "USD"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "comparison": {
+          "filters": [
+            {
+              "column": "Currency",
+              "condition": "Not equal to",
+              "values": [
+                "USD"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "keyPairs is required",
+      "setup": {
+        "keyPairs": []
+      },
+      "error": {
+        "contains": [
+          "keyPairs",
+          "suggest_setup"
+        ]
+      }
+    },
+    {
+      "name": "an unknown header in a pair stays as typed for validation to report",
+      "setup": {
+        "keyPairs": [
+          "Trade ID"
+        ],
+        "comparePairs": [
+          "Colour"
+        ]
+      },
+      "expect": {
+        "comparePairs": [
+          {
+            "comparison": "Colour",
+            "reference": "Colour",
+            "function": null
+          }
+        ]
+      },
+      "validationProblems": [
+        "header-not-found"
+      ]
+    }
+  ],
+  "sheetErrors": {
+    "multiSheetWorkbook": {
+      "file": "vendor/pramaan/test-data/Comparison.xlsx",
+      "contains": [
+        "sheet",
+        "Main",
+        "IN-11",
+        "KY-01"
+      ]
+    },
+    "missingSheet": {
+      "file": "vendor/pramaan/test-data/Comparison.xlsx",
+      "sheet": "No such sheet",
+      "contains": [
+        "No such sheet",
+        "Main"
+      ]
+    },
+    "missingFile": {
+      "file": "vendor/pramaan/test-data/No such file.csv",
+      "contains": [
+        "No such file.csv"
+      ]
+    }
+  },
+  "setupFiles": {
+    "pramaanSetup": {
+      "file": "vendor/pramaan/test-data/Main.pramaan.json",
+      "expectKeyPairs": [
+        {
+          "comparison": "Trade ID",
+          "reference": "Trade ID"
+        },
+        {
+          "comparison": "Book",
+          "reference": "Book"
+        }
+      ],
+      "comparisonFile": "Comparison.xlsx",
+      "comparisonSheet": "Main",
+      "referenceFile": "Reference.xlsx"
+    },
+    "bothGiven": {
+      "contains": [
+        "exactly one",
+        "setup_file",
+        "setup"
+      ]
+    },
+    "neitherGiven": {
+      "contains": [
+        "exactly one",
+        "setup_file",
+        "setup"
+      ]
+    }
+  }
+}

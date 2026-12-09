@@ -10,10 +10,10 @@ export function startBuiltServer(args: string[] = [], env: NodeJS.ProcessEnv = {
 }
 
 /** The 2025-era opening: `initialize`, then `notifications/initialized`. */
-export async function openLegacy(client: StdioClient, protocolVersion: string) {
+export async function openLegacy(client: StdioClient, protocolVersion: string, capabilities: Record<string, unknown> = {}) {
   const reply = await client.request('initialize', {
     protocolVersion,
-    capabilities: {},
+    capabilities,
     clientInfo: { name: 'pramaan-mcp-tests', version: '0.0.0' },
   });
   client.notify('notifications/initialized');
@@ -21,10 +21,10 @@ export async function openLegacy(client: StdioClient, protocolVersion: string) {
 }
 
 /** The 2026-07-28 envelope that every request carries. */
-export function modernMeta(): Record<string, unknown> {
+export function modernMeta(capabilities: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     'io.modelcontextprotocol/protocolVersion': '2026-07-28',
     'io.modelcontextprotocol/clientInfo': { name: 'pramaan-mcp-tests', version: '0.0.0' },
-    'io.modelcontextprotocol/clientCapabilities': {},
+    'io.modelcontextprotocol/clientCapabilities': capabilities,
   };
 }

@@ -1,0 +1,321 @@
+{
+  "_note": "Written by hand from SPEC §7.1 and Pramaan SPEC §3, §4.1, §4.9 and its folderListing assertions (IN-08, IN-09, IN-10, IN-25, UI-02, UI-25). Order is by name, compared by code unit after NFC normalisation, Setup files last.",
+  "pramaanTestData": {
+    "folder": "vendor/pramaan/test-data",
+    "files": [
+      [
+        "Comparison.csv",
+        "csv",
+        [
+          "Comparison"
+        ]
+      ],
+      [
+        "Comparison.xls",
+        "excel",
+        [
+          "Main"
+        ]
+      ],
+      [
+        "Comparison.xlsx",
+        "excel",
+        "IN-01 sheets"
+      ],
+      [
+        "Corrupt.xlsx",
+        "excel",
+        null
+      ],
+      [
+        "Dates 1904 DT-08.xlsx",
+        "excel",
+        [
+          "DT-08"
+        ]
+      ],
+      [
+        "Dates 1904.xlsx",
+        "excel",
+        [
+          "IN-15"
+        ]
+      ],
+      [
+        "Errors.csv",
+        "csv",
+        [
+          "Errors"
+        ]
+      ],
+      [
+        "Large Comparison.xlsx",
+        "excel",
+        [
+          "Trades"
+        ]
+      ],
+      [
+        "Large Reference.xlsx",
+        "excel",
+        [
+          "Trades"
+        ]
+      ],
+      [
+        "Line endings CR.csv",
+        "csv",
+        [
+          "Line endings CR"
+        ]
+      ],
+      [
+        "Line endings CRLF.csv",
+        "csv",
+        [
+          "Line endings CRLF"
+        ]
+      ],
+      [
+        "Line endings LF.csv",
+        "csv",
+        [
+          "Line endings LF"
+        ]
+      ],
+      [
+        "Protected.xlsx",
+        "excel",
+        null
+      ],
+      [
+        "Raw Text.csv",
+        "csv",
+        [
+          "Raw Text"
+        ]
+      ],
+      [
+        "Reference.csv",
+        "csv",
+        [
+          "Reference"
+        ]
+      ],
+      [
+        "Reference.xls",
+        "excel",
+        [
+          "Main"
+        ]
+      ],
+      [
+        "Reference.xlsx",
+        "excel",
+        null
+      ],
+      [
+        "Semicolon.csv",
+        "csv",
+        [
+          "Semicolon"
+        ]
+      ],
+      [
+        "Société.xlsx",
+        "excel",
+        [
+          "Opérations",
+          "Référence"
+        ]
+      ],
+      [
+        "UI-17 Comparison edited.csv",
+        "csv",
+        [
+          "UI-17 Comparison edited"
+        ]
+      ],
+      [
+        "UTF-8 BOM.csv",
+        "csv",
+        [
+          "UTF-8 BOM"
+        ]
+      ],
+      [
+        "Windows-1252.csv",
+        "csv",
+        [
+          "Windows-1252"
+        ]
+      ]
+    ],
+    "_filesNote": "A tables value of \"IN-01 sheets\" is the workbookSheets assertion of Pramaan's IN-01 for Comparison.xlsx. A tables value of null means the sheet names are not asserted (Reference.xlsx), or the file cannot be read (Corrupt.xlsx, Protected.xlsx, listed under unreadable).",
+    "unreadable": {
+      "Corrupt.xlsx": "Can't read this file",
+      "Protected.xlsx": "Can't read this file"
+    },
+    "notListed": [
+      ".DS_Store",
+      "._Comparison.xlsx",
+      "~$Comparison.xlsx",
+      "README.md",
+      "SCENARIOS.md",
+      "Archive",
+      "expected",
+      "setups"
+    ],
+    "setupFiles": [
+      {
+        "name": "Main.pramaan.json",
+        "format": "pramaan-setup",
+        "comparison": {
+          "file": "Comparison.xlsx",
+          "sheet": "Main"
+        },
+        "reference": {
+          "file": "Reference.xlsx",
+          "sheet": "Main"
+        }
+      },
+      {
+        "name": "UI-15 Renamed header.pramaan.json",
+        "format": "pramaan-setup",
+        "comparison": {
+          "file": "Comparison.xlsx",
+          "sheet": "Main"
+        },
+        "reference": {
+          "file": "Reference.xlsx",
+          "sheet": "Main"
+        }
+      },
+      {
+        "name": "UI-25 Société.pramaan.json",
+        "format": "pramaan-setup",
+        "comparison": {
+          "file": "Société.xlsx",
+          "sheet": "Opérations"
+        },
+        "reference": {
+          "file": "Société.xlsx",
+          "sheet": "Référence"
+        }
+      }
+    ]
+  },
+  "builtFolder": {
+    "_note": "The test writes this folder from the description (text files as given; xlsx from the workbook spec in describe.json; 'bad.xlsx' holds plain text). maxFileBytes is 100 for this folder.",
+    "textFiles": {
+      "b.csv": "k,v\n1,a\n",
+      "c.tsv": "k\tv\n1\ta\n",
+      "d.psv": "k|v\n1|a\n",
+      "e.txt": "k;v\n1;a\n",
+      "f.dat": "k,v\n1,a\n",
+      "g.json": "{\"not\": \"a setup file\"}\n",
+      "h.jsonl": "{\"k\": 1}\n",
+      "setup.pramaan.json": "{\"format\":\"pramaan-setup\",\"formatVersion\":1,\"comparison\":{\"file\":\"b.csv\",\"sheet\":\"b\",\"aggregation\":\"None\",\"duplicateHandling\":\"Exclude\"},\"reference\":{\"file\":\"b.csv\",\"sheet\":\"b\",\"aggregation\":\"None\",\"duplicateHandling\":\"Exclude\"},\"keyPairs\":[{\"comparison\":\"k\",\"reference\":\"k\"}],\"comparePairs\":[{\"comparison\":\"v\",\"reference\":\"v\",\"function\":null}],\"threshold\":0,\"ignoreSign\":false}\n",
+      "mcp.pramaan-mcp.json": "{\"format\":\"pramaan-mcp-setup\",\"formatVersion\":1,\"comparison\":{\"file\":\"c.tsv\"},\"reference\":{\"file\":\"d.psv\"},\"keyPairs\":[\"k\"]}\n",
+      "bad.xlsx": "this is not a workbook\n",
+      "~$a.xlsx": "lock",
+      "._b.csv": "x",
+      ".hidden.csv": "k\n1\n",
+      "big.csv": "k,v\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n1,a\n"
+    },
+    "expectedFiles": [
+      [
+        "a.xlsx",
+        "excel",
+        [
+          "Data",
+          "Other"
+        ]
+      ],
+      [
+        "b.csv",
+        "csv",
+        [
+          "b"
+        ]
+      ],
+      [
+        "bad.xlsx",
+        "excel",
+        null
+      ],
+      [
+        "big.csv",
+        "csv",
+        null
+      ],
+      [
+        "c.tsv",
+        "delimited",
+        [
+          "c"
+        ]
+      ],
+      [
+        "d.psv",
+        "delimited",
+        [
+          "d"
+        ]
+      ],
+      [
+        "e.txt",
+        "delimited",
+        [
+          "e"
+        ]
+      ],
+      [
+        "f.dat",
+        "delimited",
+        [
+          "f"
+        ]
+      ]
+    ],
+    "unreadable": {
+      "bad.xlsx": "Can't read this file",
+      "big.csv": "over the size limit"
+    },
+    "_unreadableNote": "big.csv is 4 + 40*4 = 164 bytes, over 100. Its reason must contain the words 'size limit'. g.json and h.jsonl are not listed: JSON and JSON Lines are read from Phase 3 (docs/phase-1-report.md).",
+    "expectedSetupFiles": [
+      {
+        "name": "mcp.pramaan-mcp.json",
+        "format": "pramaan-mcp-setup",
+        "comparison": {
+          "file": "c.tsv",
+          "sheet": null
+        },
+        "reference": {
+          "file": "d.psv",
+          "sheet": null
+        }
+      },
+      {
+        "name": "setup.pramaan.json",
+        "format": "pramaan-setup",
+        "comparison": {
+          "file": "b.csv",
+          "sheet": "b"
+        },
+        "reference": {
+          "file": "b.csv",
+          "sheet": "b"
+        }
+      }
+    ],
+    "notListed": [
+      "g.json",
+      "h.jsonl",
+      "~$a.xlsx",
+      "._b.csv",
+      ".hidden.csv",
+      "sub"
+    ]
+  }
+}

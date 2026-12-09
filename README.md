@@ -2,7 +2,7 @@
 
 A local [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents compare a Reference table with a Comparison table, row by row on a key, with the rules of [Pramaan](https://github.com/pskaushik91/Pramaan): for reconciling spreadsheets, and for functional and differential testing of program output (Excel, CSV, delimited text, JSON, JSON Lines and more).
 
-**Status:** under construction. The specification is [SPEC.md](SPEC.md). Phase 0 (repository, conformance harness and a stdio skeleton with no tools yet) is built; the tools arrive in later phases.
+**Status:** under construction. The specification is [SPEC.md](SPEC.md). Phase 0 (repository, conformance harness, stdio skeleton) is merged; Phase 1 (`list_files`, `describe_sheet`, `suggest_setup`, allowed folders) is built and in review; the other tools arrive in later phases.
 
 File contents never leave your machine: the server runs locally and makes no network requests.
 

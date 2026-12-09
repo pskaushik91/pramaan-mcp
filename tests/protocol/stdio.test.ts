@@ -1,6 +1,6 @@
 /**
  * Phase 0 criterion 2: the built server starts over stdio, answers the protocol under the oldest and the newest
- * supported revisions, lists zero tools and exits cleanly when stdin closes. Expected values are in
+ * supported revisions, lists the tools built so far and exits cleanly when stdin closes. Expected values are in
  * tests/expected/protocol.json (SPEC §7.11); the instructions are the text of SPEC Appendix A.1.
  */
 import { readFileSync } from 'node:fs';
@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { modernMeta, openLegacy, root, startBuiltServer } from '../support/server-process';
 
 const expected = JSON.parse(readFileSync(path.join(root, 'tests/expected/protocol.json'), 'utf8'));
+/** Phase 0 listed none; Phase 1 adds the three discovery tools (SPEC §18.4). Each later phase adds its own here. */
+const PHASE_TOOLS = ['list_files', 'describe_sheet', 'suggest_setup'];
 const version: string = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 
 /** The text block under "A.1 Server instructions" in SPEC.md. */
@@ -29,7 +31,7 @@ describe.each(expected.legacyRevisions as string[])('revision %s (initialize)', 
     expect((reply.result as { serverInfo: unknown }).serverInfo).toMatchObject({ ...expected.serverInfo, version });
     expect((reply.result as { capabilities: Record<string, unknown> }).capabilities).toHaveProperty('tools');
     const tools = await client.request('tools/list', {});
-    expect(tools.result).toMatchObject({ tools: [] });
+    expect((tools.result!.tools as { name: string }[]).map((t) => t.name)).toEqual(PHASE_TOOLS);
     expect(await client.closeStdin()).toEqual({ code: expected.exitCodeWhenStdinCloses, signal: null });
   });
 });
@@ -46,11 +48,11 @@ describe(`revision ${expected.modernRevision} (server/discover)`, () => {
     expect(await client.closeStdin()).toEqual({ code: expected.exitCodeWhenStdinCloses, signal: null });
   });
 
-  it('lists zero tools', async () => {
+  it('lists the tools of the phases built so far', async () => {
     const client = startBuiltServer();
     const tools = await client.request('tools/list', { _meta: modernMeta() });
     expect(tools.error).toBeUndefined();
-    expect(tools.result).toMatchObject({ tools: [] });
+    expect((tools.result!.tools as { name: string }[]).map((t) => t.name)).toEqual(PHASE_TOOLS);
     expect(tools.result!._meta?.['io.modelcontextprotocol/serverInfo']).toMatchObject({ name: expected.serverInfo.name });
     await client.closeStdin();
   });

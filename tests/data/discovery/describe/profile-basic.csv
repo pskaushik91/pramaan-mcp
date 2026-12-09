@@ -1,0 +1,5 @@
+ID,Name,Amount,Date,Note,Flag
+1,Asha,"1,250.50",15/03/2027,N/A,TRUE
+2,Bala,750,2027-03-16,,FALSE
+3,Chitra,abc,16-Mar-2027 14:30,hello,TRUE
+3,Dev,#N/A,31/02/2027,hello,

@@ -7,6 +7,7 @@ export interface RpcMessage {
   method?: string;
   result?: Record<string, unknown> & { _meta?: Record<string, unknown> };
   error?: { code: number; message: string; data?: unknown };
+  params?: Record<string, unknown>;
 }
 
 export interface ExitInfo {
@@ -44,11 +45,26 @@ export class StdioClient {
       this.stdoutLines.push(line);
       try {
         const message = JSON.parse(line) as RpcMessage;
-        if (message.id !== undefined) this.waiting.get(message.id)?.(message);
+        if (message.method !== undefined && message.id !== undefined) this.answerServerRequest(message);
+        else if (message.id !== undefined) this.waiting.get(message.id)?.(message);
       } catch {
         // Not JSON: left in stdoutLines for the "no stdout noise" check.
       }
     }
+  }
+
+  /** Answers to requests the server sends (a 2025-era server asks for roots); keyed by method. */
+  readonly serverRequestHandlers = new Map<string, (params: Record<string, unknown> | undefined) => unknown>();
+  /** The methods of the requests the server sent. */
+  readonly serverRequests: string[] = [];
+
+  private answerServerRequest(message: RpcMessage): void {
+    this.serverRequests.push(message.method!);
+    const handler = this.serverRequestHandlers.get(message.method!);
+    const reply = handler
+      ? { jsonrpc: '2.0', id: message.id, result: handler(message.params) }
+      : { jsonrpc: '2.0', id: message.id, error: { code: -32601, message: 'not supported by this test client' } };
+    this.child.stdin!.write(`${JSON.stringify(reply)}\n`);
   }
 
   /** What a failing test needs to see: whether the process is alive, what it wrote to stdout and stderr. */

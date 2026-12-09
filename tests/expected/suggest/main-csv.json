@@ -1,0 +1,86 @@
+{
+  "_note": "Written by hand from SPEC §7.3 and the decisions in docs/phase-1-report.md §5 (key tiers, ranking, reason codes), never by running the code. Coverage is keys found on both sides over the keys of both sides together, rounded to 3 decimals.",
+  "comparison": {
+    "file": "vendor/pramaan/test-data/Comparison.csv"
+  },
+  "reference": {
+    "file": "vendor/pramaan/test-data/Reference.csv"
+  },
+  "expect": {
+    "keyPairs": [
+      {
+        "comparison": "Trade ID",
+        "reference": "Trade ID"
+      }
+    ],
+    "comparePairs": [
+      {
+        "comparison": "Book",
+        "reference": "Book"
+      },
+      {
+        "comparison": "Trade Date",
+        "reference": "Trade Date"
+      },
+      {
+        "comparison": "Counterparty",
+        "reference": "Counterparty"
+      },
+      {
+        "comparison": "Rate",
+        "reference": "Rate"
+      },
+      {
+        "comparison": "Currency",
+        "reference": "Currency"
+      }
+    ],
+    "confidence": "medium",
+    "reasons": [
+      {
+        "code": "key_unique_both"
+      },
+      {
+        "code": "coverage_high"
+      },
+      {
+        "code": "possible_pairs"
+      }
+    ],
+    "key": {
+      "rows": {
+        "comparison": 20,
+        "reference": 20
+      },
+      "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+      },
+      "foundOnBoth": 19,
+      "onlyInComparison": 1,
+      "onlyInReference": 1,
+      "coverage": 0.905
+    },
+    "alternatives": [],
+    "volatile": [],
+    "aggregateAlternative": null,
+    "unpaired": {
+      "comparison": [
+        "Notional"
+      ],
+      "reference": [
+        "Notional Amt"
+      ]
+    },
+    "possiblePairs": [
+      {
+        "comparison": "Notional",
+        "reference": "Notional Amt"
+      }
+    ]
+  }
+}
