@@ -76,7 +76,7 @@ describe('setup files and the exactly-one rule', () => {
     }
   });
   it('reads a .pramaan-mcp.json file with names relative to its own folder', () => {
-    const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-setupfile-')));
+    const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-setupfile-')));
     try {
       writeFileSync(path.join(dir, 'c.csv'), 'k,v\n1,a\n');
       writeFileSync(path.join(dir, 'r.csv'), 'k,v\n1,a\n');
@@ -89,7 +89,7 @@ describe('setup files and the exactly-one rule', () => {
     }
   });
   it('refuses a file that is not a setup file, and a damaged pramaan-mcp-setup file', () => {
-    const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-badsetup-')));
+    const dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-badsetup-')));
     try {
       writeFileSync(path.join(dir, 'plain.json'), '{"a":1}');
       writeFileSync(path.join(dir, 'damaged.pramaan-mcp.json'), JSON.stringify({ format: 'pramaan-mcp-setup', formatVersion: 1 }));

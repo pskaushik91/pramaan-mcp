@@ -43,7 +43,7 @@ const put = (file: string, text = 'a,b\n1,2\n'): void => {
 };
 
 beforeAll(() => {
-  base = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-security-')));
+  base = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-security-')));
   F = path.join(base, 'allowed');
   G = path.join(base, 'second');
   OUT = path.join(base, 'outside');
@@ -90,7 +90,7 @@ describe('paths', () => {
 describe.skipIf(!symlinksWork)('symbolic links', () => {
   it.each(spec.symlinks)('$name', (entry) => {
     const input = fill(entry.path);
-    if (entry.result === 'ok') expect(resolveAllowedPath(input, 'file', ctx()).path).toBe(realpathSync(fill(entry.path)));
+    if (entry.result === 'ok') expect(resolveAllowedPath(input, 'file', ctx()).path).toBe(realpathSync.native(fill(entry.path)));
     else for (const needle of spec.outsideMessageContains) expect(message(() => resolveAllowedPath(input, 'file', ctx()))).toContain(needle);
   });
 });

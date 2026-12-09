@@ -29,7 +29,7 @@ describe('list_files on Pramaan test data', () => {
 
   it('validates against the output schema and names the folder as a real path', () => {
     expect(structured.folders).toHaveLength(1);
-    expect(structured.folders[0]!.folder).toBe(realpathSync(folder));
+    expect(structured.folders[0]!.folder).toBe(realpathSync.native(folder));
   });
 
   it('lists the files in order, with format and tables', () => {
@@ -79,7 +79,7 @@ describe('list_files on a built folder', () => {
   const spec = expected.builtFolder;
   let dir: string;
   beforeAll(() => {
-    dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-list-')));
+    dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-list-')));
     for (const [name, text] of Object.entries(spec.textFiles as Record<string, string>)) writeFileSync(path.join(dir, name), text);
     writeWorkbook(path.join(dir, 'a.xlsx'), describeSpec.workbook.sheets);
     mkdirSync(path.join(dir, 'sub'));
@@ -123,6 +123,6 @@ describe('list_files on a built folder', () => {
 
   it('lists every allowed folder when none is named', () => {
     const result = entriesOf(listFiles({}, context([dir, path.join(root, 'tests/data/discovery/describe')]), ALL_TOOLS));
-    expect(result.folders.map((f) => f.folder)).toEqual([dir, realpathSync(path.join(root, 'tests/data/discovery/describe'))]);
+    expect(result.folders.map((f) => f.folder)).toEqual([dir, realpathSync.native(path.join(root, 'tests/data/discovery/describe'))]);
   });
 });

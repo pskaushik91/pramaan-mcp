@@ -81,7 +81,7 @@ describe('describe_sheet on delimited text', () => {
 describe('describe_sheet on a workbook', () => {
   let dir: string;
   beforeAll(() => {
-    dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-describe-')));
+    dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-describe-')));
     writeWorkbook(path.join(dir, spec.workbook.file), spec.workbook.sheets);
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -115,7 +115,7 @@ describe('describe_sheet on a workbook', () => {
 describe('messages Pramaan words', () => {
   let dir: string;
   beforeAll(() => {
-    dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-messages-')));
+    dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-messages-')));
     writeFileSync(path.join(dir, 'bad.xlsx'), 'this is not a workbook\n');
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -125,7 +125,7 @@ describe('messages Pramaan words', () => {
   });
   it('the unreadable message is the one of the app', () => expect(UNREADABLE_MESSAGE).toBe("Can't read this file"));
   it("the merged-cells note equals the string of Pramaan's own function for the same sheet", () => {
-    const wbDir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-merged-')));
+    const wbDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-merged-')));
     try {
       writeWorkbook(path.join(wbDir, 'book.xlsx'), spec.workbook.sheets);
       const read = readSheet('book.xlsx', new Uint8Array(readFileSync(path.join(wbDir, 'book.xlsx'))), 'Data');

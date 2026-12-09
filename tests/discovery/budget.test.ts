@@ -19,7 +19,7 @@ const pad = (n: number, width = 3): string => String(n).padStart(width, '0');
 
 let dir: string;
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-budget-')));
+  dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-budget-')));
   // wide.csv: 150 columns, 3 rows, col_<n> headers, v<r>_<n> values.
   const w = spec.describeSheet.wideTable;
   const header = Array.from({ length: w.columns }, (_, i) => `col_${pad(i + 1)}`).join(',');

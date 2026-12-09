@@ -98,7 +98,10 @@ Windows account that cannot create links, and the macOS file system stores names
    ("Invalid package config", Linux Node 24). Phase 0 had fewer protocol tests and did not hit it. The script now replaces the manifest
    atomically (write beside it, rename over it). `tests/tooling/pack-manifest.test.ts` hammers a copy with a reader: 6,851 bad
    reads in 1.5 million before the fix, 0 after; the new test fails on the old script and passes on the new one.
-8. **JSON and JSON Lines are not read yet.** `format: "json"` or `"jsonl"` gives a message saying they arrive in Phase 3;
+8. **Windows short path names in the tests.** The first CI run failed on Windows (both Node versions) because the tests compared the
+   server's paths (the operating system's long form, `realpathSync.native`) with temporary folders resolved by the JavaScript
+   `realpathSync`, which keeps `RUNNER~1`. The tests now use `realpathSync.native`, as the server does. No server change.
+9. **JSON and JSON Lines are not read yet.** `format: "json"` or `"jsonl"` gives a message saying they arrive in Phase 3;
    `.json` and `.jsonl` files are not listed by `list_files` (they would all show as unreadable), though their formats are in
    the input schema as Appendix A.2 has them.
 
