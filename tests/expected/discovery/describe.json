@@ -1,5 +1,5 @@
 {
-  "_note": "Written by hand from SPEC §7.2 and Pramaan SPEC §8 (the engine's reading of each value) and §6 (key forms), never by running the code. distinct counts values as a key would see them (Pramaan §6.1); blanks include placeholders (N/A, NULL, nil); nonBlank = rows - blanks.",
+  "_note": "Written by hand from SPEC §7.2 and Pramaan SPEC §8 (the engine's reading of each value) and §6 (key forms), never by running the code. distinct counts values as a key would see them (Pramaan §6.1: dates in any §8.3 format are one value per day, so 2027-03-16 and 16-Mar-2027 14:30 are the same), and examples are the first distinct ones by that rule, shown as written; blanks include placeholders (N/A, NULL, nil); nonBlank = rows - blanks.",
   "cases": {
     "profile-basic": {
       "file": "tests/data/discovery/describe/profile-basic.csv",
@@ -85,8 +85,8 @@
           "repeatedHeader": false,
           "profile": {
             "nonBlank": 4,
-            "distinct": 4,
-            "unique": true,
+            "distinct": 3,
+            "unique": false,
             "numbers": 0,
             "dates": 3,
             "text": 1,
@@ -97,7 +97,6 @@
             "examples": [
               "15/03/2027",
               "2027-03-16",
-              "16-Mar-2027 14:30",
               "31/02/2027"
             ]
           }
