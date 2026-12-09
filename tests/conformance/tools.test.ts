@@ -5,11 +5,10 @@
  * exceptions, data issues and the Summary counts. Blocked runs must give a tool error with Pramaan's own messages.
  * Expected results are never changed to make a test pass.
  */
-import { cpSync, existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { allRuns, expectedFiles, testDataFolder } from '../support/conformance';
+import { allRuns, expectedFiles } from '../support/conformance';
+import { copyScenarioFolder, setupFileOf as setupFileOfFolder } from '../support/scenario-folder';
 import { expectedResultsShape, findRunExpectation } from '../../vendor/pramaan/tests/engine/harness';
 import type { RunExpectation } from '../../vendor/pramaan/scripts/test-data/expected-schema';
 import { ToolError } from '../../src/errors';
@@ -19,24 +18,13 @@ import type { GetResultsOutput } from '../../src/schemas';
 
 type Full = Extract<RunExpectation, { scope: 'full' }>;
 
-/**
- * A setup file names its files relative to its own folder (SPEC §5.1), and Pramaan's test setups sit in `setups/` while their
- * files are one level up. So the tests copy `test-data/` (2 MB) to a temporary folder and put each setup beside the files.
- */
 let work: string;
 beforeAll(() => {
-  work = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-scenarios-')));
-  cpSync(testDataFolder, work, { recursive: true });
+  work = copyScenarioFolder();
 });
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
-function setupFileOf(run: string): string {
-  const inSetups = path.join(work, 'setups', `${run}.pramaan.json`);
-  const source = existsSync(inSetups) ? inSetups : path.join(work, `${run}.pramaan.json`);
-  const beside = path.join(work, `run-${run}.pramaan.json`);
-  cpSync(source, beside);
-  return beside;
-}
+const setupFileOf = (run: string): string => setupFileOfFolder(work, run);
 
 /** Every row of a section, by walking its pages. */
 function walk(s: ReturnType<typeof session>, runId: string, section: GetResultsOutput['section']): Record<string, unknown>[] {

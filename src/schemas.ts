@@ -197,10 +197,12 @@ const setupSideShape = {
 const pairInputSchema = z.union([
   z.string(),
   z.object({ comparison: z.string(), reference: z.string(), function: z.enum(['Sum', 'Count', 'Min', 'Max', 'Avg']).optional() }),
-]);
+]).meta({ id: 'Pair' });
+// One definition each (`$defs`), so a tool's schema does not carry the side or the filter twice.
+const setupSide = z.object(setupSideShape).meta({ id: 'SetupSide' });
 const inlineSetup = z.object({
-  comparison: z.object(setupSideShape),
-  reference: z.object(setupSideShape),
+  comparison: setupSide,
+  reference: setupSide,
   keyPairs: z.array(pairInputSchema).min(1).describe('A header, or {comparison, reference}'),
   comparePairs: z.array(pairInputSchema).optional().describe('Default: every header on both sides that is not a key or excluded'),
   excludeColumns: z.array(z.string()).optional().describe('Headers or patterns (* matches any characters) left out of the made pairs'),
@@ -267,7 +269,8 @@ const validationOut = z
   .meta({ id: 'Problem' });
 const pairsOut = z.array(z.object({ comparison: z.string(), reference: z.string() }));
 
-export const checkSetupOutput = z.object({
+/** The full shape of a `check_setup` result; the schema sent to clients is the leaner `checkSetupOutput` below. */
+export const checkSetupOutputFull = z.object({
   ready: z.boolean(),
   sides: sidesOut,
   problems: z.array(validationOut),
@@ -288,7 +291,8 @@ const verdictOutSchema = z
 const handlingOut = z.array(z.object({ side: sideName, handling: z.string() }));
 const sideSummary = z.object({ source_rows: z.number(), removed_by_filters: z.number(), rows_compared: z.number(), duplicate_keys: z.number(), duplicate_rows: z.number(), hidden_rows: z.number() });
 
-export const compareOutput = z.object({
+/** The full shape of a `compare` result; the schema sent to clients is the leaner `compareOutput` below. */
+export const compareOutputFull = z.object({
   status: z.enum(['completed', 'stopped_for_duplicates']),
   run_id: z.string().optional(),
   sides: sidesOut,
@@ -367,7 +371,8 @@ const detailOutSchema = z
   })
   .meta({ id: 'Detail' });
 
-export const getResultsOutput = z.object({
+/** The full shape of a `get_results` result; the schema sent to clients is the leaner `getResultsOutput` below. */
+export const getResultsOutputFull = z.object({
   run_id: z.string(),
   section: z.enum(SECTIONS),
   view: z.string(),
@@ -382,6 +387,30 @@ export const getResultsOutput = z.object({
   next_step: z.string(),
 });
 
-export type CheckSetupOutput = z.infer<typeof checkSetupOutput>;
-export type CompareOutput = z.infer<typeof compareOutput>;
-export type GetResultsOutput = z.infer<typeof getResultsOutput>;
+export type CheckSetupOutput = z.infer<typeof checkSetupOutputFull>;
+export type CompareOutput = z.infer<typeof compareOutputFull>;
+export type GetResultsOutput = z.infer<typeof getResultsOutputFull>;
+
+// The schemas clients receive. Tool schemas count against a token limit (SPEC Appendix A, G6), so the parts that are lists of
+// rows, details and notices say only what they hold and which field names the row; the full shape above is what the
+// tests validate every result against, and the text of each result shows the columns.
+const keyedRows = z.object({ items: z.array(z.looseObject({ key: z.string() })), total: z.number() });
+
+export const checkSetupOutput = checkSetupOutputFull.extend({
+  problems: z.array(z.looseObject({ message: z.string() })),
+  example_keys: z.array(z.looseObject({ key: z.string() })),
+  row_filters: z.array(z.looseObject({ total: z.string() })),
+  compare_pairs: z.looseObject({ made_by_server: z.boolean() }),
+});
+
+export const compareOutput = compareOutputFull.extend({
+  duplicates_notice: z.looseObject({ text: z.string() }).optional(),
+  stopped: z.looseObject({ text: z.string(), ways_on: z.array(z.string()) }).optional(),
+  preview: z.object({ false_keys: keyedRows, only_in_comparison: keyedRows, only_in_reference: keyedRows }).optional(),
+  compare_pairs: z.looseObject({ excluded: z.array(z.string()) }).optional(),
+});
+
+export const getResultsOutput = getResultsOutputFull.extend({
+  rows: z.array(z.looseObject({})),
+  detail: z.looseObject({ key: z.string(), status: z.string() }).optional(),
+});

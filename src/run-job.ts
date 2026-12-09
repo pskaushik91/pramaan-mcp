@@ -103,9 +103,9 @@ function keyCheckFor(run: RunSetup, labels: SideLabels): { lines: string[]; exam
   });
   const check = keyCheck({ comparison: side('comparison'), reference: side('reference') }, setup.keyPairs);
   const rows: RowFilterLines[] = [];
+  // With a filter on either side Pramaan shows both sides' blocks, the side without filters as "All N rows".
   if (hasFilters(setup)) {
     for (const pick of ['comparison', 'reference'] as const) {
-      if (setup[pick].filters.length === 0) continue;
       const effect = filterCheck(sheets[pick]!, setup[pick].filters);
       rows.push({ side: pick === 'comparison' ? 'Comparison' : 'Reference', total: filterTotalLine(effect, labels[pick]), lines: filterEffectLines(effect, setup[pick].filters) });
     }

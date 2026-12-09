@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { checkSetupOutputFull, compareOutputFull, getResultsOutputFull } from '../../src/schemas';
 import { FULL_TOOLS, root } from '../support/tools';
 import { differentialFolder, session, toolErrorOf } from '../support/session';
 
@@ -286,5 +287,31 @@ describe('the allowed folder', () => {
   it('refuses a file outside the allowed folders', async () => {
     const message = await toolErrorOf(() => session([differentialFolder]).compare({ setup: { ...orders.setup, comparison: { file: '/etc/hostname' } } }));
     expect(message.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the full shape of each result', () => {
+  it('check_setup, compare and get_results results satisfy their full schemas (the schemas sent to clients are leaner)', async () => {
+    const s = session();
+    const check = checkSetupOutputFull.strict().safeParse((await s.check({ setup: orders.setup })).structured);
+    expect(check.success, JSON.stringify(check.error?.issues)).toBe(true);
+    const compared = (await s.compare({ setup: orders.setup })).structured;
+    const full = compareOutputFull.strict().safeParse(compared);
+    expect(full.success, JSON.stringify(full.error?.issues)).toBe(true);
+    for (const args of [{}, { view: 'all_match_false' }, { section: 'exceptions' as const }, { key: '1003' }, { key: '1004', section: 'exceptions' as const }]) {
+      const page = getResultsOutputFull.strict().safeParse(s.results({ run_id: compared.run_id!, ...args }).structured);
+      expect(page.success, JSON.stringify([args, page.error?.issues])).toBe(true);
+    }
+    const dupes = session();
+    const stopped = compareOutputFull.strict().safeParse((await dupes.compare({ setup: others.dupes.setup, on_duplicates: 'stop' })).structured);
+    expect(stopped.success, JSON.stringify(stopped.error?.issues)).toBe(true);
+    const proceeded = (await dupes.compare({ setup: others.dupes.setup })).structured;
+    expect(compareOutputFull.strict().safeParse(proceeded).success).toBe(true);
+    for (const section of ['duplicates', 'data_issues', 'filtered_out'] as const) {
+      const page = getResultsOutputFull.strict().safeParse(dupes.results({ run_id: proceeded.run_id!, section }).structured);
+      expect(page.success, JSON.stringify(page.error?.issues)).toBe(true);
+    }
+    const detail = getResultsOutputFull.strict().safeParse(dupes.results({ run_id: proceeded.run_id!, section: 'duplicates', key: '3001' }).structured);
+    expect(detail.success, JSON.stringify(detail.error?.issues)).toBe(true);
   });
 });
