@@ -1,6 +1,6 @@
 # Pramaan MCP: Reference vs Comparison Data Compare for AI agents
 
-Status: draft 5, 2026-12-09. Draft 3 added the exact interface agents see (Appendix A), the user guide (Appendix B), and hosting, accounts and publishing steps (Section 14.7, Phase 7). Draft 4 closes the gaps a publishing review found: Anthropic's directory rules for plugins (Section 14.4), releases and versions (Section 14.8), listing content and repository files (Section 14.9), the protocol revision (Section 7.11) and developer decisions MD1 to MD4 (Section 15, accepted). Draft 5 makes each phase's acceptance criteria explicit (Section 18). The owner's rulings on draft 1 are in Section 15. Nothing here is built yet; the Pramaan changes it needs are under way (Section 2.1).
+Status: draft 6, 2026-12-09. Draft 3 added the exact interface agents see (Appendix A), the user guide (Appendix B), and hosting, accounts and publishing steps (Section 14.7, Phase 7). Draft 4 closes the gaps a publishing review found: Anthropic's directory rules for plugins (Section 14.4), releases and versions (Section 14.8), listing content and repository files (Section 14.9), the protocol revision (Section 7.11) and developer decisions MD1 to MD4 (Section 15, accepted). Draft 5 makes each phase's acceptance criteria explicit (Section 18). Draft 6 follows the Phase 0 portal check: Anthropic's directory listing is out of scope (ruling MR7), so its rules are removed from Sections 14.4 to 14.9 and the phases. The owner's rulings are in Section 15. Phase 0 is built and awaits the owner's review (`docs/phase-0-report.md`); the Pramaan changes the later phases need are under way (Section 2.1).
 
 ## 1. Purpose
 
@@ -53,7 +53,7 @@ pramaan-mcp/
 ├── .claude-plugin/marketplace.json   this repository as a plugin marketplace (Section 14.4)
 ├── .github/                workflows (CI, release), issue templates, Dependabot (Sections 14.8, 14.9)
 ├── schemas/                JSON Schemas: tool outputs, setup and results file formats (Section 14.9)
-├── examples/               small sample files for users and directory reviewers (Section 14.9)
+├── examples/               small sample files for users to try the server (Section 14.9)
 ├── docs/                   phase reports, manual test checklist
 ├── src/
 │   ├── server.ts           MCP wiring: tools, prompts, resources, instructions
@@ -714,25 +714,25 @@ The rule from Pramaan applies: **expected results are never changed to make a te
 
 - Built with `@anthropic-ai/mcpb` (`mcpb pack`). It holds the bundled server, `manifest.json` (`server.type: node`, macOS and Windows compatibility, the `user_config` of Section 12 with allowed folders required) and an icon made from the Pramaan favicon (`public/favicon.svg`).
 - Claude Desktop includes Node, so users need nothing else installed.
-- Attached to each GitHub release. Anthropic's directory no longer takes `.mcpb` submissions (Section 14.5), so users install it by opening the file.
+- Attached to each GitHub release. Users install it by opening the file.
 
 ### 14.4 The Claude plugin
 
-A plugin folder, `plugin/`, packages the server for Anthropic's directory:
+A plugin folder, `plugin/`, packages the server as a Claude plugin that users install from this repository's own marketplace (below). Anthropic's directory is out of scope (ruling MR7):
 
 - `.claude-plugin/plugin.json`: name `pramaan`, description, version, author, licence MIT.
-- `.mcp.json`: the local server, started with `npx` and plain arguments, pinned to the **exact** release version (`["-y", "pramaan-mcp@1.2.3"]`). Anthropic's directory blocks an unpinned launcher (`@1`, `@latest`), and holds a pinned registry package for a reviewer, which is expected and is not a rejection. The version is raised in `.mcp.json` and `plugin.json`, with the other files, in the release pull request before tagging (Section 14.8).
-- **Allowed folders in the plugin:** a `userConfig` option `allowed_folders` (`type: string`, not sensitive, `default: ""`, folders separated by the system path separator), passed to the server in `env` as `PRAMAAN_MCP_ROOTS: "${user_config.allowed_folders}"`. Claude Code's plugin reference allows `${user_config.KEY}` in a stdio server's `command`, `args` and `env`, and the directory checklist restricts only the command's path, so this is allowed (both read 2026-12-09). Claude Code also gives the server the project folder in `CLAUDE_PROJECT_DIR` (Section 11.1), so the option is needed only for folders outside the project. Anthropic's platform page says Cowork ignores a server that references an option with no default; whether an empty default is enough is not documented, so Phase 6 checks it in Cowork. If it is not, the plugin drops the option and relies on the project folder, and users add other folders with `claude mcp add` instead.
+- `.mcp.json`: the local server, started with `npx` and plain arguments, pinned to the **exact** release version (`["-y", "pramaan-mcp@1.2.3"]`). The pin means the plugin changes the server a user runs only when the plugin is updated. The version is raised in `.mcp.json` and `plugin.json`, with the other files, in the release pull request before tagging (Section 14.8).
+- **Allowed folders in the plugin:** a `userConfig` option `allowed_folders` (`type: string`, not sensitive, `default: ""`, folders separated by the system path separator), passed to the server in `env` as `PRAMAAN_MCP_ROOTS: "${user_config.allowed_folders}"`. Claude Code's plugin reference allows `${user_config.KEY}` in a stdio server's `command`, `args` and `env` (read 2026-12-09). Claude Code also gives the server the project folder in `CLAUDE_PROJECT_DIR` (Section 11.1), so the option is needed only for folders outside the project. Anthropic's platform page says Cowork ignores a server that references an option with no default; whether an empty default is enough is not documented, so Phase 6 checks it in Cowork. If it is not, the plugin drops the option and relies on the project folder, and users add other folders with `claude mcp add` instead.
 - `skills/compare-tables/SKILL.md`: when to use Pramaan (reconciling two tables, or checking a program's output against a baseline), the workflow of Section 7.10, which side is which in a differential test (Section 9.1), the pitfalls of Section 9.3, how to read the verdict and Summary to a user, and when to ask the user.
-- `README.md` (at least 40 words outside code; shown as the listing description) and `LICENSE`. The README states everything the plugin runs and fetches: `npx` downloads `pramaan-mcp` from npm on first start; the server then reads only allowed folders, writes only the files of Section 11.2 and makes no network requests.
-- **Directory rules the folder must meet** (Anthropic's pre-submission checklist, read 2026-12-09; check again in Phase 7): `plugin.json` with `name`, `description`, `version`, `author`, `license`, its version raised every release; only regular files (no symbolic links, submodules or Git LFS), no `.DS_Store`, names valid on Windows and macOS; nothing outside the plugin folder referenced; readable source only (no minified code in the folder: the server comes from npm, not from the folder); each non-image file under 256 KiB. The repository must stay under the directory's size limits (50 MiB archived). How the portal treats the `vendor/pramaan` submodule, which sits outside the plugin folder, is not documented: Phase 0 runs the portal's **Validate** on the repository with a skeleton plugin folder to find out, and if the submodule is a problem, the plugin moves to its own small repository.
-- At the repository root, `.claude-plugin/marketplace.json` lists the plugin, so users can also install it with `/plugin marketplace add pskaushik91/pramaan-mcp` before or without the directory listing (Appendix B.2).
+- `README.md` (at least 40 words outside code) and `LICENSE`. The README states everything the plugin runs and fetches: `npx` downloads `pramaan-mcp` from npm on first start; the server then reads only allowed folders, writes only the files of Section 11.2 and makes no network requests.
+- **Plugin folder rules.** Only regular files (no symbolic links, submodules or Git LFS), no `.DS_Store`, names valid on Windows and macOS, nothing outside the plugin folder referenced, readable source only (the server comes from npm, not from the folder), and `claude plugin validate plugin` and `claude plugin validate .` pass. The portal's **Validate**, run in Phase 0 on a skeleton folder, refuses a plugin that starts a local server unless the owner's organization is Verified, and the owner will not verify one (ruling MR7); it did not mention the `vendor/pramaan` submodule (`docs/phase-0-report.md`).
+- At the repository root, `.claude-plugin/marketplace.json` lists the plugin, so users install it with `/plugin marketplace add pskaushik91/pramaan-mcp` (Appendix B.2). The marketplace follows `main`; the exact pin in `.mcp.json` is raised only in release pull requests (Section 14.8), and for the Phase 6 manual checks of a release candidate.
 
 A plugin's local MCP server runs in **Claude Code** and in **Cowork** sessions on the user's computer; claude.ai chat ignores local servers. Claude Code is where differential testing happens, so the plugin is the main channel for it. For Claude Desktop chat, users install the `.mcpb` bundle.
 
 Phase 6 checks how each client gives the allowed folders (plugin settings, project folder, workspace variables, roots) and records it in the README.
 
-The directory tracks one branch or tag of the repository. It tracks the **`release` branch**, which the release workflow moves to each release tag, so the listing changes only when a version is released, never on a push to `main`. Publishing setting: **the reviewer publishes only the first version**, with **Auto-publish passing versions** off, so each later version goes live only when the owner presses **Publish** in the portal.
+There is no `release` branch and no directory submission: what a user runs changes only when the pin in `plugin/.mcp.json` changes.
 
 ### 14.5 Where users find it
 
@@ -740,7 +740,6 @@ The directory tracks one branch or tag of the repository. It tracks the **`relea
 |---|---|---|
 | **npm** | `npm publish` | Free for public packages |
 | **Official MCP Registry** (registry.modelcontextprotocol.io, in preview) | `mcp-publisher publish` after npm. It holds metadata only and feeds downstream directories and clients. | Free |
-| **Anthropic's directory** (in claude.ai, Claude Desktop and Claude Code) | Submit the plugin from the public GitHub repository through the developer portal at claude.ai/directory/manage. Each version is validated and security-scanned; a person reviews the first listing. | No listing fee, but submitting needs a **paid Claude plan** (Pro, Max, Team or Enterprise) |
 | **GitHub releases** | The `.mcpb` bundle for Claude Desktop | Free |
 | **GitHub MCP Registry** (github.com/mcp; also shown in VS Code's MCP server list) | Built on the official MCP Registry; after publishing there, request inclusion as GitHub's instructions say at the time (in 2025 this was an email to GitHub) | Free |
 | **Cursor Directory** (cursor.directory, which Cursor's docs point to for community servers) | Its "Submit" page | Free |
@@ -758,7 +757,7 @@ Directory rules change often. Check each site's current rules in Phase 7.
 
 There is no server to host: the MCP server runs on each user's computer.
 
-- **Money:** nothing required, apart from a paid Claude plan to submit to Anthropic's directory. Optional: a code-signing certificate for the `.mcpb` bundle (self-signed works), and a custom domain for a `com.<domain>/` registry name instead of `io.github.pskaushik91/`. GitHub Actions is free for public repositories.
+- **Money:** nothing required. Optional: a code-signing certificate for the `.mcpb` bundle (self-signed works), and a custom domain for a `com.<domain>/` registry name instead of `io.github.pskaushik91/`. GitHub Actions is free for public repositories.
 - **Users:** the server is free; their own agent's model use is theirs. The response budget (Section 8) keeps the tokens Pramaan adds to a conversation small.
 - **Time:** answering issues, moving the submodule forward after Pramaan changes, and keeping up with MCP SDK and client changes.
 
@@ -768,24 +767,23 @@ There is no server to host: the MCP server runs on each user's computer.
 
 - npm, which hosts the package (`npx -y pramaan-mcp@1` downloads and starts it);
 - GitHub releases, which host the `.mcpb` bundle;
-- this repository, which the Claude plugin's directory listing points to.
+- this repository, which is also the Claude plugin marketplace.
 
 The registries and directories only hold metadata that points to these. A hosted (remote) server is out of scope (Section 17).
 
-**Accounts.** All are the owner's and free, apart from the paid Claude plan Anthropic's directory needs:
+**Accounts.** All are the owner's and free:
 
 | Account | Used for | Set up when |
 |---|---|---|
 | GitHub `pskaushik91` | the repository, releases, Actions, MCP Registry namespace `io.github.pskaushik91` | exists |
 | npm (owner's, with two-factor authentication on) | owning the `pramaan-mcp` package; the owner publishes `1.0.0-rc.1` and turns on trusted publishing | Phase 6, first release candidate |
-| claude.ai (paid plan) with GitHub connected | Anthropic's directory submission, and the portal's **Validate** check in Phase 0; its Compliance step asks for a **contact email** Anthropic can reach, which the owner chooses (a public address, not the commit address) | Phase 7 |
 | Glama, mcp.so, Smithery, Cursor Directory (each with GitHub sign-in where offered) | listings | Phase 7, only those the owner wants |
 
 **Credentials.** The agent building this never asks for, receives or types a password, token, API key or one-time code:
 
 - **Automated publishing** uses OIDC from GitHub Actions for npm and the MCP Registry, so no token is stored in the repository, in Actions secrets or anywhere else.
-- **One-time steps that need the owner's login** are done by the owner: the first `npm publish` of `1.0.0-rc.1` (from the owner's terminal, after `npm login`), turning on trusted publishing for the package on npmjs.com, approving each release in the GitHub `release` environment, signing in to each website, and reading and accepting each directory's terms (for Anthropic's directory, the Software Directory Terms and Policy).
-- **Web forms** (Anthropic's developer portal, directory submission forms): the owner signs in, in the built-in browser if they like; the agent can then fill in the forms from this document and the README, and the owner confirms each submission before it is sent.
+- **One-time steps that need the owner's login** are done by the owner: the first `npm publish` of `1.0.0-rc.1` (from the owner's terminal, after `npm login`), turning on trusted publishing for the package on npmjs.com, approving each release in the GitHub `release` environment, signing in to each website, and reading and accepting each directory's terms.
+- **Web forms** (directory submission forms): the owner signs in, in the built-in browser if they like; the agent can then fill in the forms from this document and the README, and the owner confirms each submission before it is sent.
 
 ### 14.8 Releases and versions
 
@@ -801,10 +799,9 @@ The registries and directories only hold metadata that points to these. A hosted
   2. builds, runs the whole test suite and the Packaging suite;
   3. publishes to npm by trusted publishing (pre-release versions such as `1.0.0-rc.2` under the dist-tag `next`, others under `latest`; `1.0.0-rc.1` is the owner's manual first publish, Section 14.1);
   4. publishes `server.json` to the MCP Registry (not for pre-releases);
-  5. creates the GitHub release with the `.mcpb`, its SHA-256 checksum and the `CHANGELOG.md` entry;
-  6. for versions that are not pre-releases only, moves the `release` branch to the tag (Section 14.4), so release candidates never reach Anthropic's directory.
+  5. creates the GitHub release with the `.mcpb`, its SHA-256 checksum and the `CHANGELOG.md` entry.
 - **Before the first release (decision MD2):** `1.0.0-rc.N` versions go to npm under `next`, for testing on a clean machine and in each client of Appendix B (Phase 6). `1.0.0` follows when the owner is satisfied (Phase 7).
-- **Supply chain:** GitHub Actions pinned by commit hash; Dependabot for npm and Actions; `npm audit --omit=dev` and GitHub's dependency review on every pull request; `main` protected (pull requests only, CI green); `release` protected so that only the release workflow can move it, and only forward.
+- **Supply chain:** GitHub Actions pinned by commit hash; Dependabot for npm and Actions; `npm audit --omit=dev` and GitHub's dependency review on every pull request; `main` protected (pull requests only, CI green).
 - **After release:** a deprecated version is marked with `npm deprecate` with a reason; a broken one is never unpublished but superseded by a patch. Adoption is seen only from public numbers (npm downloads, GitHub stars, directory pages), because the server has no telemetry.
 
 ### 14.9 Listing content and repository files
@@ -813,8 +810,8 @@ Written once in Phase 6, reused by every listing:
 
 - **Name:** Pramaan. **One line** (84 characters; the MCP Registry's `server.json` schema limits `description` and `title` to 100, as read in the schema draft on 2026-12-09, checked again against the published schema in Phase 6): "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports."
 - **Short description** (about 50 words) and **long description** (the README's opening), **keywords** as in Section 14.1, **categories** where a directory asks (data, testing, productivity), **icon** (the Pramaan favicon as SVG and 512 × 512 PNG), and **two screenshots or a short recording**: an agent comparing two files, and a differential test with its verdict.
-- `examples/`: a Reference and a Comparison file in Excel, CSV and JSON with a few known differences, and a saved setup, so users and directory reviewers can try the server in a minute. Example prompts in the README use them.
-- `PRIVACY.md`: the facts of Section 11 and Appendix B.6 in plain words (local only, no network requests by the server, `npx` downloading the package from npm, no telemetry, no data kept after the server stops, not aimed at children). It answers the Data handling step of Anthropic's form and any directory that asks for a privacy policy.
+- `examples/`: a Reference and a Comparison file in Excel, CSV and JSON with a few known differences, and a saved setup, so users can try the server in a minute. Example prompts in the README use them.
+- `PRIVACY.md`: the facts of Section 11 and Appendix B.6 in plain words (local only, no network requests by the server, `npx` downloading the package from npm, no telemetry, no data kept after the server stops, not aimed at children). It answers any directory that asks for a privacy policy.
 - `SECURITY.md`: how to report a vulnerability privately (GitHub private vulnerability reporting, turned on), and the supported versions (the latest minor of the current major).
 - `CONTRIBUTING.md` and issue templates (bug report with client, OS, Node version and the server's version; feature request). The rule of Section 2.1 is stated: comparison rules change in Pramaan first.
 - `glama.json` naming the maintainer (`pskaushik91`), and a `Dockerfile` that installs the released package from npm (`npm install -g pramaan-mcp@<version>`) and runs it over stdio, so Glama can build it, read its tools and score it without the submodule (Glama's documentation does not say whether it fetches submodules). The image is for introspection; users run the server from npm.
@@ -834,12 +831,13 @@ Recorded 2026-12-08, on draft 1.
   Both count as set: folders the user configures, and the folder the client works in, such as the project a coding agent works in (owner confirmed, 2026-12-08). Draft 4 records how the client's folder arrives now that MCP deprecates roots (Section 11.1); the ruling itself is unchanged.
 - **MR5. Pramaan's site and README link to Pramaan MCP**, by a Pramaan pull request in Phase 7.
 - **MR6. Not only Excel.** The server reads delimited text, JSON and JSON Lines in release 1, and XML, YAML, Parquet, more spreadsheet formats and fixed-width text in release 2 (Section 6). Functional and differential testing is a main use (Section 9).
+- **MR7. Anthropic's directory is out of scope** (recorded 2026-12-09, after Phase 0). The portal's **Validate** on the skeleton `plugin/` folder blocks a plugin that starts an MCP server on the user's computer unless the owner's organization is Verified, and the owner uses a personal account and will not verify an organization. The channels are npm, the official MCP Registry, the `.mcpb` bundle, this repository as its own plugin marketplace, and the community directories of Section 14.5. Anthropic's directory rules, the `release` branch and the portal checks are removed from this document. The finding is recorded in `docs/phase-0-report.md`.
 
 Developer decisions in draft 4, accepted by the owner on 2026-12-09 (the owner asked the developer to decide them):
 
 - **MD1. Versions.** A change that can change a result for an existing Setup is a major release (Section 14.8), so differential tests in CI never change verdict on an update the user did not choose.
 - **MD2. Release candidates first.** `1.0.0-rc.N` under npm's `next` tag before `1.0.0` (Section 14.8).
-- **MD3. The plugin pins the exact version** and the directory tracks a `release` branch (Section 14.4), as Anthropic's directory rules require.
+- **MD3. The plugin pins the exact version** (Section 14.4), so a plugin update, not a push, changes the server a user runs. (Draft 4 also had the directory track a `release` branch; that part is withdrawn by MR7.)
 - **MD4. Privacy wording.** Everywhere the documents say "no network requests", they say it of the server; `npx` itself downloads the package from npm, and the README, `PRIVACY.md` and the plugin README say so (Sections 14.4 and 14.9).
 
 ## 16. Open questions
@@ -925,7 +923,7 @@ A phase is done only when every common gate and every acceptance criterion is me
 4. An import from `vendor/pramaan` outside the allowed modules fails lint (a test proves the rule fires).
 5. A secret scan of `pramaan-mcp` is clean.
 6. The report records the SDK chosen, the protocol revisions supported, and where server instructions go in 2026-07-28.
-7. With the owner: the portal's **Validate** on a skeleton `plugin/` folder is run, and its findings on the submodule and the pinned launcher are recorded, with the plan if either blocks.
+7. With the owner: the portal's **Validate** on a skeleton `plugin/` folder is run and its findings are recorded. (Done 2026-12-09: it blocks a plugin that starts a local server unless the organization is Verified, so Anthropic's directory is out of scope, ruling MR7. The submodule was not mentioned.)
 
 #### Phase 1: Discovery for Excel, CSV and delimited text
 
@@ -1010,22 +1008,20 @@ A phase is done only when every common gate and every acceptance criterion is me
 
 1. Common gates met.
 2. Packaging suite: the npm tarball has no `xlsx` dependency, holds only the files of Section 14.1 and starts with `npx`; `mcpb validate` passes and the bundle starts; `server.json` passes the published registry schema; `claude plugin validate plugin` passes; the version-sync test passes.
-3. The release workflow publishes an `rc` to npm under `next` with provenance, only after the owner's approval, and does not move the `release` branch.
-4. The portal's **Validate** passes for the plugin folder, with the expected hold for the pinned `npx` package and no blocks.
-5. A security review of path handling, writes and parsing is done; every finding is fixed or recorded with the owner's agreement.
-6. **Manual checks** from the published `rc`, on a machine that never saw the repository, recorded in `docs/manual-test-checklist.md`: the workflows of Sections 7.10 and 9 on `examples/` in Claude Code (server, and plugin from this repository's marketplace), Cowork (including whether the empty folder setting loads, Section 14.4), Claude Desktop (`.mcpb` and JSON), Cursor and VS Code, on macOS and Windows. The README marks any client not checked by hand.
-7. Every command in the README runs as written.
+3. The release workflow publishes an `rc` to npm under `next` with provenance, only after the owner's approval.
+4. A security review of path handling, writes and parsing is done; every finding is fixed or recorded with the owner's agreement.
+5. **Manual checks** from the published `rc`, on a machine that never saw the repository, recorded in `docs/manual-test-checklist.md`: the workflows of Sections 7.10 and 9 on `examples/` in Claude Code (server, and plugin from this repository's marketplace), Cowork (including whether the empty folder setting loads, Section 14.4), Claude Desktop (`.mcpb` and JSON), Cursor and VS Code, on macOS and Windows. The README marks any client not checked by hand.
+6. Every command in the README runs as written.
 
 #### Phase 7: Publishing
 
 **Builds:** version `1.0.0` and the listings, in the order below. Each step that publishes or signs in is done by the owner, or by the agent with the owner's yes for that step (Section 14.7).
 
-1. **Version 1.0.0:** a release pull request, then the tag `v1.0.0`; the owner approves the workflow run, which publishes to npm (`latest`) and the MCP Registry, creates the GitHub release with the `.mcpb`, and moves the `release` branch (Section 14.8).
-2. **Anthropic's directory:** the owner signs in at claude.ai/directory/manage with GitHub connected; the agent runs `claude plugin validate` and fills in the submission (**Plugin bundle**; repository `pskaushik91/pramaan-mcp`, plugin path `plugin`, branch `release`; **Validate**; Data handling answers from `PRIVACY.md`; publishing settings as in Section 14.4); the owner gives the contact email, reads and ticks the acknowledgements, and presses **Submit for review**.
-3. **GitHub MCP Registry and VS Code:** request inclusion as GitHub's current instructions say.
-4. **Community directories:** Glama (from `glama.json` and the `Dockerfile`), PulseMCP (pulls from the registry: check only), mcp.so, Smithery, Cursor Directory and an awesome-mcp-servers pull request. Docker MCP Catalog only if the owner wants it.
-5. **Pramaan's site and README:** a link to Pramaan MCP (ruling MR5), by a Pramaan pull request.
-6. **After listing:** GitHub private vulnerability reporting on; each listing's URL in the README.
+1. **Version 1.0.0:** a release pull request, then the tag `v1.0.0`; the owner approves the workflow run, which publishes to npm (`latest`) and the MCP Registry, and creates the GitHub release with the `.mcpb` (Section 14.8).
+2. **GitHub MCP Registry and VS Code:** request inclusion as GitHub's current instructions say.
+3. **Community directories:** Glama (from `glama.json` and the `Dockerfile`), PulseMCP (pulls from the registry: check only), mcp.so, Smithery, Cursor Directory and an awesome-mcp-servers pull request. Docker MCP Catalog only if the owner wants it.
+4. **Pramaan's site and README:** a link to Pramaan MCP (ruling MR5), by a Pramaan pull request.
+5. **After listing:** GitHub private vulnerability reporting on; each listing's URL in the README.
 
 **Acceptance:**
 
@@ -1231,7 +1227,7 @@ This appendix is the content of the user README (Phase 6), which shows it with s
 
 ### B.2 Installing
 
-**Claude Code (plugin, recommended).** From Anthropic's directory: run `/plugin`, find **Pramaan**, install. Or from this repository, which is also a plugin marketplace (`.claude-plugin/marketplace.json` at the repository root):
+**Claude Code (plugin, recommended).** From this repository, which is also a plugin marketplace (`.claude-plugin/marketplace.json` at the repository root):
 
 ```text
 /plugin marketplace add pskaushik91/pramaan-mcp
