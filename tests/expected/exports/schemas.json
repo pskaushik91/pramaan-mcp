@@ -1,0 +1,43 @@
+{
+  "_note": "Phase 4, Export conformance and Setup input suites (SPEC §7.7, §7.8, §13): what the two JSON Schemas in schemas/ must accept and refuse. Worked out by hand from SPEC §7.7 and §7.8, never by running the code. Positive cases are the whole files of results-files.json and the `content` of setups.json; each negative case names the change made to a copy of a valid file and the schema must then refuse it.",
+  "files": {
+    "results": "schemas/pramaan-mcp-results.schema.json",
+    "setup": "schemas/pramaan-mcp-setup.schema.json"
+  },
+  "schemaFacts": {
+    "results": { "$schema": "https://json-schema.org/draft/2020-12/schema", "title": "pramaan-mcp-results", "type": "object", "formatConst": "pramaan-mcp-results", "formatVersionConst": 1, "additionalProperties": false },
+    "setup": { "$schema": "https://json-schema.org/draft/2020-12/schema", "title": "pramaan-mcp-setup", "type": "object", "formatConst": "pramaan-mcp-setup", "formatVersionConst": 1, "additionalProperties": false }
+  },
+  "resultsMustRefuse": [
+    { "id": "R-01", "change": "remove the top-level `format`" },
+    { "id": "R-02", "change": "set `format` to \"pramaan-setup\"" },
+    { "id": "R-03", "change": "set `format_version` to 2" },
+    { "id": "R-04", "change": "remove `counts`" },
+    { "id": "R-05", "change": "set `verdict.result` to \"maybe\"" },
+    { "id": "R-06", "change": "set `counts.all_match_true` to the text \"3\"" },
+    { "id": "R-07", "change": "add a top-level property `rows`" },
+    { "id": "R-08", "change": "remove `detail` from the first cell of the first mismatch of the orders file" },
+    { "id": "R-09", "change": "set the `detail.kind` of that cell to \"other\"" },
+    { "id": "R-10", "change": "set a duplicate's `handling.comparison` to \"Merged\"" },
+    { "id": "R-11", "change": "set a data issue's `side` to \"Both\"" },
+    { "id": "R-12", "change": "remove `differences.only_in_reference`" },
+    { "id": "R-13", "change": "set `run_time` to \"yesterday\"" }
+  ],
+  "setupMustRefuse": [
+    { "id": "T-01", "change": "set `formatVersion` to 2" },
+    { "id": "T-02", "change": "set `format` to \"pramaan-setup\"" },
+    { "id": "T-03", "change": "remove `keyPairs`" },
+    { "id": "T-04", "change": "make `keyPairs` an empty list" },
+    { "id": "T-05", "change": "set `comparison.aggregation` to \"Sum\"" },
+    { "id": "T-06", "change": "set `threshold` to -1" },
+    { "id": "T-07", "change": "add a top-level property `rows`" },
+    { "id": "T-08", "change": "set a filter's `condition` to \"Matches\"" },
+    { "id": "T-09", "change": "give a Compare Pair a `function` of \"Median\"" },
+    { "id": "T-10", "change": "set `ignoreSign` to the text \"no\"" }
+  ],
+  "setupMustAccept": [
+    { "id": "T-11", "change": "a side with no `file` (a batch template, SPEC §9.4), when everything else is valid" },
+    { "id": "T-12", "change": "no `comparePairs` and no `excludeColumns`" }
+  ],
+  "shipped": "The files in schemas/ equal what the generator writes from the server's Zod schemas (a test runs the generator and compares byte for byte), so a schema can never drift from the code."
+}
