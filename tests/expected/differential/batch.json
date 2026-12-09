@@ -1,0 +1,221 @@
+{
+  "_note": "Phase 5, expected compare_batch results, worked out by hand from SPEC §7.5 (duplicates), §8.1 to §8.3 (budget, paging), §9.2 (verdict), §9.4 (compare_batch) and Pramaan SPEC §2, §4.8 and §6, from the files in tests/data/differential/ (the baseline/ and candidate/ folders, and batch/names, batch/stems), never by running the code. Folders are relative to the allowed folder tests/data/differential. Every scenario uses the template tests/data/differential/batch/templates/id-key.pramaan-mcp.json, or the same Setup inline: both sides empty, keyPairs [\"id\"]. A line is a pair ('pair') or a file with no partner ('unpaired'). Lines come in this order (decision D1 of the Phase 5 report): pairs whose verdict is different, then pairs that could not run or were stopped for duplicate keys, then files only in the Comparison folder, then files only in the Reference folder, then pairs whose verdict is same; each group in file name order (names compared after NFC normalisation). A pair line gives `name` (the shared name; with same_stem the name without its extension), the two file names, the result (same, different, could_not_run, stopped_for_duplicates), and for a completed run its counts: found, only_in_comparison and only_in_reference (keys), false_results (the number of FALSE results, as in the verdict reason '12 FALSE results in total'), duplicate_keys (keys that repeat on either side) and the verdict reasons' texts. A pair that could not run lists Pramaan's validation messages as `problems`. Side labels follow Pramaan's rule (SPEC §2): two files with the same name give '<stem> · <stem> (Comparison)' and '(Reference)'; files with different names but the same stem give the full file names. Totals sum the numbers of the lines. The batch verdict is 'same' only when at least one pair was made, every pair is same and no file is unpaired (decision D2: a batch that compared nothing is never the same). Reason codes and texts of the batch verdict, in this order: pairs_different '<n> pair(s) different'; pairs_could_not_run '<n> pair(s) could not be run'; pairs_stopped_for_duplicates '<n> pair(s) stopped for duplicate keys'; files_only_in_comparison '<n> file(s) only in the Comparison folder'; files_only_in_reference '<n> file(s) only in the Reference folder'; no_pairs 'No files were paired'.",
+  "allowedFolder": "tests/data/differential",
+  "template": { "comparison": {}, "reference": {}, "keyPairs": ["id"] },
+  "templateFile": "batch/templates/id-key.pramaan-mcp.json",
+  "withFileTemplateFile": "batch/templates/with-file.pramaan-mcp.json",
+  "scenarios": {
+    "differential": {
+      "_note": "The top-level candidate/ and baseline/ folders: clean.csv, dupes.csv (3001 repeats in the Comparison) and orders.csv (no id column). Key id.",
+      "args": { "comparison_folder": "candidate", "reference_folder": "baseline" },
+      "match": "same_name",
+      "verdict": {
+        "result": "different",
+        "reasons": [
+          { "code": "pairs_different", "count": 1, "text": "1 pair different" },
+          { "code": "pairs_could_not_run", "count": 1, "text": "1 pair could not be run" }
+        ]
+      },
+      "totals": {
+        "pairs": 3, "same": 1, "different": 1, "could_not_run": 1, "stopped_for_duplicates": 0,
+        "files_only_in_comparison": 0, "files_only_in_reference": 0,
+        "keys_found": 5, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 1
+      },
+      "lines": [
+        { "kind": "pair", "name": "dupes.csv", "comparison_file": "dupes.csv", "reference_file": "dupes.csv", "result": "different", "found": 2, "only_in_comparison": 0, "only_in_reference": 0, "false_results": 0, "duplicate_keys": 1, "reasons": ["1 duplicate key in dupes · dupes (Comparison)"] },
+        {
+          "kind": "pair", "name": "orders.csv", "comparison_file": "orders.csv", "reference_file": "orders.csv", "result": "could_not_run",
+          "problems": [
+            "Key Pairs row 1: the Comparison header id is not in row 1 of the Comparison sheet orders.",
+            "Key Pairs row 1: the Reference header id is not in row 1 of the Reference sheet orders."
+          ]
+        },
+        { "kind": "pair", "name": "clean.csv", "comparison_file": "clean.csv", "reference_file": "clean.csv", "result": "same", "found": 3, "only_in_comparison": 0, "only_in_reference": 0, "false_results": 0, "duplicate_keys": 0, "reasons": [] }
+      ],
+      "storedRuns": 2,
+      "progress": [[1, 3], [2, 3], [3, 3]],
+      "textStartsWith": "Batch verdict: different.",
+      "textMustContain": ["1 pair different", "1 pair could not be run", "dupes.csv", "orders.csv", "clean.csv", "Key Pairs row 1: the Comparison header id is not in row 1 of the Comparison sheet orders."],
+      "nextStepMentions": ["get_results"]
+    },
+    "differentialStop": {
+      "_note": "The same folders with on_duplicates 'stop': dupes.csv is not run (no run is stored); its line carries Pramaan's duplicates text and counts the duplicate key.",
+      "args": { "comparison_folder": "candidate", "reference_folder": "baseline", "on_duplicates": "stop" },
+      "match": "same_name",
+      "verdict": {
+        "result": "different",
+        "reasons": [
+          { "code": "pairs_could_not_run", "count": 1, "text": "1 pair could not be run" },
+          { "code": "pairs_stopped_for_duplicates", "count": 1, "text": "1 pair stopped for duplicate keys" }
+        ]
+      },
+      "totals": {
+        "pairs": 3, "same": 1, "different": 0, "could_not_run": 1, "stopped_for_duplicates": 1,
+        "files_only_in_comparison": 0, "files_only_in_reference": 0,
+        "keys_found": 3, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 1
+      },
+      "lines": [
+        { "kind": "pair", "name": "dupes.csv", "result": "stopped_for_duplicates", "duplicate_keys": 1, "notice": "There is 1 duplicate key (dupes · dupes (Comparison): 1, dupes · dupes (Reference): 0). Do you want to proceed?" },
+        { "kind": "pair", "name": "orders.csv", "result": "could_not_run" },
+        { "kind": "pair", "name": "clean.csv", "result": "same", "found": 3 }
+      ],
+      "storedRuns": 1
+    },
+    "names": {
+      "_note": "batch/names: a.csv same (3 keys); b.csv different (B1 matches, B2 is 6 against 60, B3 is only in the Reference, B4 only in the Comparison); only-cand.csv and only-ref.csv have no partner; notes.txt is not a table Pramaan reads and nested/ is a subfolder (top level only).",
+      "args": { "comparison_folder": "batch/names/candidate", "reference_folder": "batch/names/baseline" },
+      "match": "same_name",
+      "verdict": {
+        "result": "different",
+        "reasons": [
+          { "code": "pairs_different", "count": 1, "text": "1 pair different" },
+          { "code": "files_only_in_comparison", "count": 1, "text": "1 file only in the Comparison folder" },
+          { "code": "files_only_in_reference", "count": 1, "text": "1 file only in the Reference folder" }
+        ]
+      },
+      "totals": {
+        "pairs": 2, "same": 1, "different": 1, "could_not_run": 0, "stopped_for_duplicates": 0,
+        "files_only_in_comparison": 1, "files_only_in_reference": 1,
+        "keys_found": 5, "keys_only_in_comparison": 1, "keys_only_in_reference": 1, "false_results": 1, "duplicate_keys": 0
+      },
+      "lines": [
+        {
+          "kind": "pair", "name": "b.csv", "comparison_file": "b.csv", "reference_file": "b.csv", "result": "different",
+          "found": 2, "only_in_comparison": 1, "only_in_reference": 1, "false_results": 1, "duplicate_keys": 0,
+          "reasons": ["1 key Only in b · b (Comparison)", "1 key Only in b · b (Reference)", "1 FALSE result in total"]
+        },
+        { "kind": "unpaired", "side": "Comparison", "file": "only-cand.csv", "reason": "no_counterpart" },
+        { "kind": "unpaired", "side": "Reference", "file": "only-ref.csv", "reason": "no_counterpart" },
+        { "kind": "pair", "name": "a.csv", "comparison_file": "a.csv", "reference_file": "a.csv", "result": "same", "found": 3, "only_in_comparison": 0, "only_in_reference": 0, "false_results": 0, "duplicate_keys": 0, "reasons": [] }
+      ],
+      "storedRuns": 2,
+      "textMustContain": ["only-cand.csv", "only-ref.csv", "1 file only in the Comparison folder"],
+      "textMustNotContain": ["notes.txt", "extra.csv"]
+    },
+    "namesIncludeA": {
+      "_note": "include ['a.csv'] keeps one pair, which is the same, and leaves the unpaired files out of both lists.",
+      "args": { "comparison_folder": "batch/names/candidate", "reference_folder": "batch/names/baseline", "include": ["a.csv"] },
+      "match": "same_name",
+      "verdict": { "result": "same", "reasons": [] },
+      "totals": {
+        "pairs": 1, "same": 1, "different": 0, "could_not_run": 0, "stopped_for_duplicates": 0,
+        "files_only_in_comparison": 0, "files_only_in_reference": 0,
+        "keys_found": 3, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 0
+      },
+      "lines": [{ "kind": "pair", "name": "a.csv", "result": "same", "found": 3 }],
+      "textStartsWith": "Batch verdict: same."
+    },
+    "namesExclude": {
+      "_note": "include '*.csv' with exclude 'only-*' and 'b.csv' (patterns match file names without regard to case, * matches any characters): the one pair left is a.csv.",
+      "args": { "comparison_folder": "batch/names/candidate", "reference_folder": "batch/names/baseline", "include": ["*.CSV"], "exclude": ["only-*", "b.csv"] },
+      "match": "same_name",
+      "verdict": { "result": "same", "reasons": [] },
+      "totals": {
+        "pairs": 1, "same": 1, "different": 0, "could_not_run": 0, "stopped_for_duplicates": 0,
+        "files_only_in_comparison": 0, "files_only_in_reference": 0,
+        "keys_found": 3, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 0
+      },
+      "lines": [{ "kind": "pair", "name": "a.csv", "result": "same", "found": 3 }]
+    },
+    "stemsSameName": {
+      "_note": "batch/stems with same_name: only twin.csv has a file of the same name on both sides (same, 1 key); items.json and parts.jsonl are only in the Comparison folder; items.csv, parts.csv and twin.json only in the Reference folder.",
+      "args": { "comparison_folder": "batch/stems/candidate", "reference_folder": "batch/stems/baseline" },
+      "match": "same_name",
+      "verdict": {
+        "result": "different",
+        "reasons": [
+          { "code": "files_only_in_comparison", "count": 2, "text": "2 files only in the Comparison folder" },
+          { "code": "files_only_in_reference", "count": 3, "text": "3 files only in the Reference folder" }
+        ]
+      },
+      "totals": {
+        "pairs": 1, "same": 1, "different": 0, "could_not_run": 0, "stopped_for_duplicates": 0,
+        "files_only_in_comparison": 2, "files_only_in_reference": 3,
+        "keys_found": 1, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 0
+      },
+      "lines": [
+        { "kind": "unpaired", "side": "Comparison", "file": "items.json", "reason": "no_counterpart" },
+        { "kind": "unpaired", "side": "Comparison", "file": "parts.jsonl", "reason": "no_counterpart" },
+        { "kind": "unpaired", "side": "Reference", "file": "items.csv", "reason": "no_counterpart" },
+        { "kind": "unpaired", "side": "Reference", "file": "parts.csv", "reason": "no_counterpart" },
+        { "kind": "unpaired", "side": "Reference", "file": "twin.json", "reason": "no_counterpart" },
+        { "kind": "pair", "name": "twin.csv", "comparison_file": "twin.csv", "reference_file": "twin.csv", "result": "same", "found": 1, "only_in_comparison": 0, "only_in_reference": 0, "false_results": 0, "duplicate_keys": 0, "reasons": [] }
+      ]
+    },
+    "stemsSameStem": {
+      "_note": "batch/stems with same_stem: items.json pairs with items.csv (same, 2 keys, labels are the full file names because the names differ), parts.jsonl with parts.csv (Bolt against Bolts: 1 FALSE result). The stem twin is shared by two files in the Reference folder (twin.csv, twin.json), so no pair can be made: all three files are listed as unpaired, as ambiguous.",
+      "args": { "comparison_folder": "batch/stems/candidate", "reference_folder": "batch/stems/baseline", "match": "same_stem" },
+      "match": "same_stem",
+      "verdict": {
+        "result": "different",
+        "reasons": [
+          { "code": "pairs_different", "count": 1, "text": "1 pair different" },
+          { "code": "files_only_in_comparison", "count": 1, "text": "1 file only in the Comparison folder" },
+          { "code": "files_only_in_reference", "count": 2, "text": "2 files only in the Reference folder" }
+        ]
+      },
+      "totals": {
+        "pairs": 2, "same": 1, "different": 1, "could_not_run": 0, "stopped_for_duplicates": 0,
+        "files_only_in_comparison": 1, "files_only_in_reference": 2,
+        "keys_found": 4, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 1, "duplicate_keys": 0
+      },
+      "lines": [
+        { "kind": "pair", "name": "parts", "comparison_file": "parts.jsonl", "reference_file": "parts.csv", "result": "different", "found": 2, "only_in_comparison": 0, "only_in_reference": 0, "false_results": 1, "duplicate_keys": 0, "reasons": ["1 FALSE result in total"] },
+        { "kind": "unpaired", "side": "Comparison", "file": "twin.csv", "reason": "ambiguous" },
+        { "kind": "unpaired", "side": "Reference", "file": "twin.csv", "reason": "ambiguous" },
+        { "kind": "unpaired", "side": "Reference", "file": "twin.json", "reason": "ambiguous" },
+        { "kind": "pair", "name": "items", "comparison_file": "items.json", "reference_file": "items.csv", "result": "same", "found": 2, "only_in_comparison": 0, "only_in_reference": 0, "false_results": 0, "duplicate_keys": 0, "reasons": [] }
+      ],
+      "textMustContain": ["items.json", "items.csv", "parts.jsonl", "parts.csv"]
+    }
+  },
+  "empty": {
+    "_note": "Folders made by the test, with no table Pramaan reads on either side (only a .txt file): nothing is paired, and a batch that compared nothing is not the same (D2). With one CSV file in the Comparison folder only: that file is unpaired and nothing is paired.",
+    "neitherSide": {
+      "verdict": { "result": "different", "reasons": [{ "code": "no_pairs", "count": 0, "text": "No files were paired" }] },
+      "totals": { "pairs": 0, "same": 0, "different": 0, "could_not_run": 0, "stopped_for_duplicates": 0, "files_only_in_comparison": 0, "files_only_in_reference": 0, "keys_found": 0, "keys_only_in_comparison": 0, "keys_only_in_reference": 0, "false_results": 0, "duplicate_keys": 0 },
+      "lines": []
+    },
+    "oneFile": {
+      "verdict": {
+        "result": "different",
+        "reasons": [
+          { "code": "files_only_in_comparison", "count": 1, "text": "1 file only in the Comparison folder" },
+          { "code": "no_pairs", "count": 0, "text": "No files were paired" }
+        ]
+      },
+      "lines": [{ "kind": "unpaired", "side": "Comparison", "file": "lonely.csv", "reason": "no_counterpart" }]
+    }
+  },
+  "errors": {
+    "templateNamesAFile": { "mustMention": ["file", "template"] },
+    "pramaanSetupFile": { "mustMention": ["Pramaan web app setup file", "template"] },
+    "neitherSetupNorFile": { "mustMention": ["exactly one", "setup_file", "setup"] },
+    "noKeyPairs": { "mustMention": ["keyPairs"] },
+    "folderIsAFile": { "mustMention": ["not found"] },
+    "outsideAllowedFolders": { "mustMention": ["outside the allowed folders"] },
+    "noAllowedFolder": { "mustMention": ["No folder is allowed"] },
+    "runDropped": { "mustMention": ["compare_batch", "again"] }
+  },
+  "runStore": {
+    "_note": "25 pairs made by the test (p01.csv to p25.csv, each id,v with keys K1 and K2). The pair p05, p10, p15, p20 and p25 differ in v of K2 (2 against 3), the others are the same. Pairs run in file name order, so with --max-runs 10 the runs of p16 to p25 are kept and those of p01 to p15 are dropped, oldest first. Every line stays; the dropped lines say so; get_results on a dropped run says to run the pair again.",
+    "pairs": 25,
+    "differentEvery": 5,
+    "maxRuns": 10,
+    "keptFrom": 16,
+    "runsNotKept": 15,
+    "differentTotal": 5,
+    "sameTotal": 20
+  },
+  "paging": {
+    "_note": "60 pairs made by the test with long file names, every fourth pair (4th, 8th ...) different. At a budget of 4,000, 24,000 and 100,000 characters every page is within the budget, the verdict and the totals are complete on every page, and following next_cursor gives every line once, in the order of a single page of all lines (the CLI result).",
+    "pairs": 60,
+    "differentEvery": 4,
+    "budgets": [4000, 24000, 100000]
+  },
+  "cancellation": {
+    "_note": "5 pairs; the signal is aborted when the second pair's progress is reported: the call ends with the cancellation, the run store is as it was before (no run of the batch is stored).",
+    "pairs": 5,
+    "abortAfterProgress": 2
+  }
+}

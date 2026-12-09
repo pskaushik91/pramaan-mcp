@@ -1,0 +1,7 @@
+{
+  "format": "pramaan-mcp-setup",
+  "formatVersion": 1,
+  "comparison": {},
+  "reference": {},
+  "keyPairs": ["id"]
+}

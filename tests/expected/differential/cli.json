@@ -1,0 +1,40 @@
+{
+  "_note": "Phase 5, expected command-line runs (SPEC §9.5), worked out by hand. Commands run in tests/data/differential (the working folder), with the built dist/cli.js, and give the exit code (0 the verdict is same, 1 it is different, 2 a Setup is invalid or a file cannot be read, or the command line is wrong) and what goes to stdout and stderr. The setup files are in tests/data/differential/setups/ (file names in them are relative to that folder) and the batch template in batch/templates/. In a command-line run the folders named on the command line are the allowed folders (SPEC §11.1): the folder of the setup file, the folders of --comparison and --reference, --out, each --root, and the working folder the command runs in (decision D6 of the Phase 5 report: a setup file may name files beside it or elsewhere in the project, as ../candidate/orders.csv). stdout holds only the result (the text rendering of the tool result without a budget, or the structured content with --format json); a message about an invalid Setup or an unreadable file goes to stderr and stdout stays empty (decision D5 of the Phase 5 report). With --export, the text form ends with a line 'Wrote <path>' per file, and the JSON form adds an `exports` list of {path, format} to the structured content; every other member equals the tool result. The same Setup gives the same result as the tool, apart from the run id.",
+  "compare": [
+    { "id": "CL-01", "args": ["compare", "--setup", "setups/clean.pramaan-mcp.json"], "exit": 0, "stdoutContains": ["Verdict: same."], "stderr": "" },
+    { "id": "CL-02", "args": ["compare", "--setup", "setups/orders.pramaan-mcp.json"], "exit": 1, "stdoutContains": ["Verdict: different.", "1 key Only in orders · orders (Comparison)"], "stderr": "" },
+    { "id": "CL-03", "args": ["compare", "--setup", "setups/broken.pramaan-mcp.json"], "exit": 2, "stdout": "", "stderrContains": ["Key Pairs row 1: the Comparison header nope is not in row 1 of the Comparison sheet clean."] },
+    { "id": "CL-04", "args": ["compare", "--setup", "setups/missing.pramaan-mcp.json"], "exit": 2, "stdout": "", "stderrContains": ["missing.csv"] },
+    { "id": "CL-05", "args": ["compare", "--setup", "setups/not-there.pramaan-mcp.json"], "exit": 2, "stdout": "", "stderrContains": ["not found"] },
+    { "id": "CL-06", "args": ["compare", "--setup", "setups/dupes.pramaan-mcp.json"], "exit": 1, "stdoutContains": ["There is 1 duplicate key", "Verdict: different."] },
+    { "id": "CL-07", "args": ["compare", "--setup", "setups/dupes.pramaan-mcp.json", "--on-duplicates", "stop"], "exit": 1, "stdoutContains": ["There is 1 duplicate key", "Do you want to proceed?"], "stdoutNotContains": ["Verdict:"] },
+    { "id": "CL-08", "args": ["compare", "--setup", "setups/clean.pramaan-mcp.json", "--format", "json"], "exit": 0, "stdoutIsJson": true, "jsonPaths": { "status": "completed", "verdict.result": "same" } }
+  ],
+  "usage": [
+    { "id": "CL-20", "args": ["compare"], "exit": 2, "stdout": "", "stderrContains": ["--setup"] },
+    { "id": "CL-21", "args": ["compare", "--setup", "setups/clean.pramaan-mcp.json", "--bogus"], "exit": 2, "stdout": "", "stderrContains": ["--bogus"] },
+    { "id": "CL-22", "args": ["compare", "--setup", "setups/clean.pramaan-mcp.json", "--format", "yaml"], "exit": 2, "stdout": "", "stderrContains": ["--format"] },
+    { "id": "CL-23", "args": ["compare", "--setup", "setups/clean.pramaan-mcp.json", "--export", "pdf"], "exit": 2, "stdout": "", "stderrContains": ["--export"] },
+    { "id": "CL-24", "args": ["compare-batch", "--comparison", "candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json"], "exit": 2, "stdout": "", "stderrContains": ["--reference"] },
+    { "id": "CL-25", "args": ["compare-batch", "--reference", "baseline", "--setup", "batch/templates/id-key.pramaan-mcp.json"], "exit": 2, "stdout": "", "stderrContains": ["--comparison"] },
+    { "id": "CL-26", "args": ["compare-batch", "--reference", "baseline", "--comparison", "candidate"], "exit": 2, "stdout": "", "stderrContains": ["--setup"] },
+    { "id": "CL-27", "args": ["compare-batch", "--reference", "baseline", "--comparison", "candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--match", "same_path"], "exit": 2, "stdout": "", "stderrContains": ["--match"] },
+    { "id": "CL-28", "args": ["frobnicate"], "exit": 2, "stdout": "", "stderrContains": ["frobnicate"] },
+    { "id": "CL-29", "args": ["compare-batch", "--reference", "baseline", "--comparison", "candidate", "--setup", "batch/templates/with-file.pramaan-mcp.json"], "exit": 2, "stdout": "", "stderrContains": ["template"] }
+  ],
+  "batch": [
+    { "id": "CB-01", "args": ["compare-batch", "--reference", "batch/names/baseline", "--comparison", "batch/names/candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json"], "exit": 1, "scenario": "names", "stdoutStartsWith": "Batch verdict: different." },
+    { "id": "CB-02", "args": ["compare-batch", "--reference", "batch/names/baseline", "--comparison", "batch/names/candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--include", "a.csv"], "exit": 0, "scenario": "namesIncludeA", "stdoutStartsWith": "Batch verdict: same." },
+    { "id": "CB-03", "args": ["compare-batch", "--reference", "baseline", "--comparison", "candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json"], "exit": 2, "scenario": "differential", "_note": "orders.csv cannot run with key id (its Setup is invalid for that pair): exit 2 wins over the different pair (decision D4)" },
+    { "id": "CB-04", "args": ["compare-batch", "--reference", "baseline", "--comparison", "candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--exclude", "orders.csv", "--exclude", "dupes.csv"], "exit": 0, "stdoutStartsWith": "Batch verdict: same.", "_note": "only clean.csv is left" },
+    { "id": "CB-05", "args": ["compare-batch", "--reference", "batch/stems/baseline", "--comparison", "batch/stems/candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--match", "same_stem"], "exit": 1, "scenario": "stemsSameStem" },
+    { "id": "CB-06", "args": ["compare-batch", "--reference", "baseline", "--comparison", "candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--on-duplicates", "stop", "--exclude", "orders.csv"], "exit": 1, "_note": "dupes.csv is stopped (a pair that would be different): exit 1, and a stopped pair counts as not same" },
+    { "id": "CB-07", "args": ["compare-batch", "--reference", "batch/names/baseline", "--comparison", "batch/names/candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--format", "json"], "exit": 1, "scenario": "names", "stdoutIsJson": true }
+  ],
+  "exports": {
+    "_note": "compare with --export json --out reports/ creates reports/ (a folder named on the command line) inside a temporary copy of tests/data/differential, writes one JSON results file there and prints its path; --export xlsx writes the workbook; both given writes both. Existing files are never overwritten (a second run adds _2). compare-batch --export json writes one results file per completed pair.",
+    "compareJson": { "args": ["compare", "--setup", "setups/orders.pramaan-mcp.json", "--export", "json", "--out", "reports"], "exit": 1, "files": 1, "extension": ".json" },
+    "compareBoth": { "args": ["compare", "--setup", "setups/orders.pramaan-mcp.json", "--export", "json", "--export", "xlsx", "--out", "reports"], "exit": 1, "files": 2 },
+    "batchJson": { "args": ["compare-batch", "--reference", "batch/names/baseline", "--comparison", "batch/names/candidate", "--setup", "batch/templates/id-key.pramaan-mcp.json", "--export", "json", "--out", "reports"], "exit": 1, "files": 2 }
+  }
+}

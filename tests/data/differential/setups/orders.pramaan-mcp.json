@@ -1,0 +1,8 @@
+{
+  "format": "pramaan-mcp-setup",
+  "formatVersion": 1,
+  "comparison": { "file": "../candidate/orders.csv" },
+  "reference": { "file": "../baseline/orders.csv" },
+  "keyPairs": ["order_id"],
+  "excludeColumns": ["generated_at"]
+}
