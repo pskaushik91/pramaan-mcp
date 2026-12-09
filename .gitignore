@@ -3,3 +3,4 @@ dist/
 *.tgz
 *.mcpb
 .DS_Store
+package.json.pack-backup
