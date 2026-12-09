@@ -1,6 +1,6 @@
 # Pramaan MCP: Reference vs Comparison Data Compare for AI agents
 
-Status: draft 4, 2026-12-09. Draft 3 added the exact interface agents see (Appendix A), the user guide (Appendix B), and hosting, accounts and publishing steps (Section 14.7, Phase 7). Draft 4 closes the gaps a publishing review found: Anthropic's directory rules for plugins (Section 14.4), releases and versions (Section 14.8), listing content and repository files (Section 14.9), the protocol revision (Section 7.11) and developer decisions MD1 to MD4 (Section 15). The owner's rulings on draft 1 are in Section 15. Nothing here is built yet; the Pramaan changes it needs are under way (Section 2.1).
+Status: draft 5, 2026-12-09. Draft 3 added the exact interface agents see (Appendix A), the user guide (Appendix B), and hosting, accounts and publishing steps (Section 14.7, Phase 7). Draft 4 closes the gaps a publishing review found: Anthropic's directory rules for plugins (Section 14.4), releases and versions (Section 14.8), listing content and repository files (Section 14.9), the protocol revision (Section 7.11) and developer decisions MD1 to MD4 (Section 15, accepted). Draft 5 makes each phase's acceptance criteria explicit (Section 18). The owner's rulings on draft 1 are in Section 15. Nothing here is built yet; the Pramaan changes it needs are under way (Section 2.1).
 
 ## 1. Purpose
 
@@ -835,7 +835,7 @@ Recorded 2026-12-08, on draft 1.
 - **MR5. Pramaan's site and README link to Pramaan MCP**, by a Pramaan pull request in Phase 7.
 - **MR6. Not only Excel.** The server reads delimited text, JSON and JSON Lines in release 1, and XML, YAML, Parquet, more spreadsheet formats and fixed-width text in release 2 (Section 6). Functional and differential testing is a main use (Section 9).
 
-Developer decisions in draft 4 (the owner delegates small decisions; listed here for review):
+Developer decisions in draft 4, accepted by the owner on 2026-12-09 (the owner asked the developer to decide them):
 
 - **MD1. Versions.** A change that can change a result for an existing Setup is a major release (Section 14.8), so differential tests in CI never change verdict on an update the user did not choose.
 - **MD2. Release candidates first.** `1.0.0-rc.N` under npm's `next` tag before `1.0.0` (Section 14.8).
@@ -862,75 +862,195 @@ Developer decisions in draft 4 (the owner delegates small decisions; listed here
 
 ## 18. Build phases
 
-As in Pramaan: one phase at a time. A phase is done when its tests pass, every earlier phase's tests still pass, and its checklist is met. Each phase ends with `docs/phase-<n>-report.md` (what was built, tests and results, deviations, open questions) and a stop for the owner's review.
+### 18.1 How a phase is run and accepted
 
-### Phase 0: Repositories, licence and conformance harness
+As in Pramaan, one phase at a time, and each phase follows these steps:
 
-- Pramaan: secret scan of the full history and test-data check (done 2026-12-08), `LICENSE` and pipe-delimiter pull requests merged and repository public (done 2026-12-09; ruling MR2).
-- `pramaan-mcp`: repository (public), submodule, `CLAUDE.md`, MIT licence, ESLint import and network rules, tsconfig (Node only, no DOM lib), CI on three systems and two time zones, `check:engine-deps`.
-- A bundled build that starts over stdio and lists zero tools.
-- Engine conformance and step-by-step path suites over all Pramaan scenarios.
-- Choice of MCP SDK version and the protocol revisions supported, recorded after reading the 2026-07-28 changelog (Section 7.11).
-- With the owner (paid Claude plan): the portal's **Validate** on this repository with a skeleton `plugin/` folder, to learn early how it treats the submodule and the pinned `npx` launcher (Section 14.4).
-- **Checklist:** conformance suites green; no `xlsx` in the built package's dependencies; no import outside the allowed Pramaan modules; secret scan clean.
+1. **Expectations first.** Before writing a phase's code, write the expected results its tests check: by reasoning from this document and Pramaan `SPEC.md`, never by running the code. Commit them in their own commit, so the history shows they came first. An expectation is never changed to make a test pass; one that looks wrong is raised in the phase report.
+2. **Build** the phase's items.
+3. **Pass the gates:** the common gates of Section 18.2 and the phase's own acceptance criteria (Section 18.4). Each criterion is checked by a named test or a recorded manual check, never by opinion.
+4. **Report** in `docs/phase-<n>-report.md`:
+   - what was built;
+   - each acceptance criterion with its evidence (test name and result, or the manual check record);
+   - test counts per suite on each CI system;
+   - deviations from this document and why;
+   - decisions made (the owner delegates small ones);
+   - open questions.
+5. **Stop** for the owner's review. The next phase starts only after the owner accepts the report.
 
-### Phase 1: Discovery for Excel, CSV and delimited text
+A phase is done only when every common gate and every acceptance criterion is met. A criterion that cannot be met is reported, with the reason; it is never dropped silently.
 
-- `list_files`, `describe_sheet`, `suggest_setup`; allowed folders and path checks (ruling MR4); the response budget for these tools; server instructions.
-- **Checklist:** Setup input, Suggestions and Security suites for these tools green; `suggest_setup` expectations written by hand before the code.
+### 18.2 Common gates (every phase from Phase 0)
 
-### Phase 2: Checking, comparing and results
+| # | Gate |
+|---|---|
+| G1 | `npm run typecheck` and `npm run lint` clean (lint includes the Pramaan import and network rules, Sections 2.2 and 11.3). |
+| G2 | Every test suite built so far passes on macOS, Windows and Linux, on Node 22 and 24, under `TZ=Asia/Kolkata` and `TZ=UTC` (Section 13, Platforms and time zones). Earlier phases' suites are re-run, not assumed. |
+| G3 | Engine conformance: all Pramaan scenarios pass through the server's path (174 at the pinned commit; the number is re-counted when the submodule moves). |
+| G4 | `check:engine-deps` passes, and the built package has no `xlsx` dependency. |
+| G5 | The no-network run: the scenario suite passes with network modules replaced by functions that throw. |
+| G6 | From Phase 1, the Budget and paging suite passes for every tool built so far, and the Appendix A test passes for every tool built so far (description word for word, parameters, annotations, total under 6,000 tokens). |
+| G7 | No expected result was changed in the phase except as raised in its report and approved by the owner. |
+| G8 | The phase report exists and lists every criterion with its evidence. |
 
-- `check_setup`, `compare` (duplicates notice and stop), `get_results` (all sections, views, key detail, sorting, paging), mismatch details, the verdict, column drift, the time-of-day warning, the run store, the worker, progress and cancellation, the prompts and the `rules` resource.
-- Measurements at 10,000 and 100,000 rows; what Claude Code and Claude Desktop pass to the model (Section 16, question 1).
-- **Checklist:** Budget and paging, Mismatch details, Messages, Protocol and the verdict part of Differential testing green; measurements in the report.
+### 18.3 Where each test suite is built
 
-### Phase 3: JSON and JSON Lines
+| Suite (Section 13) | Built in | Extended in |
+|---|---|---|
+| Engine conformance, Step-by-step path | 0 | each submodule move |
+| Platforms and time zones | 0 | every phase (G2) |
+| Setup input | 1 | 4 (setup file round trips) |
+| Suggestions | 1 | 3 (JSON) |
+| Security | 1 (folders, paths) | 4 (writes), 8 (XML) |
+| Budget and paging | 1 | 2, 3, 4, 5 |
+| Protocol | 1 | 2, 5 |
+| Mismatch details, Messages | 2 | |
+| Rules resource | 2 | 3, 8 |
+| Differential testing | 2 (verdict, drift, time of day) | 5 (batch, command line) |
+| Format readers, Cross-format runs | 3 | 8 |
+| Export conformance | 4 | |
+| Packaging | 6 | |
 
-- The JSON and JSON Lines readers (Sections 6.4 and 6.5), `records`, the format parts of `describe_sheet` and `suggest_setup` (null and missing counts, case-style possible pairs, volatile columns).
-- **Checklist:** Format readers and Cross-format runs suites green for release 1 formats, from expectations written before the code.
+### 18.4 The phases
 
-### Phase 4: Exports and saved setups
+#### Phase 0: Repositories, licence and conformance harness
 
-- `export_results` (Excel and JSON results file), `save_setup` (both setup file formats), write rules.
-- **Checklist:** Export conformance and the round trips green; write-refusal tests green.
+**Builds:** the `pramaan-mcp` repository set-up (submodule, `CLAUDE.md`, ESLint import and network rules, Node-only tsconfig, CI matrix, `check:engine-deps`); a bundled build that starts over stdio; the Engine conformance and Step-by-step path suites; the choice of MCP SDK and protocol revisions (Section 7.11). Done before Phase 0: Pramaan's secret scan, licence, pipe delimiter and public repository (2026-12-08 and 2026-12-09).
 
-### Phase 5: Batch and command-line runs
+**Acceptance:**
 
-- `compare_batch` and the command-line runs (Sections 9.4 and 9.5).
-- **Checklist:** Differential testing suite green, including exit codes.
+1. G1 to G5 and G8 met.
+2. The built server starts over stdio with `npx` from a local `npm pack` tarball, answers the protocol under the oldest and newest supported revisions, lists zero tools and exits cleanly when stdin closes.
+3. All Pramaan scenarios give identical results through `startRun` and through the step-by-step path (Section 2.2).
+4. An import from `vendor/pramaan` outside the allowed modules fails lint (a test proves the rule fires).
+5. A secret scan of `pramaan-mcp` is clean.
+6. The report records the SDK chosen, the protocol revisions supported, and where server instructions go in 2026-07-28.
+7. With the owner: the portal's **Validate** on a skeleton `plugin/` folder is run, and its findings on the submodule and the pinned launcher are recorded, with the plan if either blocks.
 
-### Phase 6: Packaging
+#### Phase 1: Discovery for Excel, CSV and delimited text
 
-- npm package, `server.json`, `.mcpb` bundle, plugin folder with its skill, release workflow (tag `v*` → build, test, npm publish by OIDC, MCP Registry publish by OIDC, GitHub release with the `.mcpb`).
-- README for users, written from Appendix B: set-up for every client listed there, example prompts for reconciliation and differential testing, CI use, troubleshooting.
-- The tool descriptions, server instructions and prompts of Appendix A, checked by a test against the server's `tools/list`.
-- Listing content and repository files of Section 14.9; `examples/`.
-- **First npm publish:** the owner publishes `1.0.0-rc.1` from their own login and turns on trusted publishing; later release candidates come from the release workflow (Sections 14.1 and 14.8).
-- Manual check, recorded in `docs/manual-test-checklist.md`: the workflows of Sections 7.10 and 9 on `examples/` and the test files, from the published `next` release candidate on a machine that never saw the repository, in Claude Code (server and plugin, including the plugin installed from this repository's marketplace), Cowork, Claude Desktop (`.mcpb` and JSON), Cursor and VS Code, on macOS and Windows. Clients in Appendix B not checked by hand are marked "not yet checked" in the README.
-- A security review of the code that touches paths, writes and parsing (Sections 11 and 6) before the first release candidate.
-- `claude plugin validate plugin` passes, and the repository passes Anthropic's portal **Validate** with the repository still private if the owner wants that (the portal allows it).
-- **Checklist:** Packaging suite green; version-sync test green; manual checks done; security review findings fixed or recorded.
+**Builds:** `list_files`, `describe_sheet`, `suggest_setup`; allowed folders and path checks (Section 11.1); the response budget for these tools; the server instructions.
 
-### Phase 7: Publishing
+**Expectations first:** `tests/expected/suggest/` and the expected profiles for test files, written by hand.
 
-Publishing is part of the build. Each step that publishes or signs in is done by the owner, or by the agent with the owner's yes for that step (Section 14.7). In order:
+**Acceptance:**
 
-1. **Version 1.0.0:** a release pull request, then the tag `v1.0.0`; the owner approves the release workflow run, which publishes to npm (`latest`) and the MCP Registry, creates the GitHub release with the `.mcpb`, and moves the `release` branch (Section 14.8). The package already exists from Phase 6's first release candidate.
-2. **Later releases** follow the same path.
-3. **Check the listing:** the server appears at `registry.modelcontextprotocol.io` under `io.github.pskaushik91/pramaan-mcp`, and `npx -y pramaan-mcp@1` works on a machine that never saw the repository.
-4. **Anthropic's directory:** the owner signs in at claude.ai/directory/manage with GitHub connected; the agent runs `claude plugin validate`, fills in the submission (submission type **Plugin bundle**; repository `pskaushik91/pramaan-mcp`, plugin path `plugin`, branch `release`; **Validate**; Data handling answers from `PRIVACY.md`: reads the user's local files only to compare them, sends no data to any service, keeps nothing after the server stops, not intended for people under 18; Compliance: the owner's chosen contact email and the four acknowledgements, which the owner reads and ticks; new versions by GitHub push webhook; publishing as in Section 14.4), and the owner presses **Submit for review**. A hold for the pinned `npx` package is expected; the README and `PRIVACY.md` answer the reviewer's questions.
-5. **GitHub MCP Registry and VS Code:** request inclusion as GitHub's current instructions say.
-6. **Community directories:** Glama (from `glama.json` and the `Dockerfile`; check its score page and fix low-scoring tool descriptions), PulseMCP (pulls from the registry: check only), mcp.so, Smithery, Cursor Directory and an awesome-mcp-servers pull request. Docker MCP Catalog only if the owner wants it.
-7. **Pramaan's site and README:** link to Pramaan MCP (ruling MR5), by a Pramaan pull request.
-8. **After listing:** turn on GitHub private vulnerability reporting, Discussions if wanted, and watch issues; record each listing's URL in the README.
+1. Common gates met.
+2. Every tool returns the outputs of its Section 7 entry, in both forms of Section 8.2, and its structured content validates against its output schema.
+3. With no allowed folder, every file tool refuses with the message of Section 11.1; paths outside the allowed folders, `..`, symbolic link escapes and NFC name variants behave as Section 11.1 says. Folders from `--root`, `PRAMAAN_MCP_ROOTS`, `CLAUDE_PROJECT_DIR` and roots each work.
+4. `suggest_setup` matches every hand-written expectation: key, alternatives, confidence and its reasons, possible pairs, volatile columns and the aggregate alternative.
+5. Messages that Pramaan words (unreadable files, the merged-cells note) equal Pramaan's strings.
+6. **Manual check:** in Claude Code, an agent asked to compare two test files finds them, gets a suggestion and explains it, using only this phase's tools. Recorded in the report.
 
-- **Checklist:** each listing live, or its status (submitted, in review, refused and why) recorded in `docs/phase-7-report.md`, with the date and the version listed.
+#### Phase 2: Checking, comparing and results
 
-### Phase 8: Release 2 formats
+**Builds:** `check_setup`, `compare`, `get_results`, mismatch details, the verdict, column drift, the time-of-day warning, the run store, the worker, progress and cancellation, the prompts and the `rules` resource.
 
-- XML, YAML, Parquet, other spreadsheet formats and fixed-width text (Sections 6.6 to 6.9), and the JSON `explode` option if still wanted.
-- **Checklist:** Format readers and Cross-format runs suites green for each new format.
+**Expectations first:** expected verdicts and reasons, column drift and time-of-day counts for `tests/data/differential/`; expected `get_results` pages for selected scenarios.
+
+**Acceptance:**
+
+1. Common gates met.
+2. For every Pramaan scenario, `compare` and `get_results` report exactly the statuses, matches, counts and values of `test-data/expected/` (Principle 1).
+3. Validation messages, key check lines, duplicate texts and Summary lines equal Pramaan's strings (Messages suite).
+4. A mismatch detail exists exactly on each FALSE cell, with the right kind (Mismatch details suite).
+5. Every page walk with `next_cursor` returns every row once, in order, with the right `total`, at budgets of 4,000, 24,000 and 100,000 characters; fixed parts are never cut.
+6. `on_duplicates` `"proceed"` and `"stop"` behave as Section 7.5 says; the duplicates notice is first.
+7. Verdict, column drift and the time-of-day warning match the expectations.
+8. Cancellation stops the worker and stores nothing; progress is reported at the stated points; an expired `run_id` and a changed source file give the stated messages.
+9. Every statement in `pramaan://rules` cites an existing section (Rules resource suite).
+10. **Measurements** in the report: time and memory at 10,000 and 100,000 rows per side for Excel, CSV and delimited text; if 100,000 rows take over 30 seconds or 2 GB, a proposed lower limit (Section 10). What Claude Code and Claude Desktop pass to the model, with a decision on Section 16 question 1.
+11. **Manual check:** in Claude Code, the workflow of Section 7.10 on a Pramaan test folder, from "compare these" to answering "which keys differ most in Amount?", and the `differential_test` prompt. Recorded.
+
+#### Phase 3: JSON and JSON Lines
+
+**Builds:** the JSON and JSON Lines readers, `records`, and their parts of `describe_sheet` and `suggest_setup`.
+
+**Expectations first:** `tests/expected/formats/` for each test file; cross-format expectations, with each format-caused difference and its reason.
+
+**Acceptance:**
+
+1. Common gates met.
+2. Each reader matches its expected tables: headers, values with kinds and display text, locations, record finding, flattening, arrays, `null` and missing members, lossless numbers (a 19-digit ID compares exactly), repeated members, encodings, and invalid files with line and column.
+3. The same data in Excel, CSV, delimited text, JSON and JSON Lines gives the same statuses and matches in every pairing, apart from the listed format differences.
+4. Readers never use `Date`, `Date.parse`, `toLocaleString` or `Intl` (lint), and their output is identical across runs.
+
+#### Phase 4: Exports and saved setups
+
+**Builds:** `export_results` (Excel and JSON results file), `save_setup` (both setup file formats), the write rules, and the JSON Schemas of the two file formats.
+
+**Expectations first:** the expected JSON results files for selected scenarios.
+
+**Acceptance:**
+
+1. Common gates met.
+2. For every Excel and CSV run with a grid, the exported workbook equals the one Pramaan's export code writes, cell by cell, fills included.
+3. Every JSON results file validates against its schema and lists every difference of its run; rows where All Match is TRUE are counted, not listed.
+4. Setups saved and loaded again give the same run, in both formats; a `.pramaan.json` written by the server loads in the Pramaan web app (checked by loading it with Pramaan's own setup-file code).
+5. The server never overwrites a file (apart from setup files under Section 7.8), never writes over a source file and never writes outside an allowed folder (Security suite, writes).
+
+#### Phase 5: Batch and command-line runs
+
+**Builds:** `compare_batch` and the command-line runs.
+
+**Expectations first:** expected batch tables and totals for `tests/data/differential/` folders.
+
+**Acceptance:**
+
+1. Common gates met.
+2. `same_name` and `same_stem` pairing, unpaired files, per-pair validation failures and batch totals match the expectations; the batch table pages within the budget.
+3. Command-line results equal the tool results for the same Setup; exit codes are 0, 1 and 2 as Section 9.5 says, on all three systems.
+4. Runs that do not fit in the run store are reported as Section 9.4 says.
+
+#### Phase 6: Packaging and release candidates
+
+**Builds:** the npm package, `server.json`, the `.mcpb` bundle, the plugin folder and its skill, the marketplace file, the release workflow, the README (Appendix B), and the files of Section 14.9. The owner publishes `1.0.0-rc.1`; later release candidates come from the workflow.
+
+**Acceptance:**
+
+1. Common gates met.
+2. Packaging suite: the npm tarball has no `xlsx` dependency, holds only the files of Section 14.1 and starts with `npx`; `mcpb validate` passes and the bundle starts; `server.json` passes the published registry schema; `claude plugin validate plugin` passes; the version-sync test passes.
+3. The release workflow publishes an `rc` to npm under `next` with provenance, only after the owner's approval, and does not move the `release` branch.
+4. The portal's **Validate** passes for the plugin folder, with the expected hold for the pinned `npx` package and no blocks.
+5. A security review of path handling, writes and parsing is done; every finding is fixed or recorded with the owner's agreement.
+6. **Manual checks** from the published `rc`, on a machine that never saw the repository, recorded in `docs/manual-test-checklist.md`: the workflows of Sections 7.10 and 9 on `examples/` in Claude Code (server, and plugin from this repository's marketplace), Cowork (including whether the empty folder setting loads, Section 14.4), Claude Desktop (`.mcpb` and JSON), Cursor and VS Code, on macOS and Windows. The README marks any client not checked by hand.
+7. Every command in the README runs as written.
+
+#### Phase 7: Publishing
+
+**Builds:** version `1.0.0` and the listings, in the order below. Each step that publishes or signs in is done by the owner, or by the agent with the owner's yes for that step (Section 14.7).
+
+1. **Version 1.0.0:** a release pull request, then the tag `v1.0.0`; the owner approves the workflow run, which publishes to npm (`latest`) and the MCP Registry, creates the GitHub release with the `.mcpb`, and moves the `release` branch (Section 14.8).
+2. **Anthropic's directory:** the owner signs in at claude.ai/directory/manage with GitHub connected; the agent runs `claude plugin validate` and fills in the submission (**Plugin bundle**; repository `pskaushik91/pramaan-mcp`, plugin path `plugin`, branch `release`; **Validate**; Data handling answers from `PRIVACY.md`; publishing settings as in Section 14.4); the owner gives the contact email, reads and ticks the acknowledgements, and presses **Submit for review**.
+3. **GitHub MCP Registry and VS Code:** request inclusion as GitHub's current instructions say.
+4. **Community directories:** Glama (from `glama.json` and the `Dockerfile`), PulseMCP (pulls from the registry: check only), mcp.so, Smithery, Cursor Directory and an awesome-mcp-servers pull request. Docker MCP Catalog only if the owner wants it.
+5. **Pramaan's site and README:** a link to Pramaan MCP (ruling MR5), by a Pramaan pull request.
+6. **After listing:** GitHub private vulnerability reporting on; each listing's URL in the README.
+
+**Acceptance:**
+
+1. Common gates met on the `v1.0.0` commit.
+2. `npx -y pramaan-mcp@1` starts on clean macOS, Windows and Linux machines; the `.mcpb` from the release installs in Claude Desktop; the plugin installs from the marketplace.
+3. The server appears at `registry.modelcontextprotocol.io` as `io.github.pskaushik91/pramaan-mcp` at version 1.0.0, and the npm page shows provenance.
+4. Each listing is live, or its status (submitted, in review, held, refused and why) is recorded with the date and version.
+5. Glama's score page is checked, and any tool description it scores low is improved in a patch release (description changes are not result changes, Section 14.8).
+6. The Pramaan link is merged.
+
+#### Phase 8: Release 2 formats
+
+**Builds:** XML, YAML, Parquet, other spreadsheet formats and fixed-width text (Sections 6.6 to 6.9), and the JSON `explode` option if still wanted. Released as minor versions (Section 14.8).
+
+**Expectations first:** `tests/expected/formats/` for each new format and the extended cross-format expectations.
+
+**Acceptance:**
+
+1. Common gates met.
+2. Format readers and Cross-format runs suites pass for each new format.
+3. XML: DTDs and external entities are never loaded, and entity expansion attacks are refused (Security suite).
+4. YAML: `NO`, `on` and dates stay text under the core schema.
+5. Parquet and the other formats add no native code to the bundle (Packaging suite).
+6. Measurements at 10,000 and 100,000 rows for each new format, in the report.
+7. `pramaan://rules` and the README cover each new format.
 
 ## Appendix A. The interface agents see
 
