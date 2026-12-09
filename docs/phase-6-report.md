@@ -25,7 +25,7 @@ MCP Registry.
   (the output schema of every tool, `npm run schemas`).
 - **Validators** (`mcpb`, `claude`, `ajv`, `yaml`) live in `tools/validators` with their own lock, so `check:engine-deps` and the published package are
   unaffected.
-- **Security review** (`docs/security-review.md`): two findings fixed (§3), four risks recorded for your agreement.
+- **Security review** (`docs/security-review.md`): four findings fixed (§3), four risks recorded for your agreement.
 
 ## 2. Acceptance criteria and evidence
 
@@ -44,7 +44,9 @@ MCP Registry.
    `src/paths.ts`: containment is decided on real paths.
 2. **`save_setup` `file_name`** accepted Windows device names (`CON`), stream names (`a:b`) and names ending in a dot or space. Fixed in
    `src/tools/save-setup.ts`.
-3. Accepted risks (details in the document): time of check to time of use; hard links; many-entry zip bombs on the discovery tools (which read in the main
+3. **Windows, found by the CI cell:** a new file was created through a dangling link (`wx` follows it on Windows), fixed with an `lstat` check in
+   `src/writes.ts`; and `ok.csv::$DATA` named the same file as `ok.csv`, now refused in `src/paths.ts`.
+4. Accepted risks (details in the document): time of check to time of use; hard links; many-entry zip bombs on the discovery tools (which read in the main
    thread; `compare` runs in a worker with a heap limit and is tested); prompt injection through values.
 
 ## 4. Gates (G1 to G8), local Linux run

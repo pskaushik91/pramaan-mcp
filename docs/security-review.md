@@ -33,6 +33,14 @@ before the code was read for this review. A case that failed is a finding.
    streams or a different file than the one shown. Fix in `src/tools/save-setup.ts` (`nameFromArgument`): control characters and
    `< > : " | ? *`, a trailing dot or space, and the reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM0-9`, `LPT0-9`, with or
    without an extension) are refused with the message that names the rule. Tests: `review-writes.test.ts`.
+3. **Windows: `wx` creates through a dangling link (SR-W02).** Found by the Windows CI cell, not on Linux. On POSIX the exclusive flag
+   refuses a link even when it leads nowhere; on Windows it created the file the link points to. Fix in `src/writes.ts`
+   (`createNewFile`): the name is first looked at with `lstat`, which does not follow links, and a taken name moves on to the next
+   free one. Test: `review-writes.test.ts` (SR-W02).
+4. **Windows: stream names in read paths (SR-P06).** `ok.csv::$DATA` (and `ok.csv:stream`) named the same file as `ok.csv`, so the
+   name the user was shown was not the name that was read. Not a containment breach (the file is inside the allowed folder), but the
+   expectation was that these are refused. Fix in `src/paths.ts` (`resolveAllowedPath`): on Windows a colon after the drive is
+   refused. Test: `review-paths.test.ts` (SR-P06).
 
 ## Checked and found sound
 

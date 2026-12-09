@@ -105,6 +105,9 @@ export function resolveAllowedPath(input: string, kind: 'file' | 'folder', conte
   const home = context.homeFolder ?? homedir();
   const typed = expandHome(input, home);
   const candidate = path.isAbsolute(typed) ? path.resolve(typed) : path.resolve(folders[0]!, typed);
+  // On Windows a colon after the drive names an NTFS stream (`ok.csv:stream`, `ok.csv::$DATA`); no file name has one. Refused, so a
+  // name means one file and what the user is shown is what is read.
+  if (process.platform === 'win32' && path.parse(candidate).root !== '' && candidate.slice(path.parse(candidate).root.length).includes(':')) throw notFound(kind, input);
 
   // 1. Lexically inside an allowed folder, by the folder as given or by its real path.
   const given = context.folders.map((folder) => path.resolve(folder));

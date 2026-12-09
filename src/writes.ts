@@ -1,7 +1,7 @@
 /**
  * Writing files (SPEC §7.7, §7.8, §11.2). The server writes only the Excel export, the JSON results file and setup files.
  * It never overwrites a file except a setup file under the rule of §7.8, never writes over a source file, and never writes
- * outside an allowed folder. A new file is created with the exclusive flag (`wx`), so a name that is taken, by a file, a
+ * outside an allowed folder. A new file is created after checking that nothing of that name exists (lstat, which does not follow links) and with the exclusive flag (`wx`), so a name that is taken, by a file, a
  * folder or a symbolic link (even one that leads nowhere), is never opened for writing; a setup file is replaced by writing a
  * finished temporary file beside it and renaming it into place, so a reader never sees half a file.
  */
@@ -25,6 +25,9 @@ const failed = (name: string, error: unknown): ToolError => {
 /** Creates `<folder>/<name>` with the given content only if nothing of that name exists. Returns false when the name is taken. */
 export function createNewFile(folder: string, name: string, data: Uint8Array | string): boolean {
   const target = path.join(folder, name);
+  // On POSIX `wx` refuses a link, even one that leads nowhere. On Windows it creates the link's target (found by the Phase 6
+  // security review), so a name that holds any kind of entry is looked at first with lstat, which does not follow links.
+  if (nameTaken(folder, name)) return false;
   let fd: number;
   try {
     fd = openSync(target, 'wx', 0o644);
