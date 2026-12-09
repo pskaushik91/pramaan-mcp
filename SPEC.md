@@ -753,7 +753,7 @@ Recorded 2026-12-08, on draft 1.
 2. **Comparing time of day** (Section 9.3). Pramaan compares dates only (§8.3). Differential tests often need times compared. Proposed as a Pramaan setting, off by default, with five questions for the owner: [pskaushik91/Pramaan#20](https://github.com/pskaushik91/Pramaan/issues/20).
 3. **Per-column tolerance** (Section 9.3). Pramaan has one Threshold for all numeric columns. A tolerance per Compare Pair would be a Pramaan change.
 4. **Comparing without a key** (Section 9.3). Outputs with no unique key cannot be compared row for row today. A similar "All rows same" feature was built in Pramaan and removed in October 2026, so this needs a fresh decision in Pramaan.
-5. ~~**`|` as a delimiter**~~ Done in Pramaan (F35, [pskaushik91/Pramaan#19](https://github.com/pskaushik91/Pramaan/pull/19)); the submodule moves to it once merged.
+5. ~~**`|` as a delimiter**~~ Done in Pramaan (F35, [pskaushik91/Pramaan#19](https://github.com/pskaushik91/Pramaan/pull/19)); merged 2026-12-09; the submodule is pinned at or after it.
 6. **Hosted version.** Out of scope: a hosted server would need file uploads and would break "file contents never leave the user's machine".
 
 ## 17. Out of scope
@@ -771,7 +771,7 @@ As in Pramaan: one phase at a time. A phase is done when its tests pass, every e
 
 ### Phase 0: Repositories, licence and conformance harness
 
-- Pramaan: secret scan of the full history and test-data check (done 2026-12-08), `LICENSE` and pipe-delimiter pull requests merged, repository public (ruling MR2).
+- Pramaan: secret scan of the full history and test-data check (done 2026-12-08), `LICENSE` and pipe-delimiter pull requests merged and repository public (done 2026-12-09; ruling MR2).
 - `pramaan-mcp`: repository (public), submodule, `CLAUDE.md`, MIT licence, ESLint import and network rules, tsconfig (Node only, no DOM lib), CI on three systems and two time zones, `check:engine-deps`.
 - A bundled build that starts over stdio and lists zero tools.
 - Engine conformance and step-by-step path suites over all Pramaan scenarios.
