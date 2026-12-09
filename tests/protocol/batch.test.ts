@@ -38,7 +38,7 @@ beforeAll(() => {
   work = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-batch-')));
   cpSync(differentialFolder, work, { recursive: true });
   // Two large pairs for the cancellation test: 120,000 rows on each side (a run nobody cancels takes about 4 seconds).
-  const big = (folder: string, change: boolean) => {
+  const big = (change: boolean) => {
     const lines = ['id,amount'];
     for (let i = 1; i <= 120_000; i++) lines.push(`${i},${change && i % 1000 === 0 ? i + 1 : i}`);
     return `${lines.join('\n')}\n`;
@@ -46,7 +46,7 @@ beforeAll(() => {
   cpSync(path.join(work, 'batch/names'), path.join(work, 'big'), { recursive: true });
   for (const side of ['baseline', 'candidate']) {
     for (const name of ['a.csv', 'b.csv', 'only-ref.csv', 'only-cand.csv']) rmSync(path.join(work, 'big', side, name), { force: true });
-    for (const name of ['big1.csv', 'big2.csv']) writeFileSync(path.join(work, 'big', side, name), big(side, side === 'candidate'));
+    for (const name of ['big1.csv', 'big2.csv']) writeFileSync(path.join(work, 'big', side, name), big(side === 'candidate'));
   }
 });
 afterAll(() => rmSync(work, { recursive: true, force: true }));
@@ -147,7 +147,7 @@ describe.each(eras)('compare_batch under %s', (_name, open) => {
     expect(bad.isError).toBe(true);
     expect(bad.content[0]!.text).toContain('template');
     const reply = await client.request('tools/call', { name: 'compare_batch', arguments: { comparison_folder: 'candidate', reference_folder: 'baseline', setup: { ...template, comparison: { file: 'x.csv' } } }, ...meta });
-    expect(reply.error !== undefined || (reply.result as CallResult).isError === true).toBe(true);
+    expect(reply.error !== undefined || (reply.result as unknown as CallResult).isError === true).toBe(true);
     await done();
   });
 
