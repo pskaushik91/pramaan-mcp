@@ -1,6 +1,6 @@
 # Phase 1 report: discovery for Excel, CSV and delimited text
 
-Status: ready for the owner's review (SPEC §18.1 step 5). Phase 2 does not start until the owner accepts this report.
+Status: reviewed by the owner on 2026-12-09 (token limit raised, decisions D1 to D19 accepted with "use your judgment"); CI green on all six cells. Waiting on the merge of the pull request.
 Branch `claude/project-thread-jzrwa6`. Pramaan submodule unchanged at `af37c9f`; nothing under `vendor/` is edited.
 
 ## 1. What was built
@@ -41,13 +41,13 @@ Branch `claude/project-thread-jzrwa6`. Pramaan submodule unchanged at `af37c9f`;
 
 | Gate | Result |
 |---|---|
-| G1 typecheck and lint | Clean locally (`npm run typecheck`, `npm run lint`). CI: see §3. |
-| G2 all suites on macOS, Windows, Linux; Node 22 and 24; both time zones | Local (Linux, Node 22, both time zones): all green (the symbolic link tests ran here). CI matrix: see §3. |
+| G1 typecheck and lint | Clean locally and in all six CI cells. |
+| G2 all suites on macOS, Windows, Linux; Node 22 and 24; both time zones | All six CI cells green on `0d1332c`, both time zones each (§3). |
 | G3 174 Pramaan scenarios | Re-run: `tests/conformance` unchanged and green under both time zones (181 + 340 + 4 + 2 tests, counts as in Phase 0). |
 | G4 `check:engine-deps`; no `xlsx` in the built package | Green; `tests/packaging` still proves the packed tarball has no `xlsx` dependency. `THIRD_PARTY_LICENSES` now also carries SheetJS (xlsx 0.20.3, Apache-2.0), because the bundle now reads Excel. |
 | G5 no-network run | `npm run test:no-network` now also runs the discovery and security suites with the network functions replaced by throwing ones (696 tests per time zone; it was 528 with the conformance suites alone); green. |
-| G6 Budget and paging suite; Appendix A test | `tests/discovery/budget.test.ts` (14 tests, budgets 4,000 / 24,000 / 100,000) and the Appendix A tests in `tests/protocol/tools.test.ts` (descriptions word for word, parameters, annotations, tokens), under every revision. The three tools use **3,867 tokens** of the 6,000 (§6, risk 1). |
-| G7 no expectation changed except as raised here | No expectation file was changed after code existed. One earlier correction (before any code) and one inconsistency are raised in §4. |
+| G6 Budget and paging suite; Appendix A test | `tests/discovery/budget.test.ts` (14 tests, budgets 4,000 / 24,000 / 100,000) and the Appendix A tests in `tests/protocol/tools.test.ts` (descriptions word for word, parameters, annotations, tokens), under every revision. The three tools use **3,867 tokens**; the limit was raised from 6,000 to 15,000 by the owner (§4, item 10). |
+| G7 no expectation changed except as raised here | Only the token limit, by the owner's ruling (§4, item 10). One earlier correction (before any code) and one inconsistency are raised in §4. |
 | G8 this report | Yes. |
 
 ## 3. Test counts
@@ -70,9 +70,14 @@ Local, Linux, Node 22, per time zone (`TZ=Asia/Kolkata` and `TZ=UTC` give the sa
 
 `npm run test:no-network`: 13 files, 696 tests per time zone.
 
-CI matrix (macOS, Windows, Linux × Node 22, 24): **pending**; the pull request's checks run it, and this section is
-updated with the counts when they finish. Two things to watch: the symbolic link tests skip (and say so here) on a
-Windows account that cannot create links, and the macOS file system stores names in NFD, which the NFC tests exercise.
+CI matrix on commit `0d1332c` (macOS, Windows, Linux × Node 22 and 24): **all six cells green**. Each cell ran typecheck, lint,
+`check:engine-deps`, build, `npm test` and `npm run test:no-network`, and each reports the same counts as the local run:
+22 files and 903 tests under `TZ=Asia/Kolkata` and again under `TZ=UTC`, and 13 files and 696 tests per time zone for the
+no-network run. The symbolic link tests ran on Windows too (the runner can create links), so none was skipped.
+
+The first two CI runs of this PR failed, and the failures are in §4, items 7 to 9: a race in Phase 0's `prepack` step
+(Linux, Node 24), and two test-side Windows path issues (short `RUNNER~1` names, and `/` against `\\` in an expected path).
+None was a server fault.
 
 ## 4. Deviations from SPEC.md and why
 
@@ -98,12 +103,17 @@ Windows account that cannot create links, and the macOS file system stores names
    ("Invalid package config", Linux Node 24). Phase 0 had fewer protocol tests and did not hit it. The script now replaces the manifest
    atomically (write beside it, rename over it). `tests/tooling/pack-manifest.test.ts` hammers a copy with a reader: 6,851 bad
    reads in 1.5 million before the fix, 0 after; the new test fails on the old script and passes on the new one.
-8. **Windows short path names in the tests.** The first CI run failed on Windows (both Node versions) because the tests compared the
+8. **Windows paths in the tests (two fixes).** The first CI run failed on Windows (both Node versions) because the tests compared the
    server's paths (the operating system's long form, `realpathSync.native`) with temporary folders resolved by the JavaScript
-   `realpathSync`, which keeps `RUNNER~1`. The tests now use `realpathSync.native`, as the server does. No server change.
+   `realpathSync`, which keeps `RUNNER~1`; the tests now use `realpathSync.native`, as the server does. The second run failed
+   because the hand-written expectation spells a path with `/` and Windows answers with `\`; the test now normalises the
+   expected path with `path.normalize` (the expectation file is unchanged). No server change.
 9. **JSON and JSON Lines are not read yet.** `format: "json"` or `"jsonl"` gives a message saying they arrive in Phase 3;
    `.json` and `.jsonl` files are not listed by `list_files` (they would all show as unreadable), though their formats are in
    the input schema as Appendix A.2 has them.
+10. **Token limit raised from 6,000 to 15,000** (owner's ruling, 2026-12-09; the number is mine). `SPEC.md` Appendix A and G6,
+    `tests/expected/appendix-a.json` (`tokenLimit`) and the comment in `tests/protocol/tools.test.ts` changed. This is the one
+    expectation change after code existed; it follows the owner's ruling, not a failing test.
 
 ## 5. Decisions made
 
@@ -164,11 +174,10 @@ overrule it; the hand-written expectations were written from these.
 
 ## 6. Open questions and risks for the owner
 
-1. **The 6,000-token budget (Appendix A) will not hold for nine tools at the current size.** Three tools already use 3,867
-   tokens (13,534 characters, at 3.5 characters per token), almost all of it the output schemas (`suggest_setup`'s is 5.4k
-   characters). Shared definitions (`$defs`) and plain numbers already cut `tools/list` from 20,109 to 13,534 characters. Options for later phases: drop the
-   output schemas from `tools/list` (the spec asks for them), cut descriptions inside the schemas further, or raise the limit.
-   The test pins 6,000 as the spec says; Phase 2 will fail it unless something gives. A decision is needed before Phase 2.
+1. **Token budget: settled.** Nine tools would not have fitted in 6,000 tokens (three use 3,867, almost all output schemas). The owner
+   ruled on 2026-12-09 to raise the limit; I chose 15,000 (about three times the current size for nine tools, with room for
+   the larger `SetupInput` and result schemas of Phases 2 to 4) and edited `SPEC.md` (Appendix A and G6) and the Appendix A
+   expectation to match. If Phases 2 to 4 approach it, shared `$defs` and shorter schema descriptions come before another rise.
 2. **Criterion 6 needs one run in a signed-in Claude Code** (`docs/phase-1-manual-check.md` has it). I could not do it in
    the cloud container.
 3. **Roots on 2026-07-28 cost one extra round trip on the first call** (and again on every call if a client never sends them,

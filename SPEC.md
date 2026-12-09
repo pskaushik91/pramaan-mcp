@@ -887,7 +887,7 @@ A phase is done only when every common gate and every acceptance criterion is me
 | G3 | Engine conformance: all Pramaan scenarios pass through the server's path (174 at the pinned commit; the number is re-counted when the submodule moves). |
 | G4 | `check:engine-deps` passes, and the built package has no `xlsx` dependency. |
 | G5 | The no-network run: the scenario suite passes with network modules replaced by functions that throw. |
-| G6 | From Phase 1, the Budget and paging suite passes for every tool built so far, and the Appendix A test passes for every tool built so far (description word for word, parameters, annotations, total under 6,000 tokens). |
+| G6 | From Phase 1, the Budget and paging suite passes for every tool built so far, and the Appendix A test passes for every tool built so far (description word for word, parameters, annotations, total under 15,000 tokens). |
 | G7 | No expected result was changed in the phase except as raised in its report and approved by the owner. |
 | G8 | The phase report exists and lists every criterion with its evidence. |
 
@@ -1050,7 +1050,7 @@ A phase is done only when every common gate and every acceptance criterion is me
 
 ## Appendix A. The interface agents see
 
-This appendix is the text and schema the server sends in `initialize`, `tools/list`, `prompts/list` and `resources/list`. It is binding: a Protocol test (Section 13) compares the server's lists with this appendix, word for word for descriptions. Every tool description and schema together stay under **6,000 tokens**, because a client sends them to the model in every conversation; the same test measures this.
+This appendix is the text and schema the server sends in `initialize`, `tools/list`, `prompts/list` and `resources/list`. It is binding: a Protocol test (Section 13) compares the server's lists with this appendix, word for word for descriptions. Every tool description and schema, output schemas included, together stay under **15,000 tokens** (raised from 6,000 by the owner on 2026-12-09, after Phase 1 measured 3,867 tokens for three tools, almost all of it output schemas), because a client sends them to the model in every conversation; the same test measures this. Keep schema descriptions short and share repeated definitions (`$defs`) so the limit holds for nine tools.
 
 ### A.1 Server instructions
 

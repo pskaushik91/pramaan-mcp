@@ -1,7 +1,7 @@
 /**
  * Phase 1: the discovery tools through the built server over stdio, under the oldest and the newest supported
  * revisions (SPEC §7, §7.11, §13 Protocol) and the Appendix A test (gate G6): descriptions word for word from SPEC.md,
- * parameters, annotations, total under 6,000 tokens. Expected values: tests/expected/appendix-a.json.
+ * parameters, annotations, total under 15,000 tokens. Expected values: tests/expected/appendix-a.json.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

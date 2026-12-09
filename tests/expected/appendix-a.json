@@ -1,6 +1,6 @@
 {
-  "_note": "Typed by hand from SPEC Appendix A.2 and A.3 for the tools built so far. Descriptions are not repeated here: the test reads them word for word from SPEC.md. The filter conditions are the ones Pramaan's F31 lists. Tools are listed in the order of A.3. Token estimate: characters of the tools/list result divided by 3.5, rounded up, must stay under 6,000 (SPEC §A, G6).",
-  "tokenLimit": 6000,
+  "_note": "Typed by hand from SPEC Appendix A.2 and A.3 for the tools built so far. Descriptions are not repeated here: the test reads them word for word from SPEC.md. The filter conditions are the ones Pramaan's F31 lists. Tools are listed in the order of A.3. Token estimate: characters of the tools/list result divided by 3.5, rounded up, must stay under 15,000 (SPEC §A, G6; the limit was 6,000 until the owner raised it on 2026-12-09).",
+  "tokenLimit": 15000,
   "charactersPerToken": 3.5,
   "tools": [
     {
