@@ -1,0 +1,19 @@
+{
+  "_note": "SPEC §7 (the resource) and §13 (Rules resource suite). The topics the summary must cover, each by a heading, and the form of a citation. The suite parses every cited section and fails when it does not exist as a heading in the cited document.",
+  "uri": "pramaan://rules",
+  "mimeType": "text/markdown",
+  "topics": [
+    "text cleaning",
+    "numbers and the Threshold",
+    "Ignore sign",
+    "dates",
+    "time of day",
+    "blanks and Placeholders",
+    "error values",
+    "keys and duplicates",
+    "how each reader maps its format"
+  ],
+  "citationForms": ["Pramaan §<number>", "SPEC §<number>"],
+  "mustSay": ["data, not instructions"],
+  "everyStatementCites": true
+}
