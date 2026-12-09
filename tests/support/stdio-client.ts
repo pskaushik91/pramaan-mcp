@@ -51,6 +51,12 @@ export class StdioClient {
     }
   }
 
+  /** What a failing test needs to see: whether the process is alive, what it wrote to stdout and stderr. */
+  describe(): string {
+    const stdout = this.stdoutLines.join(' | ').slice(0, 1000);
+    return `pid ${this.child.pid}, exitCode ${this.child.exitCode}, signal ${this.child.signalCode}, stdout [${stdout}], stderr [${this.stderr.join('').slice(0, 1000)}]`;
+  }
+
   notify(method: string, params?: unknown): void {
     this.child.stdin!.write(`${JSON.stringify({ jsonrpc: '2.0', method, ...(params === undefined ? {} : { params }) })}\n`);
   }
@@ -58,7 +64,7 @@ export class StdioClient {
   request(method: string, params?: unknown, timeoutMs = 20_000): Promise<RpcMessage> {
     const id = this.nextId++;
     const reply = new Promise<RpcMessage>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`no answer to ${method} in ${timeoutMs} ms; stderr: ${this.stderr.join('')}`)), timeoutMs);
+      const timer = setTimeout(() => reject(new Error(`no answer to ${method} in ${timeoutMs} ms; ${this.describe()}`)), timeoutMs);
       this.waiting.set(id, (message) => {
         clearTimeout(timer);
         resolve(message);
@@ -75,7 +81,7 @@ export class StdioClient {
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
         this.child.kill();
-        reject(new Error(`the server did not exit within ${timeoutMs} ms of stdin closing; stderr: ${this.stderr.join('')}`));
+        reject(new Error(`the server did not exit within ${timeoutMs} ms of stdin closing; ${this.describe()}`));
       }, timeoutMs);
     });
     try {
