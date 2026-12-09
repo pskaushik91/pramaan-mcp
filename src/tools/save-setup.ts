@@ -25,6 +25,8 @@ export interface SaveSetupArgs extends SetupInput {
 
 type SetupFormat = 'pramaan-setup' | 'pramaan-mcp-setup';
 const SUFFIX: Record<SetupFormat, string> = { 'pramaan-setup': '.pramaan.json', 'pramaan-mcp-setup': '.pramaan-mcp.json' };
+/** A Windows device name, with or without an extension (`CON`, `nul.json`, `COM1.x`). */
+const WINDOWS_DEVICE_NAME = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i;
 const stemOf = (fileName: string): string => fileName.replace(/\.[^.]+$/, '');
 
 /** The format a file's text says it is (`format` is `pramaan-setup` or `pramaan-mcp-setup`), or null (SPEC §7.8: found by content). */
@@ -43,7 +45,10 @@ function setupFormatOf(file: string): SetupFormat | null {
 /** A `file_name` is a plain file name; the ending of the format written is added when it lacks it. */
 function nameFromArgument(given: string, format: SetupFormat): string {
   const suffix = SUFFIX[format];
-  if (given === '' || given === '.' || given === '..' || /[/\\\0]/.test(given)) {
+  // A plain name that is valid on every system: no folders, and nothing Windows reads differently (a `:` starts an alternate data
+  // stream, a device name such as CON or NUL.json is the device, and a trailing dot or space is dropped), so the same name writes
+  // the same file everywhere.
+  if (given === '' || given === '.' || given === '..' || /[/\\\0-\x1f<>:"|?*]/.test(given) || /[. ]$/.test(given) || WINDOWS_DEVICE_NAME.test(given)) {
     throw new ToolError(`file_name must be a plain file name, without folders (for example "daily"); the folder is the folder argument. The name ends with ${suffix}.`);
   }
   if (given.toLowerCase().endsWith(suffix)) return given;

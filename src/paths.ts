@@ -106,16 +106,24 @@ export function resolveAllowedPath(input: string, kind: 'file' | 'folder', conte
   const typed = expandHome(input, home);
   const candidate = path.isAbsolute(typed) ? path.resolve(typed) : path.resolve(folders[0]!, typed);
 
-  // 1. Lexically inside an allowed folder, by the folder as given or by its real path. This answers "outside" without
-  //    looking at what exists outside, so the answer says nothing about files elsewhere.
+  // 1. Lexically inside an allowed folder, by the folder as given or by its real path.
   const given = context.folders.map((folder) => path.resolve(folder));
   const lexicalFolder = [...folders, ...given].find((folder) => isInside(folder, candidate));
-  if (lexicalFolder === undefined) throw outsideError(folders);
-
-  // 2. Walk the names below that folder, finding each after NFC normalisation.
-  const relative = path.relative(nfc(lexicalFolder), nfc(candidate));
-  let current = lexicalFolder;
-  for (const segment of relative.split(path.sep).filter((part) => part !== '')) current = resolveName(current, segment);
+  let current: string;
+  if (lexicalFolder === undefined) {
+    // Not lexically inside. The path may still name a file inside by another route: the same folder spelled in another case on a
+    // case-insensitive file system (macOS, Windows), or through a link or an extended-length prefix. The rule of SPEC §11.1 is
+    // about the real path, so it is decided there. A path that does not exist, or whose real path is outside, gets the same
+    // "outside" answer, so the answer says nothing about files elsewhere.
+    const alias = realPathOf(candidate);
+    if (alias === null || !folders.some((folder) => isInside(folder, alias))) throw outsideError(folders);
+    current = alias;
+  } else {
+    // 2. Walk the names below that folder, finding each after NFC normalisation.
+    const relative = path.relative(nfc(lexicalFolder), nfc(candidate));
+    current = lexicalFolder;
+    for (const segment of relative.split(path.sep).filter((part) => part !== '')) current = resolveName(current, segment);
+  }
 
   // 3. The real path must exist and still lie inside an allowed folder (a symbolic link may lead out).
   if (!existsSync(current)) throw notFound(kind, input);

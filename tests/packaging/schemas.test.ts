@@ -11,7 +11,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { session } from '../support/session';
 import { FULL_TOOLS } from '../support/tools';
 import { expected, readJson, root } from '../support/packaging';
-// @ts-expect-error a script with no declarations
 import { listTools, toolOutputSchemas } from '../../scripts/tool-schemas.mjs';
 
 const spec = expected('files').toolOutputSchemas;
