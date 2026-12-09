@@ -8,6 +8,7 @@ import { findHeaderColumns, normaliseHeader, type GridRow, type Results, type Si
 import { dataIssueLines, duplicateLines, valueText, gridRowPasses } from '../vendor/pramaan/src/ui/state/results';
 import { rowStatusText, duplicateNoteText, type SideLabels } from '../vendor/pramaan/src/ui/state/labels';
 import { ToolError } from './errors';
+import { isRowBased, locationOfRow, ROW_LOCATIONS, type RowLocations } from './locations';
 import { mismatchDetail, numericPair, type MismatchDetail } from './mismatch';
 import { cutValue } from './render';
 
@@ -34,6 +35,8 @@ export interface GridRowOut {
 export interface ExceptionOut {
   key: string;
   source_rows: number[];
+  /** The rows in the format's own terms (`line 12`, `record 7 (/data/orders/6)`); given for JSON and JSON Lines, where a row number alone would mislead. */
+  locations?: string[];
   values: { column: string; reference: string }[];
 }
 
@@ -49,6 +52,8 @@ export interface DataIssueOut {
   side: Side;
   side_label: string;
   rows: number[];
+  /** The rows in the format's own terms; given for JSON and JSON Lines. */
+  locations?: string[];
   column: string;
   value: string;
   type: string;
@@ -59,11 +64,17 @@ export interface FilteredOutOut {
   side_label: string;
   key: string;
   row: number;
+  /** The row in the format's own terms; given for JSON and JSON Lines. */
+  location?: string;
 }
 
-/** The location of a source row in the format's own terms (SPEC §6.1, §8.5); every release 1 table format is rows of a sheet. */
-export const locationOf = (row: number): string => `row ${row}`;
+/** The location of a source row in the format's own terms (SPEC §6.1, §8.5): `row 12`, `line 12` or `record 7 (/data/orders/6)`. */
+export const locationOf = (row: number, locations: RowLocations = ROW_LOCATIONS): string => locationOfRow(locations, row);
 export const locationsOf = (rows: readonly number[]): string => (rows.length === 1 ? `row ${rows[0]}` : `rows ${rows.join(', ')}`);
+
+/** The Locations of each side's rows, as the run's sources give them. */
+export type SideLocations = (side: Side) => RowLocations;
+export const rowsOnBothSides: SideLocations = () => ROW_LOCATIONS;
 
 // ---- the compare columns a view shows ----
 
@@ -114,8 +125,13 @@ export function gridRowOut(results: Results, row: GridRow, labels: SideLabels, s
   };
 }
 
-export function exceptionOut(row: Results['exceptions'][number]): ExceptionOut {
-  return { key: cutValue(row.key), source_rows: row.sourceRows, values: row.values.map((v) => ({ column: v.column, reference: cutValue(valueText(v.reference)) })) };
+export function exceptionOut(row: Results['exceptions'][number], locations: RowLocations = ROW_LOCATIONS): ExceptionOut {
+  return {
+    key: cutValue(row.key),
+    source_rows: row.sourceRows,
+    ...(isRowBased(locations) ? {} : { locations: row.sourceRows.map((r) => locationOfRow(locations, r)) }),
+    values: row.values.map((v) => ({ column: v.column, reference: cutValue(valueText(v.reference)) })),
+  };
 }
 
 // ---- grid views ----
@@ -206,13 +222,14 @@ export function duplicateOut(results: Results, labels: SideLabels): DuplicateOut
   }));
 }
 
-export function dataIssueOut(results: Results, labels: SideLabels): { out: DataIssueOut; side: Side }[] {
+export function dataIssueOut(results: Results, labels: SideLabels, locations: SideLocations = rowsOnBothSides): { out: DataIssueOut; side: Side }[] {
   return dataIssueLines(results, labels).map((line, i) => ({
     side: line.side,
     out: {
       side: line.side,
       side_label: line.sideLabel,
       rows: results.dataIssues[i]!.rows,
+      ...(isRowBased(locations(line.side)) ? {} : { locations: results.dataIssues[i]!.rows.map((r) => locationOfRow(locations(line.side), r)) }),
       column: cutValue(line.column),
       value: cutValue(line.value),
       type: line.type,
@@ -220,10 +237,14 @@ export function dataIssueOut(results: Results, labels: SideLabels): { out: DataI
   }));
 }
 
-export function filteredOutRows(results: Results, labels: SideLabels): { out: FilteredOutOut; side: Side }[] {
+export function filteredOutRows(results: Results, labels: SideLabels, locations: SideLocations = rowsOnBothSides): { out: FilteredOutOut; side: Side }[] {
   return (['Comparison', 'Reference'] as const).flatMap((side) => {
     const pick = side === 'Comparison' ? 'comparison' : 'reference';
-    return results[pick].filteredOutRows.map((row) => ({ side, out: { side, side_label: labels[pick], key: cutValue(row.displayedKey), row: row.row } }));
+    const where = locations(side);
+    return results[pick].filteredOutRows.map((row) => ({
+      side,
+      out: { side, side_label: labels[pick], key: cutValue(row.displayedKey), row: row.row, ...(isRowBased(where) ? {} : { location: locationOfRow(where, row.row) }) },
+    }));
   });
 }
 

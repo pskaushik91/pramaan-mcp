@@ -56,7 +56,7 @@ function sourceRowsOf(run: StoredRun, key: string): SourceRowsOut[] {
       aggregated: side.aggregated,
       columns: side.columns,
       functions: side.functions,
-      rows: side.rows.map((row) => ({ location: locationOf(row.row), key: cutValue(row.key), values: row.values.map((v) => cutValue(valueText(v))) })),
+      rows: side.rows.map((row) => ({ location: locationOf(row.row, run.sources[side.side === 'Comparison' ? 'comparison' : 'reference'].locations), key: cutValue(row.key), values: row.values.map((v) => cutValue(valueText(v))) })),
       result: side.result === null ? null : side.result.map((v) => cutValue(valueText(v))),
     }));
   }
@@ -73,7 +73,7 @@ function sourceRowsOf(run: StoredRun, key: string): SourceRowsOut[] {
       aggregated: resultsSide.aggregated,
       columns: resultsSide.compareColumns.map((c) => resultsSide.headers[c]!),
       functions: results.setup.comparePairs.map((pair) => (resultsSide.aggregated ? pair.function : null)),
-      rows: rows.map((row) => ({ location: locationOf(row.row), key: cutValue(row.displayedKey), values: row.values.map((v) => cutValue(valueText(v))) })),
+      rows: rows.map((row) => ({ location: locationOf(row.row, run.sources[pick].locations), key: cutValue(row.displayedKey), values: row.values.map((v) => cutValue(valueText(v))) })),
       result: side === 'Reference' && exception ? exception.values.map((v) => cutValue(valueText(v.reference))) : null,
     };
   });
@@ -84,7 +84,10 @@ function reviewOf(run: StoredRun, key: string, context: ToolContext): DuplicateR
   try {
     const load = (side: 'comparison' | 'reference') => {
       const source = run.sources[side];
-      const table = loadTable({ file: source.path, sheet: source.table, format: source.format as FormatName, ...(source.delimiter ? { delimiter: source.delimiter as never } : {}) }, context);
+      const table = loadTable(
+        { file: source.path, sheet: source.table, format: source.format as FormatName, ...(source.delimiter ? { delimiter: source.delimiter as never } : {}), ...(source.records !== undefined ? { records: source.records } : {}) },
+        context,
+      );
       return { sheet: table.sheet, aggregation: run.setup[side].aggregation, duplicateHandling: run.setup[side].duplicateHandling, filters: run.setup[side].filters };
     };
     const review = duplicateReview({
@@ -100,7 +103,7 @@ function reviewOf(run: StoredRun, key: string, context: ToolContext): DuplicateR
       columns: review.columns.map((column) => cutValue(column.label)),
       rows: found.rows.slice(0, REVIEW_ROWS_CAP).map((row) => ({
         side: row.side,
-        location: locationOf(row.row),
+        location: locationOf(row.row, run.sources[row.side === 'Comparison' ? 'comparison' : 'reference'].locations),
         values: row.values.map((value) => (value === null ? null : cutValue(valueText(value)))),
       })),
       total_rows: found.rows.length,
@@ -123,7 +126,7 @@ export function keyDetail(run: StoredRun, key: string, context: ToolContext): De
     key: cutValue(key),
     status: grid ? grid.keyStatus : exception ? 'Only in Reference' : 'Duplicate',
     grid_row: grid ? gridRowOut(results, grid, run.labels, 'all') : null,
-    exception: exception ? exceptionOut(exception) : null,
+    exception: exception ? exceptionOut(exception, run.sources.reference.locations) : null,
     source_rows: sourceRowsOf(run, key),
     duplicate_review: reviewOf(run, key, context),
   };

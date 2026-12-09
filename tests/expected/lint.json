@@ -49,4 +49,27 @@
     { "name": "plain code", "code": "export const add = (a: number, b: number) => a + b;", "rule": null }
   ],
   "testsMayUseNetworkModules": { "file": "tests/probe.test.ts", "code": "import net from 'node:net';\nexport { net };", "rule": null }
+,
+  "readerDateRule": {
+    "_note": "Phase 3 criterion 4 (SPEC §6.1 rule 3, Pramaan's technical rules): files in src/readers/ never use Date, Date.parse, toLocaleString or Intl. Each probe is linted as the file given; `rule` is the rule that must fire, or null when the code is allowed.",
+    "file": "src/readers/probe.ts",
+    "forbidden": [
+      { "name": "new Date()", "code": "export const now = () => new Date();", "rule": "no-restricted-globals" },
+      { "name": "Date.parse", "code": "export const parse = (text: string) => Date.parse(text);", "rule": "no-restricted-globals" },
+      { "name": "Date.now", "code": "export const stamp = () => Date.now();", "rule": "no-restricted-globals" },
+      { "name": "globalThis.Date", "code": "export const make = () => new globalThis.Date();", "rule": "no-restricted-syntax" },
+      { "name": "toLocaleString on a number", "code": "export const show = (n: number) => n.toLocaleString();", "rule": "no-restricted-syntax" },
+      { "name": "toLocaleDateString", "code": "export const show = (d: { toLocaleDateString(): string }) => d.toLocaleDateString();", "rule": "no-restricted-syntax" },
+      { "name": "toLocaleTimeString", "code": "export const show = (d: { toLocaleTimeString(): string }) => d.toLocaleTimeString();", "rule": "no-restricted-syntax" },
+      { "name": "Intl.NumberFormat", "code": "export const fmt = () => new Intl.NumberFormat('en').format(1);", "rule": "no-restricted-globals" },
+      { "name": "Intl.DateTimeFormat", "code": "export const fmt = () => new Intl.DateTimeFormat('en').format();", "rule": "no-restricted-globals" }
+    ],
+    "allowed": [
+      { "name": "JSON.stringify and Number", "code": "export const text = (v: unknown) => JSON.stringify(v) + String(Number('1'));", "rule": null },
+      { "name": "plain string code", "code": "export const first = (s: string) => s.slice(0, 1).toLowerCase();", "rule": null }
+    ],
+    "notAppliedOutsideReaders": [
+      { "name": "Date in src/ outside readers (list_files reports modified times)", "file": "src/probe.ts", "code": "export const iso = (ms: number) => new Date(ms).toISOString();", "rule": null }
+    ]
+  }
 }

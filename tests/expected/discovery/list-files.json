@@ -276,13 +276,27 @@
         [
           "f"
         ]
+      ],
+      [
+        "g.json",
+        "json",
+        [
+          "g"
+        ]
+      ],
+      [
+        "h.jsonl",
+        "jsonl",
+        [
+          "h"
+        ]
       ]
     ],
     "unreadable": {
       "bad.xlsx": "Can't read this file",
       "big.csv": "over the size limit"
     },
-    "_unreadableNote": "big.csv is 4 + 40*4 = 164 bytes, over 100. Its reason must contain the words 'size limit'. g.json and h.jsonl are not listed: JSON and JSON Lines are read from Phase 3 (docs/phase-1-report.md).",
+    "_unreadableNote": "big.csv is 4 + 40*4 = 164 bytes, over 100. Its reason must contain the words 'size limit'. PHASE 3 CHANGE (raised in docs/phase-3-report.md, as the Phase 1 report said it would be): g.json (a .json file that is not a setup file) and h.jsonl are now listed, as JSON and JSON Lines, each with one table named after the file. list_files reads neither in full, so an invalid JSON file is listed and only reports its problem when read.",
     "expectedSetupFiles": [
       {
         "name": "mcp.pramaan-mcp.json",
@@ -310,8 +324,6 @@
       }
     ],
     "notListed": [
-      "g.json",
-      "h.jsonl",
       "~$a.xlsx",
       "._b.csv",
       ".hidden.csv",

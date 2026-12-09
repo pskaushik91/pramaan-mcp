@@ -114,7 +114,7 @@ export async function compare(args: CompareArgs, context: ToolContext, tools: To
   const previewItems: PreviewItem[] = [
     ...falseKeys.map((row): PreviewItem => ({ kind: 'false', row: gridRowOut(results, row, run.labels, 'false') })),
     ...onlyC.map((row): PreviewItem => ({ kind: 'only_c', row: gridRowOut(results, row, run.labels, 'all') })),
-    ...onlyR.map((row): PreviewItem => ({ kind: 'only_r', row: exceptionOut(row) })),
+    ...onlyR.map((row): PreviewItem => ({ kind: 'only_r', row: exceptionOut(row, run.sources.reference.locations) })),
   ];
 
   const next = compareNextStep(tools, run.verdict.result === 'same', c.false > 0, c.onlyR > 0);

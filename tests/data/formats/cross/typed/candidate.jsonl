@@ -1,0 +1,7 @@
+{"ref": 1250.50, "amount": 10.0, "flag": true, "note": "alpha"}
+
+{"ref": 7, "amount": 1000, "flag": false}
+
+{"ref": "1234567890123456789", "amount": 1250.5, "flag": true, "note": "N/A"}
+
+{"ref": 42, "amount": 0.2, "flag": true, "note": "x"}

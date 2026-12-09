@@ -1,0 +1,8 @@
+[
+  {"id": "A-001", "customer": "Asha", "amount": 100.00, "placed_on": "2027-03-15", "active": true, "note": "first"},
+  {"id": "A-002", "customer": "Ravi", "amount": 250.50, "placed_on": "2027-03-15", "active": false, "note": null},
+  {"id": "A-003", "customer": "Meena", "amount": 75, "placed_on": "2027-03-16", "active": true, "note": "gift"},
+  {"id": "A-004", "customer": "Kiran", "amount": 20.25, "placed_on": "2027-03-16", "active": true},
+  {"id": "A-005", "customer": "Dev", "amount": 300, "placed_on": "2027-03-17", "active": false, "note": "rush"},
+  {"id": "A-006", "customer": "Tara", "amount": 10, "placed_on": "2027-03-18", "active": true, "note": ""}
+]

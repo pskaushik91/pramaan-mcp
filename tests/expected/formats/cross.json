@@ -1,0 +1,119 @@
+{
+  "_note": "Phase 3, Cross-format runs suite (SPEC §13, §6.1, §6.4). Worked out by hand from Pramaan SPEC §6 (keys), §8.1 to §8.4 (value rules) and §9 (results) and from SPEC §6.4, for the files that scripts/make-format-data.mjs writes into tests/data/formats/cross/ and the two workbooks described below, never by running the code. The same data is read as Excel, CSV, delimited text (TSV), JSON and JSON Lines, and compared in every pairing of a Reference format and a Comparison format (25 pairings of each data set). Comparison is the candidate file and Reference is the baseline file. Statuses, matches and counts are the same in every pairing apart from the format differences listed under `typed`, each with its reason.",
+  "formats": ["excel", "csv", "tsv", "json", "jsonl"],
+  "fileOf": {
+    "excel": { "baseline": "baseline.xlsx", "candidate": "candidate.xlsx" },
+    "csv": { "baseline": "baseline.csv", "candidate": "candidate.csv" },
+    "tsv": { "baseline": "baseline.tsv", "candidate": "candidate.tsv" },
+    "json": { "baseline": "baseline.json", "candidate": "candidate.json" },
+    "jsonl": { "baseline": "baseline.jsonl", "candidate": "candidate.jsonl" }
+  },
+  "base": {
+    "folder": "tests/data/formats/cross/base",
+    "keyPairs": ["id"],
+    "workbooks": {
+      "_note": "Cells: a string is text, null is an empty cell, {n} a number (z its number format), {b} a boolean. Dates are number cells with the format yyyy-mm-dd; 46461 is 2027-03-15 (Excel serial, 1900 date system).",
+      "baseline.xlsx": {
+        "Data": [
+          ["id", "customer", "amount", "placed_on", "active", "note"],
+          ["A-001", "Asha", { "n": 100, "z": "0.00" }, { "n": 46461, "z": "yyyy-mm-dd" }, { "b": true }, "first"],
+          ["A-002", "Ravi", { "n": 250.5, "z": "0.00" }, { "n": 46461, "z": "yyyy-mm-dd" }, { "b": false }, null],
+          ["A-003", "Meena", { "n": 75 }, { "n": 46462, "z": "yyyy-mm-dd" }, { "b": true }, "gift"],
+          ["A-004", "Kiran", { "n": 20.25, "z": "0.00" }, { "n": 46462, "z": "yyyy-mm-dd" }, { "b": true }, null],
+          ["A-005", "Dev", { "n": 300 }, { "n": 46463, "z": "yyyy-mm-dd" }, { "b": false }, "rush"],
+          ["A-006", "Tara", { "n": 10 }, { "n": 46464, "z": "yyyy-mm-dd" }, { "b": true }, null]
+        ]
+      },
+      "candidate.xlsx": {
+        "Data": [
+          ["id", "customer", "amount", "placed_on", "active", "note"],
+          ["A-001", "Asha", { "n": 100 }, { "n": 46461, "z": "yyyy-mm-dd" }, { "b": true }, "first"],
+          ["A-002", "Ravi", { "n": 260.5, "z": "0.00" }, { "n": 46461, "z": "yyyy-mm-dd" }, { "b": false }, null],
+          ["A-003", "Meena", { "n": 75, "z": "0.00" }, { "n": 46463, "z": "yyyy-mm-dd" }, { "b": true }, "gift"],
+          ["A-005", "Dev", { "n": 300 }, { "n": 46463, "z": "yyyy-mm-dd" }, { "b": true }, "rush"],
+          ["A-006", "Tara", { "n": 10 }, { "n": 46464, "z": "yyyy-mm-dd" }, { "b": true }, "N/A"],
+          ["A-007", "Sunil", { "n": 40 }, { "n": 46465, "z": "yyyy-mm-dd" }, { "b": true }, "new"]
+        ]
+      }
+    },
+    "expect": {
+      "_note": "Keys A-001, A-002, A-003, A-005, A-006 are on both sides (found 5). A-004 is only in the baseline (Reference), A-007 only in the candidate (Comparison). Compare columns made from the headers on both sides, in the Comparison column order: customer, amount, placed_on, active, note. A-001: amount 100.00 against 100 is equal after number reading. A-002: 250.50 against 260.50 differs. A-003: placed_on 2027-03-16 against 2027-03-17 differs (dates compare exactly). A-005: active FALSE against TRUE differs (booleans, and the text TRUE or FALSE, compare as text, case-insensitively). A-006: note is blank on the Reference side and the placeholder N/A on the Comparison side, and a placeholder is blank, so they match. A-002 and A-004 notes are blank (empty field, null, a missing member, or no cell) on every format. No data issues.",
+      "found": 5,
+      "onlyInComparison": 1,
+      "onlyInReference": 1,
+      "allMatchFalse": 3,
+      "comparedRows": { "comparison": 6, "reference": 6 },
+      "dataIssues": 0,
+      "comparePairs": ["customer", "amount", "placed_on", "active", "note"],
+      "mismatchesByColumn": { "customer": 0, "amount": 1, "placed_on": 1, "active": 1, "note": 0 },
+      "falseCells": [
+        { "key": "A-002", "column": "amount" },
+        { "key": "A-003", "column": "placed_on" },
+        { "key": "A-005", "column": "active" }
+      ],
+      "onlyInComparisonKeys": ["A-007"],
+      "onlyInReferenceKeys": ["A-004"]
+    },
+    "locations": {
+      "_note": "Where a key's rows are, in each format's own terms (SPEC §6.1, §8.5). The Reference key A-004 is baseline record 4; A-003 is record 3 in both files; the Comparison key A-007 is candidate record 6. Sheets and delimited text: the header is row 1, so record k is row k + 1. JSON: record k is `record k (/k-1)`. JSON Lines: a blank line follows each record in these files, so record k is on line 2k - 1.",
+      "A-003": { "excel": "row 4", "csv": "row 4", "tsv": "row 4", "json": "record 3 (/2)", "jsonl": "line 5" },
+      "A-004": { "excel": "row 5", "csv": "row 5", "tsv": "row 5", "json": "record 4 (/3)", "jsonl": "line 7" },
+      "A-007": { "excel": "row 7", "csv": "row 7", "tsv": "row 7", "json": "record 6 (/5)", "jsonl": "line 11" }
+    }
+  },
+  "typed": {
+    "folder": "tests/data/formats/cross/typed",
+    "keyPairs": ["ref"],
+    "classes": {
+      "_note": "Delimited text holds only text. JSON numbers, and the number cells of the workbooks below, are numbers; a Key Pair writes a number in its shortest exact form (Pramaan §6.1), so the number 1250.50 is the key text 1250.5, while the text 1250.50 stays 1250.50 (numbers stored as text are not reformatted).",
+      "text": ["csv", "tsv"],
+      "number": ["excel", "json", "jsonl"]
+    },
+    "workbooks": {
+      "baseline.xlsx": {
+        "Data": [
+          ["ref", "amount", "flag", "note"],
+          [{ "n": 1250.5, "z": "0.00" }, { "n": 10 }, { "b": true }, "alpha"],
+          ["007", { "n": 1000 }, { "b": false }, null],
+          ["1234567890123456789", "1,250.50", { "b": true }, null],
+          [{ "n": 42 }, { "n": 0.1 }, { "b": true }, "x"]
+        ]
+      },
+      "candidate.xlsx": {
+        "Data": [
+          ["ref", "amount", "flag", "note"],
+          [{ "n": 1250.5, "z": "0.00" }, { "n": 10 }, { "b": true }, "alpha"],
+          [{ "n": 7 }, { "n": 1000 }, { "b": false }, null],
+          ["1234567890123456789", { "n": 1250.5 }, { "b": true }, "N/A"],
+          [{ "n": 42 }, { "n": 0.2 }, { "b": true }, "x"]
+        ]
+      }
+    },
+    "expect": {
+      "_note": "Four keys on each side: 1250.50, 007 (Reference) and 7 (Comparison), the 19-digit ID, and 42. 007 against 7: both parts are padded with zeros to the longest key of the pair, so they are the same key whatever the format (Pramaan §6.1). The 19-digit ID is text in every format (a JSON number that a 64-bit float cannot hold exactly is kept as text, SPEC §6.4), so it compares exactly. Compare columns: amount, flag, note. 1e3 against 1000 and \"1,250.50\" against 1250.5 are equal after number reading (Pramaan §8.2); null, a missing member, an empty cell and the placeholder N/A are all blank (Pramaan §8.2); the flags are equal as text. 42: amount 0.1 against 0.2 is the one FALSE result. No data issues (no number cell has more than 15 digits).",
+      "comparePairs": ["amount", "flag", "note"],
+      "falseCells": [{ "key": "42", "column": "amount" }],
+      "mismatchesByColumn": { "amount": 1, "flag": 0, "note": 0 },
+      "dataIssues": 0,
+      "comparedRows": { "comparison": 4, "reference": 4 },
+      "sameClass": {
+        "_note": "Both sides text (CSV or TSV against CSV or TSV), or both sides number-typed (Excel, JSON, JSON Lines among themselves): the key 1250.50 is the same key on both sides.",
+        "found": 4,
+        "onlyInComparison": 0,
+        "onlyInReference": 0,
+        "allMatchFalse": 1,
+        "onlyInComparisonKeys": [],
+        "onlyInReferenceKeys": []
+      },
+      "differentClass": {
+        "_note": "FORMAT DIFFERENCE. One side is delimited text and the other number-typed: the text 1250.50 and the number 1250.50 (key text 1250.5) are different keys, so the key 1250.50 is Only in Comparison and Only in Reference at once, each shown as written, 1250.50. Reason: the format states a type on one side only, and a key never reformats numbers stored as text (Pramaan §6.1). Every other key and result is as for the same class.",
+        "found": 3,
+        "onlyInComparison": 1,
+        "onlyInReference": 1,
+        "allMatchFalse": 1,
+        "onlyInComparisonKeys": ["1250.50"],
+        "onlyInReferenceKeys": ["1250.50"]
+      }
+    }
+  }
+}

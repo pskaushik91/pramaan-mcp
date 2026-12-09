@@ -15,7 +15,7 @@ import { existingFolders, isInside, noReadableFolderError, resolveAllowedPath } 
 import { cell, formatCount, table } from '../render';
 import { MCP_SETUP_FORMAT, mcpSetupFileSchema } from '../setup-input';
 import type { ListFilesOutput } from '../schemas';
-import { formatOfName, isReadableFormat, sizeLimitMessage, tableNames, type FormatName } from '../tables';
+import { formatOfName, sizeLimitMessage, tableNames, type FormatName } from '../tables';
 
 /** At most this many entries (files and setup files) in one page (SPEC §7.1). */
 export const LIST_PAGE_CAP = 100;
@@ -29,14 +29,17 @@ const compareNames = (a: string, b: string): number => {
   return x < y ? -1 : x > y ? 1 : 0;
 };
 
-/** Whether a top-level name is a file the server lists, and how. Pramaan's rules, with the delimited text extensions added. */
+/**
+ * Whether a top-level name is a file the server lists, and how. Pramaan's rules, with the delimited text, JSON and JSON
+ * Lines extensions added. A `.json` name is a setup file or a JSON data file: `entriesOf` decides by content (Pramaan F22).
+ */
 function classify(name: string): 'file' | 'setup' | null {
   const kind = classifyEntry(name);
   if (kind === 'setup') return 'setup';
   if (kind === 'spreadsheet') return 'file';
   if (name.startsWith('~$') || name.startsWith('.')) return null;
   const format = formatOfName(name);
-  return format === 'delimited' ? 'file' : null;
+  return format === 'delimited' || format === 'jsonl' ? 'file' : null;
 }
 
 interface SetupInfo {
@@ -71,6 +74,18 @@ function setupInfo(file: string): SetupInfo | null {
   return null;
 }
 
+/** True when a `.json` file says it is a setup file (`format` is `pramaan-setup` or `pramaan-mcp-setup`) whether or not it is a valid one. */
+function claimsToBeSetup(file: string): boolean {
+  try {
+    if (statSync(file).size > SETUP_FILE_MAX_BYTES) return false;
+    const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    const format = typeof json === 'object' && json !== null ? (json as { format?: unknown }).format : undefined;
+    return format === 'pramaan-setup' || format === MCP_SETUP_FORMAT;
+  } catch {
+    return false;
+  }
+}
+
 function entriesOf(folder: string): Entry[] {
   let names: string[];
   try {
@@ -92,7 +107,12 @@ function entriesOf(folder: string): Entry[] {
     } catch {
       continue;
     }
-    if (kind === 'setup' && setupInfo(full) === null) continue;
+    if (kind === 'setup' && setupInfo(full) === null) {
+      // A `.json` file that is not a setup file is a JSON data file, unless it claims to be a setup file and is damaged.
+      if (claimsToBeSetup(full)) continue;
+      entries.push({ folder, name, kind: 'file' });
+      continue;
+    }
     entries.push({ folder, name, kind });
   }
   return entries.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'file' ? -1 : 1) || compareNames(a.name, b.name));
@@ -107,7 +127,6 @@ function fileDetails(entry: Entry, context: ToolContext): FileOut {
   const stat = statSync(full);
   const base = { name: entry.name, path: full, format, size: stat.size, modified: stat.mtime.toISOString() };
   const unreadable = (reason: string): FileOut => ({ ...base, tables: null, tables_total: null, unreadable: reason });
-  if (!isReadableFormat(format)) return unreadable(UNREADABLE_MESSAGE);
   if (stat.size > context.config.maxFileBytes) return unreadable(sizeLimitMessage(context.config.maxFileBytes));
   let bytes: Uint8Array;
   try {

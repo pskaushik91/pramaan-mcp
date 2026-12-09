@@ -20,6 +20,7 @@ import { SETUP_FILE_MAX_BYTES, parseSetupFile, setupOfFile } from '../vendor/pra
 import type { ToolContext } from './context';
 import { ToolError } from './errors';
 import { resolveAllowedPath } from './paths';
+import type { RowLocations } from './locations';
 import { normaliseSetup, MCP_SETUP_FORMAT, type SetupInput } from './setup-input';
 import { loadTable, type LoadedTable } from './tables';
 
@@ -32,6 +33,10 @@ export interface SideSource {
   table: string;
   format: string;
   delimiter?: string;
+  /** The `records` option the JSON file was read with, if one was given. */
+  records?: string;
+  /** Where each data row came from, in the format's own terms (SPEC §6.1 rule 4, §8.5). */
+  locations: RowLocations;
   size: number;
   mtimeMs: number;
 }
@@ -59,6 +64,8 @@ function sourceOf(table: LoadedTable): SideSource {
     table: table.tableName,
     format: table.format,
     ...(table.delimiter ? { delimiter: table.delimiter } : {}),
+    ...(table.records !== undefined ? { records: table.records } : {}),
+    locations: table.locations,
     size: table.size,
     mtimeMs: table.mtimeMs,
   };

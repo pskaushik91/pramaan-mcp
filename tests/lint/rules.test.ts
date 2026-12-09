@@ -21,6 +21,7 @@ const cases = JSON.parse(readFileSync(path.join(root, 'tests/expected/lint.json'
   networkImports: { file: string; forbidden: string[]; allowed: string[] };
   networkCode: (Case & { name: string; code: string })[];
   testsMayUseNetworkModules: Case & { file: string; code: string };
+  readerDateRule: { file: string; forbidden: (Case & { name: string; code: string })[]; allowed: (Case & { name: string; code: string })[]; notAppliedOutsideReaders: (Case & { name: string; file: string; code: string })[] };
 };
 const eslint = new ESLint({ cwd: root });
 
@@ -61,5 +62,22 @@ describe('network rule (SPEC §11.3)', () => {
   it('does not apply to tests/', async () => {
     const { file: testFile, code, rule } = cases.testsMayUseNetworkModules;
     expectRule(await rulesFor(`${code}\n`, testFile), rule);
+  });
+});
+
+describe('reader rule (SPEC §6.1 rule 3): readers never use Date, Date.parse, toLocaleString or Intl', () => {
+  const { file, forbidden, allowed, notAppliedOutsideReaders } = cases.readerDateRule;
+  it.each(forbidden)('src/readers/ may not use: $name', async ({ code, rule }) => {
+    expectRule(await rulesFor(`${code}\n`, file), rule);
+  });
+  it.each(allowed)('src/readers/ may use: $name', async ({ code, rule }) => {
+    expectRule(await rulesFor(`${code}\n`, file), rule);
+  });
+  it.each(notAppliedOutsideReaders)('$name', async ({ file: other, code, rule }) => {
+    expectRule(await rulesFor(`${code}\n`, other), rule);
+  });
+  it('the network rule still applies inside src/readers/', async () => {
+    expectRule(await rulesFor(`export const get = () => fetch('https://example.com');\n`, file), 'no-restricted-globals');
+    expectRule(await rulesFor(`export const get = () => globalThis.fetch('https://example.com');\n`, file), 'no-restricted-syntax');
   });
 });
