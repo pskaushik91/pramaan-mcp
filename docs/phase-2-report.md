@@ -1,8 +1,9 @@
 # Phase 2 report: checking, comparing and results
 
 Status: built, CI green on all six cells, waiting for the owner's review. Branch `claude/project-thread-bss3lo`. Pramaan submodule unchanged at `af37c9f`;
-nothing under `vendor/` is edited. The expectations were committed first (`59d6266`) and **no expectation file has changed since**;
-the places where an expectation looks wrong or cannot hold are raised in §4, not edited.
+nothing under `vendor/` is edited. The expectations were committed first (`59d6266`). No expectation was changed to make a test pass;
+three that were wrong or could not hold were raised in §4, and after the owner said "use your judgment to fix this" they were corrected in
+the expectation files in their own commit (§4 items 1, 2 and 5).
 Criterion 11 (the manual check in the owner's signed-in Claude Code) is the one thing still open (§2).
 
 ## 1. What was built
@@ -61,7 +62,7 @@ Criterion 11 (the manual check in the owner's signed-in Claude Code) is the one 
 | G4 `check:engine-deps`; no `xlsx` in the built package | Green. `tests/packaging` still proves the packed tarball has no `xlsx` dependency. |
 | G5 no-network run | `npm run test:no-network` now also runs the differential and results suites: 1,070 tests per time zone (it was 696). Green. |
 | G6 Budget and paging suite; Appendix A test | `tests/results/budget-paging.test.ts` and the Appendix A tests in `tests/protocol/tools.test.ts` under every revision. The six tools use **8,136 tokens** (limit 15,000; §4 item 9 and §6 item 3). |
-| G7 no expectation changed except as raised here | No expectation file changed after `59d6266`. Four places where an expectation looks wrong or cannot hold are in §4. |
+| G7 no expectation changed except as raised here | No expectation was changed to make a test pass. Three corrections made on the owner's go-ahead (§4 items 1, 2, 5), and two cases that cannot hold as written (§4 items 3, 4), are listed. |
 | G8 this report | Yes. |
 
 ## 3. Test counts
@@ -90,15 +91,15 @@ The cancellation test passed on all three systems.
 
 ## 4. Deviations from SPEC.md and expectations raised
 
-1. **Expectation error, not changed: duplicate key rows on the Reference side.** `tests/expected/differential/others.json`
+1. **Expectation error, corrected on the owner's go-ahead: duplicate key rows on the Reference side.** `tests/expected/differential/others.json`
    (`dupes.proceed.duplicatesSection`) says key `3001` has `referenceRows: 0`. `baseline/dupes.csv` holds `3001` once, and
    Pramaan §9.3 lists "the row count on each side", so the right value is 1, which the tool gives. The test checks every other
-   field against the file and uses 1 for this one, with a comment pointing here. The owner can authorise correcting the file.
-2. **`export_results` in a next step, not met by design.** `orders.json` and `others.json` say the next step of `compare` mentions
+   field against the file. The tests failed on it before the correction was made, and the file now says 1.
+2. **`export_results` in a next step, corrected on the owner's go-ahead.** `orders.json` and `others.json` say the next step of `compare` mentions
    `export_results`. That tool does not exist before Phase 5, and a next step that names a tool the server lacks would send the
-   agent to call something that is not there (the rule Phase 1 set: steps name only existing tools). The test runs the same
-   check with a tool set that includes `export_results` (so the expectation holds for the finished server) and checks that the
-   Phase 2 server does not mention it.
+   agent to call something that is not there (the rule Phase 1 set: steps name only existing tools). The expectation files now
+   keep `nextStepMentions` for what the Phase 2 server says and add `nextStepMentionsWhenExportToolExists`; the test runs the second
+   check with a tool set that includes `export_results` and checks that the Phase 2 server does not mention it.
 3. **The verdict's reasons carry a `side`** when they are per side (`duplicate_keys`, `column_only_in_*`). The expectation lists
    `code`, `count` and `text`; the test compares those three. The extra field is in the output schema.
 4. **`compareAtBudget`.** The expectation says the fixed parts fit at 4,000 characters for the small files of
@@ -108,10 +109,9 @@ The cancellation test passed on all three systems.
    of 30 keys (the Budget and paging data) still has fixed parts of 4,261 characters: the preview is empty, `budget_limited` is
    true and the result exceeds 4,000. The verdict, Summary and counts are never cut, as §8.1 says; the budget minimum is below what
    they need for such a run. The test checks exactly that.
-5. **The budget data's row filter.** `budget-paging.json` and `tests/support/budget-data.ts` described the filter as `label
+5. **The budget data's row filter, corrected on the owner's go-ahead.** `budget-paging.json` and `tests/support/budget-data.ts` described the filter as `label
    Contains item-50` removing ids 50 and 500 to 509. In Pramaan, `Contains` *keeps* the rows it names (Pramaan §4.2a), so the
-   filter was changed to `Does not contain item-50`; every expected number is unchanged. The `_note` in the JSON still says
-   `Contains` and was left alone.
+   filter was changed to `Does not contain item-50`; every expected number is unchanged, and the `_note` in the JSON now says so.
 6. **Tests of earlier phases changed** (`tests/protocol/stdio.test.ts`, `tests/packaging/npx.test.ts`): they listed three tools and
    now list six, as Phase 1 did for zero.
 7. **Row filters in `check_setup`** are given for both sides whenever either side has a filter (Pramaan shows `All 4 rows` for the
@@ -203,8 +203,7 @@ add about 3,000 to 4,000, which stays under 15,000. If it does not, the Setup in
 
 ## 7. Open questions and risks for the owner
 
-1. **Expectation corrections** (§4 items 1, 2 and 5): shall I correct `others.json` (`referenceRows` 1), reword the `export_results`
-   mention (or keep it as a condition on the tool set), and fix the `_note` of `budget-paging.json`?
+1. **Expectation corrections: done** (§4 items 1, 2 and 5), as you asked.
 2. **Criterion 11** needs the run in your signed-in Claude Code (three steps in `docs/phase-2-manual-check.md` §3).
 3. **A view such as `mismatches_in:Notional` shows every FALSE column of each row it selects** (so a row with a FALSE Rate too shows
    both); `columns: ["Notional"]` limits it. That follows Pramaan's grid, where the filter selects rows. Say if you want the view to show only that column.
