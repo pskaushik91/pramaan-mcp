@@ -8,9 +8,9 @@ Pramaan MCP is a local, stdio Model Context Protocol server that wraps the compa
 (Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
 relevant sections before changing behaviour. This file records how to work here, not what to build.
 
-Status: Phase 0 is accepted and merged. Phase 1 (discovery: `list_files`, `describe_sheet`, `suggest_setup`, allowed folders,
-response budget) is built and in review; see `docs/phase-1-report.md`. Update this line and **Commands** as phases are
-accepted.
+Status: Phases 0 and 1 are accepted and merged. Phase 2 (`check_setup`, `compare`, `get_results`, mismatch details, verdict,
+column drift, time-of-day warning, run store, worker, progress and cancellation, prompts, the `pramaan://rules` resource) is built
+and in review; see `docs/phase-2-report.md`. Update this line and **Commands** as phases are accepted.
 
 ## How work proceeds (SPEC §18)
 
@@ -62,20 +62,21 @@ verbatim.
 
 - `npm run typecheck`, `npm run lint` (G1).
 - `npm test`: Vitest under `TZ=Asia/Kolkata`, then `TZ=UTC`. A global setup builds `dist/cli.js` first. Suites live in
-  `tests/`: `conformance/` (engine conformance and step-by-step path over every Pramaan scenario), `discovery/` (Setup input,
-  Suggestions, describe_sheet, list_files, Budget and paging, engine agreement), `security/` (folders, paths, symlinks,
-  configuration), `protocol/` (the built server over stdio, every supported MCP revision, the Appendix A test, roots),
+  `tests/`: `conformance/` (engine conformance and step-by-step path over every Pramaan scenario, and the same scenarios through the
+  tools), `discovery/` (Setup input, Suggestions, describe_sheet, list_files, Budget and paging, engine agreement), `differential/`
+  (verdict, drift, duplicates, time of day), `results/` (mismatch details, Messages, Budget and paging for results, Rules resource, run store), `security/` (folders, paths, symlinks,
+  configuration), `protocol/` (the built server over stdio, every supported MCP revision, the Appendix A test, roots, results tools, the worker),
   `packaging/` (`npm pack`, `npx` from the tarball, no `xlsx`),
   `lint/`, `tooling/`.
-- `npm run test:no-network`: the conformance, discovery and security suites with network functions replaced by throwing ones (G5).
+- `npm run test:no-network`: the conformance, discovery, differential, results and security suites with network functions replaced by throwing ones (G5).
 - `npm run check:engine-deps` (G4), `npm run scan:secrets` (secret scan of tracked files and all history).
 - `npm run build`: `dist/cli.js` (esbuild bundle) and `THIRD_PARTY_LICENSES`.
 - One test: `TZ=UTC npx vitest run tests/conformance/engine.test.ts -t "AG-13"`.
 
 ## Layout
 
-`src/server.ts` (MCP wiring, tool registration, roots), `src/cli.ts` (the `pramaan-mcp` command, stdio), `src/tools/` (one
+`src/server.ts` (MCP wiring, tool registration, prompts, the rules resource, roots), `src/cli.ts` (the `pramaan-mcp` command, stdio), `src/tools/` (one
 file per tool), `src/tool-text.ts` (Appendix A.3 descriptions), `src/schemas.ts` (input and output schemas), `src/suggest.ts`,
-`src/setup-input.ts`, `src/budget.ts`, `src/config.ts`, `src/run.ts` (reading and the two engine routes), `src/paths.ts`
+`src/setup-input.ts`, `src/budget.ts`, `src/config.ts`, `src/run.ts` (reading and the two engine routes), `src/run-job.ts` and `src/worker.ts` (a run, in a worker thread in the built server), `src/runs.ts` (run store), `src/results-view.ts`, `src/analysis.ts`, `src/paths.ts`
 (allowed folders, NFC file lookup), `src/instructions.ts` (Appendix A.1 text), `tests/expected/` (expected
 results, written first), `plugin/` (skeleton Claude plugin), `docs/` (phase reports). See SPEC §2.2 for the full plan.
