@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDataFolder } from '../support/conformance';
 import { openLegacy, startBuiltServer } from '../support/server-process';
 import { differentialFolder, session } from '../support/session';
+import { PHASE_TOOLS } from '../support/tools';
 import type { StdioClient } from '../support/stdio-client';
 
 let work: string;
@@ -48,7 +49,7 @@ describe('a run in the worker equals the same run in process', () => {
   it.each(setups)('%s', async (_name, args) => {
     const client = startBuiltServer(['--root', work]);
     await openLegacy(client, '2025-11-25');
-    const local = session([work]);
+    const local = session([work], {}, PHASE_TOOLS);
 
     const remote = await viaServer(client, 'compare', args);
     let inProcess: Awaited<ReturnType<typeof local.compare>> | undefined;
@@ -80,7 +81,7 @@ describe('a run in the worker equals the same run in process', () => {
     await openLegacy(client, '2025-11-25');
     const args = setups[0]![1];
     const remote = await viaServer(client, 'check_setup', args);
-    const local = await session([work]).check(args as never);
+    const local = await session([work], {}, PHASE_TOOLS).check(args as never);
     expect(remote.structuredContent).toEqual(local.structured);
     await client.closeStdin();
   });

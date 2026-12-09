@@ -15,6 +15,7 @@ import { cell, table } from '../render';
 import { exceptionTable, gridTable } from '../render-rows';
 import { exceptionOut, gridRowOut, type ExceptionOut, type GridRowOut } from '../results-view';
 import type { CompareOutput } from '../schemas';
+import { summaryOut } from '../summary-out';
 import type { SetupInput } from '../setup-input';
 import { timeOfDayWarning } from '../timeofday';
 import type { RunStore, StoredRun } from '../runs';
@@ -125,14 +126,6 @@ export async function compare(args: CompareArgs, context: ToolContext, tools: To
       only_in_comparison: { items: items.flatMap((i) => (i.kind === 'only_c' ? [i.row] : [])), total: c.onlyC },
       only_in_reference: { items: items.flatMap((i) => (i.kind === 'only_r' ? [i.row] : [])), total: c.onlyR },
     };
-    const sideSummary = (s: typeof results.summary.comparison) => ({
-      source_rows: s.sourceRows,
-      removed_by_filters: s.filteredOutRows,
-      rows_compared: s.comparedRows,
-      duplicate_keys: s.duplicateKeys,
-      duplicate_rows: s.duplicateRows,
-      hidden_rows: s.hiddenRows,
-    });
     const structured: CompareOutput = {
       status: 'completed',
       run_id: run.id,
@@ -140,19 +133,7 @@ export async function compare(args: CompareArgs, context: ToolContext, tools: To
       ...(run.duplicateNotice ? { duplicates_notice: { text: run.duplicateNotice.text, handling: run.duplicateNotice.handling, key_check: run.duplicateNotice.keyCheckLines } } : {}),
       verdict: run.verdict,
       column_drift: run.drift,
-      summary: {
-        comparison: sideSummary(results.summary.comparison),
-        reference: sideSummary(results.summary.reference),
-        found: results.summary.found,
-        only_in_comparison: results.summary.onlyInComparison,
-        only_in_reference: results.summary.onlyInReference,
-        keys_duplicate_excluded: results.summary.duplicateExcludedKeys,
-        rows_duplicate_not_used: results.summary.duplicateNotUsedRows,
-        all_match_false: results.summary.allMatchFalse,
-        data_issues: Object.fromEntries(Object.entries(results.summary.dataIssuesByType)) as Record<string, number>,
-        threshold: run.setup.threshold,
-        ignore_sign: run.setup.ignoreSign,
-      },
+      summary: summaryOut(results),
       columns: stats.map((s) => ({ column: s.column, mismatches: s.mismatches, ...(s.totals ? { totals: s.totals } : {}) })),
       time_of_day: timeOfDay,
       preview,

@@ -64,3 +64,9 @@ export function getResultsNextStep(tools: ToolSet, section: string, more: boolea
   if (has(tools, 'export_results')) steps.push('export_results writes the full detail to a file.');
   return steps.length > 0 ? steps.join(' ') : 'Answer the user\'s question from these rows.';
 }
+
+export function saveSetupNextStep(tools: ToolSet, file: string, format: 'pramaan-setup' | 'pramaan-mcp-setup'): string {
+  const run = has(tools, 'compare') ? `compare with setup_file "${file}" runs it again` : `the file is saved`;
+  const where = format === 'pramaan-setup' ? 'The Pramaan web app can load this file from the folder of the two files.' : 'The Pramaan web app does not load this kind of file; only Pramaan MCP does.';
+  return `${run}, from an agent, the command line or CI. ${where}`;
+}

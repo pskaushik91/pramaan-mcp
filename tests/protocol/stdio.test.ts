@@ -10,7 +10,7 @@ import { modernMeta, openLegacy, root, startBuiltServer } from '../support/serve
 
 const expected = JSON.parse(readFileSync(path.join(root, 'tests/expected/protocol.json'), 'utf8'));
 /** Phase 0 listed none; Phase 1 adds the three discovery tools (SPEC §18.4). Each later phase adds its own here. */
-const PHASE_TOOLS = ['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results'];
+const PHASE_TOOLS = ['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results', 'export_results', 'save_setup'];
 const version: string = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 
 /** The text block under "A.1 Server instructions" in SPEC.md. */

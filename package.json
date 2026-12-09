@@ -45,7 +45,8 @@
     "check:engine-deps": "node scripts/check-engine-deps.mjs",
     "scan:secrets": "node scripts/secret-scan.mjs",
     "prepack": "node scripts/build.mjs && node scripts/pack-manifest.mjs prepack",
-    "postpack": "node scripts/pack-manifest.mjs postpack"
+    "postpack": "node scripts/pack-manifest.mjs postpack",
+    "schemas": "tsx scripts/make-schemas.ts"
   },
   "devDependencies": {
     "@modelcontextprotocol/server": "2.5.0",

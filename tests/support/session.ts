@@ -7,11 +7,13 @@ import { RunStore } from '../../src/runs';
 import type { ProgressStep } from '../../src/run-job';
 import { checkSetup } from '../../src/tools/check-setup';
 import { compare, type CompareArgs } from '../../src/tools/compare';
+import { exportResults, type ExportResultsArgs } from '../../src/tools/export-results';
 import { getResults, type GetResultsArgs } from '../../src/tools/get-results';
+import { saveSetup, type SaveSetupArgs } from '../../src/tools/save-setup';
 import type { SetupInput } from '../../src/setup-input';
 import { inlineExecutor } from '../../src/worker';
 import { ALL_TOOLS, context, root } from './tools';
-import type { CheckSetupOutput, CompareOutput, GetResultsOutput } from '../../src/schemas';
+import type { CheckSetupOutput, CompareOutput, ExportResultsOutput, GetResultsOutput, SaveSetupOutput } from '../../src/schemas';
 
 export const differentialFolder = path.join(root, 'tests/data/differential');
 
@@ -36,6 +38,12 @@ export function session(folders: string[] = [differentialFolder], config: Partia
     },
     results(args: GetResultsArgs) {
       return wrap<GetResultsOutput>(getResults(args, ctx, tools, store));
+    },
+    async exportResults(args: ExportResultsArgs) {
+      return wrap<ExportResultsOutput>(await exportResults(args, ctx, tools, store));
+    },
+    saveSetup(args: SaveSetupArgs) {
+      return wrap<SaveSetupOutput>(saveSetup(args, ctx, tools));
     },
   };
 }

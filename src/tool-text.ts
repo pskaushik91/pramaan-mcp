@@ -12,4 +12,8 @@ export const TOOL_DESCRIPTIONS = {
     "Compares the Comparison table with the Reference table and returns the verdict (same or different, with reasons), Pramaan's Summary (rows, keys, mismatches per column, data issues), totals and differences per numeric column, and a short preview of the differences. Duplicate keys do not stop the run unless on_duplicates is \"stop\"; they are reported first. Returns a run_id for get_results and export_results.",
   get_results:
     "Returns one page of a run's results: the grid (Comparison keys, with views for keys where All Match is FALSE, keys Only in Comparison, or mismatches in one column), exceptions (keys Only in Reference), duplicates, data issues or filtered-out rows. Give key to search keys; an exact key returns it in detail with its source rows. Sort the grid by the largest numeric difference in a column. Ask only for what the user needs.",
+  export_results:
+    "Writes a run's full results to a new file: the Pramaan Excel workbook (Summary, Results, Annotated Comparison, Duplicates, Exceptions and Data Issues sheets, with the app's highlights) or a JSON results file for programs and CI. Never overwrites a file. Returns the path.",
+  save_setup:
+    'Saves a Setup to a setup file so the same comparison can run again, from an agent, the command line or CI. Writes a Pramaan web app setup file when the app could run it, otherwise a .pramaan-mcp.json file. Replaces only an existing setup file of the same kind.',
 } as const;
