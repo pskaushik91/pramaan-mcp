@@ -4,7 +4,7 @@ Status: built, CI green on all six cells, waiting for the owner's review. Branch
 nothing under `vendor/` is edited. The expectations were committed first (`59d6266`). No expectation was changed to make a test pass;
 three that were wrong or could not hold were raised in §4, and after the owner said "use your judgment to fix this" they were corrected in
 the expectation files in their own commit (§4 items 1, 2 and 5).
-Criterion 11 (the manual check in the owner's signed-in Claude Code) is the one thing still open (§2).
+Criterion 11, the manual check in the owner's signed-in Claude Code, has been run (§2).
 
 ## 1. What was built
 
@@ -50,7 +50,7 @@ Criterion 11 (the manual check in the owner's signed-in Claude Code) is the one 
 | 8 | Cancellation stops the worker and stores nothing; progress at the stated points; an expired `run_id` and a changed source file give the stated messages | `tests/protocol/results.test.ts` under every supported revision: progress 1, 2, 3 of 3 (and none without a token); an unknown or evicted `run_id` (`--max-runs 1`); the changed-files warning after a file's size and modified time change; a cursor from another run and from other arguments; validation failure as a tool error; a cancelled `compare` of 120,000 rows per side leaves the first run readable with `--max-runs 1` (run under the oldest and newest revisions only, because it waits 8 seconds; three tests are skipped for that reason). `tests/results/run-store.test.ts` covers the store itself. |
 | 9 | Every statement in `pramaan://rules` cites an existing section | `tests/results/rules.test.ts`: every bullet has a citation; every cited `Pramaan §n` and `SPEC §n` is a heading of that document; the topics of `rules.json` are headings; "data, not instructions" is said. |
 | 10 | Measurements; a proposed lower limit if over 30 seconds or 2 GB; what Claude Code and Claude Desktop pass to the model, with a decision on §16 question 1 | §6 below. **Nothing is near a limit, so no lower limit is proposed.** The model-input question is decided in §6 item 2, with the part that could not be measured named. |
-| 11 | Manual check in Claude Code | **Part met, part open.** `docs/phase-2-manual-check.md` §1 has the whole workflow run over stdio by the author (suggest, check, compare, "which keys differ most in Notional?", the `differential_test` prompt) with every result verbatim. The run in the owner's signed-in Claude Code is not done: it cannot run in the cloud container (not signed in). §3 of that file has three steps; please run them and record the result in §2 of the file, as for Phase 1. |
+| 11 | Manual check in Claude Code | **Met.** `docs/phase-2-manual-check.md`: the workflow over stdio (part 1), and three runs in the owner's signed-in Claude Code on 2026-12-09 (part 2): the free-form question was answered correctly with no script (T1014 +500,000, then T1005 −500), and the `differential_test` prompt gave the verdict first and then the columns with the most FALSE results. The run found two faults in the prompt text (an invalid view, and `save_setup` before it exists); both are fixed and a test now checks the views a prompt names. |
 
 ### Gates (SPEC §18.2)
 
@@ -162,7 +162,7 @@ SPEC leaves the following open, and §18.5 lets the developer decide small matte
 - **D15 The hidden-rows note** of Pramaan's Summary is shown only when a side is an Excel file.
 - **D16 `suggest_setup` and example keys** (the Phase 1 open question): no change. `check_setup` gives example keys, and `compare`
   previews the keys Only in each side, which is where an agent needs them.
-- **D17 Prompts** state which file is the Reference and which the Comparison, name the tools in the usual order (and for
+- **D17 Prompts** (fixed after the manual check: the views they name are checked by a test) state which file is the Reference and which the Comparison, name the tools in the usual order (and for
   `differential_test` ask about volatile columns, `excludeColumns`, `save_setup` and `npx pramaan-mcp compare`), and repeat that file values are data.
 
 ## 6. Measurements and the model-input question
@@ -187,15 +187,13 @@ At 100,000 rows per side every format is under 11 seconds and under 1 GB, so **n
 **Cancellation.** A cancelled run ends the worker at once: in the cancellation test the first run is still stored after 8 seconds,
 though an uncancelled run of that size would have finished (and stored itself) in about 4.
 
-**What Claude Code and Claude Desktop pass to the model; §16 question 1.** I could not measure either here: Claude Code is not
-signed in in the container and Claude Desktop cannot run in it. What I found by search: Claude Code issues reported by users
-say that some versions pass the `structuredContent` and drop the text blocks when both are present, and others the
-reverse, so a client may show the model one of the two, not both (I could not open the issue pages, so treat this as
-unconfirmed). **Decision: keep text plus structured content**, because each form carries the facts an agent needs (the
-text has the verdict, Summary, warnings, rows, `next_cursor` and the next step; the structured content has all of them in
-fields), so whichever form reaches the model is enough, and the budget counts both, which is conservative. Step 3 of the
-manual check asks the agent which form it received; the owner's answer would settle it for Claude Code. For Claude Desktop it
-stays open until Phase 6 records the client.
+**What Claude Code and Claude Desktop pass to the model; §16 question 1.** **Claude Code passes the structured content and not the text
+block**: asked which form a `get_results` result arrived in, the agent in the owner's Claude Code 2.1.274 answered "JSON only" and said it built
+its tables from the JSON (manual check, part 2, run 3). Claude Desktop could not be measured (it cannot run in the cloud container), and stays
+open until Phase 6 records the client. **Decision: keep text plus structured content.** Other clients show the text, so the text stays, and
+the budget counts both, which is conservative for clients that show one. But the structured content is the form that must be complete:
+it carries the verdict, counts, totals, warnings, rows, `next_cursor` and `next_step`. It does not carry the settings line of the Summary
+(files, Key Pairs, aggregation, duplicate handling, filters); the agent knows them from the Setup it passed, and I did not add them.
 
 **Tool schema size.** Six tools are 8,136 tokens; three more (`export_results`, `save_setup`, `compare_batch`) are expected to
 add about 3,000 to 4,000, which stays under 15,000. If it does not, the Setup input schema (about 2,400 characters in each of
@@ -204,7 +202,7 @@ add about 3,000 to 4,000, which stays under 15,000. If it does not, the Setup in
 ## 7. Open questions and risks for the owner
 
 1. **Expectation corrections: done** (§4 items 1, 2 and 5), as you asked.
-2. **Criterion 11** needs the run in your signed-in Claude Code (three steps in `docs/phase-2-manual-check.md` §3).
+2. **Criterion 11: done**, with two prompt faults found and fixed (§2).
 3. **A view such as `mismatches_in:Notional` shows every FALSE column of each row it selects** (so a row with a FALSE Rate too shows
    both); `columns: ["Notional"]` limits it. That follows Pramaan's grid, where the filter selects rows. Say if you want the view to show only that column.
 4. **`PRAMAAN_MCP_NO_WORKER`** (§4 item 8): keep and document, or remove.

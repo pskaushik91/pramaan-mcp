@@ -157,11 +157,42 @@ all); `T1011` is only in the new file and `T1021` only in the old one. The keys 
 (the new file has 10,000,000.00 against 9,500,000.00, so +500,000) and then `T1005` (3,000,000.00 against 3,000,500.00, so
 -500); the totals over the 19 shared keys differ by +499,500. Every number comes from the tool results; nothing needs a script.
 
-## 2. In the owner's signed-in Claude Code (to be recorded)
+## 2. In the owner's signed-in Claude Code (2026-12-09, Claude Code 2.1.274, macOS)
 
-Not run yet. Record it here, with the date and the Claude Code version, as for Phase 1.
+Built from commit `00da5d2` (Pramaan at `af37c9f`) in a temporary worktree; data as in part 1. Each run was `claude -p` with
+`--strict-mcp-config`, only the six Pramaan tools allowed, every built-in tool disallowed (so no script could be written),
+`--output-format stream-json`. The init message listed `check_setup`, `compare`, `describe_sheet`, `get_results`, `list_files`, `suggest_setup`.
 
-## 3. How to run part 2 (about two minutes)
+**Run 1, the free-form question** ("Compare trades-new.csv with trades-old.csv. Which keys differ most in Notional? (Notional in
+trades-new is Notional Amt in trades-old.)"). Calls: `list_files`, `suggest_setup`, `compare` (keyPairs `Trade ID`, the Notional /
+Notional Amt pair, `preview_rows` 10). It did not need `get_results`, because the preview held both keys. Answer: "T1014 differs most
+by far: +500,000 (old 9,500,000.00 → new 10,000,000.00). The only other Notional difference is T1005: −500 (old 3,000,500.00 → new
+3,000,000.00). Differences are new − old." It also gave the totals (43,740,501.50 to 44,240,001.50, +499,500) and that T1011 is
+only in the new file and T1021 only in the old. **Matches the expected answer.**
+
+**Run 2, the prompt** (`/mcp__pramaan__differential_test trades-old.csv trades-new.csv`; prompts run headlessly as slash commands).
+Calls: `list_files`, `suggest_setup`, `describe_sheet`, `compare` (the agent added the Notional pair itself), then `get_results` with
+view `"false"` twice, which failed with '"false" is not a view of the grid. Views of the grid: all, all_match_false,
+only_in_comparison, mismatches_in:<Column>.', then `get_results` with `mismatches_in:Notional` and `mismatches_in:Rate`, which worked. It
+reported "different" first with its three reasons (1 key only in the Comparison, 1 only in the Reference, 7 FALSE results across 6
+keys), then the columns by FALSE count (Notional 2, Rate 2, Book 1, Trade Date 1, Counterparty 1, Currency 0) and the largest
+differences (Notional T1014 +500,000, T1005 −500; Rate T1014 +0.0025, T1012 −0.0015). It said no time-of-day warning appeared. **The
+required report was given, with two faults in the prompt text:**
+1. The prompt told the agent to use `get_results` with view `"false"`, which is not a view. **Fixed:** it now says `all_match_false`,
+   or `mismatches_in:<Column>` with a sort for one numeric column, and a test checks that every view the prompt names is one the tool accepts.
+2. It asked the agent to suggest `save_setup`, which does not exist until Phase 5 (the agent said so and moved on). **Fixed:** "if a
+   `save_setup` tool is available".
+
+Other observations: the agent cannot ask the user about volatile columns when run headlessly, so it judged for itself (it proposed
+none); `suggest_setup` leaves the Notional / Notional Amt pair out of the Setup until confirmed, and in both runs the agent added it
+itself, which is reasonable here but is not the user's confirmation.
+
+**Run 3, what reached the model** (same session as run 2, resumed): "In the get_results call you made, did you receive the result
+as a table, as JSON, or both?" Answer: "JSON only — each get_results call returned a single JSON object with fields like run_id,
+section, view, sides, and a rows array [...] The tables in my report were ones I built from that JSON; the tool sent no table
+formatting." **So Claude Code gives the model the structured content and not the text block** (SPEC §16 question 1; report §6).
+
+## 3. How to repeat part 2 (about two minutes)
 
 With the repository built (`npm run build`), copy two Pramaan test files into a folder and name them `trades-new.csv`
 (Pramaan's `Comparison.csv`) and `trades-old.csv` (`Reference.csv`), then:

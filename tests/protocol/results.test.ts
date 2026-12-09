@@ -247,6 +247,16 @@ describe.each(eras)('prompts and the rules resource under %s', (_name, open) => 
     await done();
   });
 
+  it('names only views that get_results accepts', async () => {
+    const { client, meta, done } = await connect();
+    const reply = await client.request('prompts/get', { name: 'differential_test', arguments: { reference: 'a.csv', comparison: 'b.csv' }, ...meta });
+    const text = (reply.result!.messages as { content: { text: string } }[]).map((m) => m.content.text).join('\n');
+    const views = [...text.matchAll(/view "([^"]+)"/g)].map((m) => m[1]!);
+    expect(views.length).toBeGreaterThan(0);
+    for (const view of views) expect(view === 'all' || view === 'all_match_false' || view === 'only_in_comparison' || /^mismatches_in:<Column>$/.test(view), view).toBe(true);
+    await done();
+  });
+
   it('says which file is the Reference and which the Comparison in each prompt', async () => {
     const { client, meta, done } = await connect();
     const reply = await client.request('prompts/get', { name: 'differential_test', arguments: { reference: 'REF.csv', comparison: 'CMP.csv' }, ...meta });
