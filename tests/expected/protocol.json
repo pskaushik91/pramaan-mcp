@@ -1,0 +1,9 @@
+{
+  "_note": "Worked out from SPEC §7.11 and the MCP revisions: the SDK serves each older revision through initialize and 2026-07-28 through server/discover (SPEC §18.4 Phase 0, criterion 2).",
+  "serverInfo": { "name": "pramaan-mcp", "title": "Pramaan", "websiteUrl": "https://github.com/pskaushik91/pramaan-mcp" },
+  "legacyRevisions": ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"],
+  "modernRevision": "2026-07-28",
+  "toolNames": [],
+  "exitCodeWhenStdinCloses": 0,
+  "serverInstructionsFrom": "SPEC.md Appendix A.1, the text block, word for word"
+}

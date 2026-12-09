@@ -1,0 +1,10 @@
+{
+  "_note": "Counts worked out from Pramaan's test-data/expected/ at the pinned commit (SPEC §13, §18.2 G3). Re-count when the submodule moves.",
+  "scenarioFiles": 174,
+  "runs": 170,
+  "runsByScope": { "full": 112, "summary": 11, "blocked": 6, "sameResultsAs": 41 },
+  "validationAssertionRuns": ["UI-08", "UI-08-aggregation", "UI-08-files", "UI-08-no-pairs", "UI-18-header", "UI-18-sheet"],
+  "duplicatePopupAssertions": 3,
+  "scenariosWithoutRuns": ["LB-01", "LB-02", "LB-03", "LB-04", "LB-05", "LB-06", "RF-14", "UI-01", "UI-03", "UI-08", "UI-10", "UI-14", "UI-15", "UI-20", "UI-23", "UI-24"],
+  "webAppOnlyAssertionTypes": ["behaviour", "exportFileName", "exportSheets", "filterLines", "folderListing", "headers", "liveKeyCheck", "message", "sideLabels", "sourceFilesUnchanged", "workbookSheets"]
+}

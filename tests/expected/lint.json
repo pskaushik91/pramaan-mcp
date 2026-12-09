@@ -1,0 +1,51 @@
+{
+  "_note": "SPEC §2.2 (only these Pramaan modules may be imported) and §11.3 (no network in src/). Each case is the text of a file linted as the named path; `rule` is the ESLint rule that must report it, or null when it must lint clean.",
+  "vendorImports": [
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/engine/index", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/engine", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/setup/setup-file", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/export/index", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/ui/state/labels", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/ui/state/results", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/ui/state/messages", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/folder/classify", "rule": null },
+    { "file": "src/tools/probe.ts", "specifier": "../../vendor/pramaan/src/engine/index", "rule": null },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/engine/compare", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/engine/run", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/ui/state/store", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/ui/components/App", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/folder/index", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/src/setup/other", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/scripts/test-data/generate", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/tests/engine/harness", "rule": "no-restricted-imports" },
+    { "file": "src/probe.ts", "specifier": "../vendor/pramaan/test-data/x", "rule": "no-restricted-imports" },
+    { "file": "src/tools/probe.ts", "specifier": "../../vendor/pramaan/src/ui/components/App", "rule": "no-restricted-imports" },
+    { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/tests/engine/expect-run", "rule": null },
+    { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/tests/engine/harness", "rule": null },
+    { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/scripts/test-data/expected-schema", "rule": null },
+    { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/src/engine/index", "rule": null },
+    { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/src/ui/components/App", "rule": "no-restricted-imports" },
+    { "file": "tests/probe.test.ts", "specifier": "../vendor/pramaan/src/engine/compare", "rule": "no-restricted-imports" }
+  ],
+  "vendorImportForms": [
+    { "name": "dynamic import", "code": "export const load = () => import('../vendor/pramaan/src/ui/components/App');", "rule": "no-restricted-imports" },
+    { "name": "re-export all", "code": "export * from '../vendor/pramaan/src/engine/compare';", "rule": "no-restricted-imports" },
+    { "name": "named re-export", "code": "export { x } from '../vendor/pramaan/src/engine/compare';", "rule": "no-restricted-imports" },
+    { "name": "type-only import", "code": "import type { X } from '../vendor/pramaan/src/engine/compare';\nexport type Y = X;", "rule": "no-restricted-imports" }
+  ],
+  "networkImports": {
+    "file": "src/probe.ts",
+    "forbidden": ["http", "https", "net", "tls", "dgram", "dns", "dns/promises", "http2", "node:http", "node:https", "node:net", "node:tls", "node:dgram", "node:dns", "node:dns/promises", "node:http2"],
+    "allowed": ["node:fs", "node:path", "node:os", "node:url", "node:child_process", "node:process"]
+  },
+  "networkCode": [
+    { "name": "fetch call", "code": "export const get = () => fetch('https://example.com');", "rule": "no-restricted-globals" },
+    { "name": "globalThis.fetch", "code": "export const get = () => globalThis.fetch('https://example.com');", "rule": "no-restricted-syntax" },
+    { "name": "WebSocket", "code": "export const open = () => new WebSocket('wss://example.com');", "rule": "no-restricted-globals" },
+    { "name": "XMLHttpRequest", "code": "export const open = () => new XMLHttpRequest();", "rule": "no-restricted-globals" },
+    { "name": "require of net", "code": "export const net = require('node:net');", "rule": "no-restricted-syntax" },
+    { "name": "dynamic import of https", "code": "export const load = () => import('node:https');", "rule": "no-restricted-imports" },
+    { "name": "plain code", "code": "export const add = (a: number, b: number) => a + b;", "rule": null }
+  ],
+  "testsMayUseNetworkModules": { "file": "tests/probe.test.ts", "code": "import net from 'node:net';\nexport { net };", "rule": null }
+}
