@@ -1,0 +1,15 @@
+{
+  "name": "pramaan-mcp",
+  "description": "Pramaan MCP: compare tables row by row on a key, for Claude Code and Cowork.",
+  "owner": {
+    "name": "Kaushik",
+    "url": "https://github.com/pskaushik91"
+  },
+  "plugins": [
+    {
+      "name": "pramaan",
+      "source": "./plugin",
+      "description": "Compare a Reference table with a Comparison table row by row on a key, with the tested rules of Pramaan."
+    }
+  ]
+}

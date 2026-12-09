@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pramaan": {
+      "command": "npx",
+      "args": ["-y", "pramaan-mcp@0.0.0"],
+      "env": { "PRAMAAN_MCP_ROOTS": "${user_config.allowed_folders}" }
+    }
+  }
+}

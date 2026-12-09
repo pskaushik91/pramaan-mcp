@@ -1,0 +1,64 @@
+{
+  "name": "pramaan-mcp",
+  "version": "0.0.0",
+  "description": "A local MCP server that compares a Reference table with a Comparison table row by row on a key, with the rules of Pramaan.",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "author": "Kaushik (https://github.com/pskaushik91)",
+  "homepage": "https://github.com/pskaushik91/pramaan-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pskaushik91/pramaan-mcp.git"
+  },
+  "bugs": "https://github.com/pskaushik91/pramaan-mcp/issues",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "excel",
+    "csv",
+    "json",
+    "compare",
+    "diff",
+    "reconciliation",
+    "differential-testing"
+  ],
+  "bin": {
+    "pramaan-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "cross-env TZ=Asia/Kolkata vitest run && cross-env TZ=UTC vitest run",
+    "test:no-network": "cross-env TZ=Asia/Kolkata vitest run --config vitest.no-network.config.ts && cross-env TZ=UTC vitest run --config vitest.no-network.config.ts",
+    "check:engine-deps": "node scripts/check-engine-deps.mjs",
+    "scan:secrets": "node scripts/secret-scan.mjs",
+    "prepack": "node scripts/build.mjs && node scripts/pack-manifest.mjs prepack",
+    "postpack": "node scripts/pack-manifest.mjs postpack"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "@types/node": "^24.19.2",
+    "cross-env": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.12.0",
+    "exceljs": "4.4.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.1",
+    "vitest": "^5.0.3",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "4.6.5"
+  }
+}

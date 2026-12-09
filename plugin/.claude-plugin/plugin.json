@@ -1,0 +1,18 @@
+{
+  "name": "pramaan",
+  "description": "Compare a Reference table with a Comparison table row by row on a key, with the tested rules of Pramaan. For reconciling spreadsheets and for checking a program's output against a baseline.",
+  "version": "0.0.0",
+  "author": { "name": "Kaushik", "url": "https://github.com/pskaushik91" },
+  "license": "MIT",
+  "homepage": "https://github.com/pskaushik91/pramaan-mcp",
+  "repository": "https://github.com/pskaushik91/pramaan-mcp",
+  "userConfig": {
+    "allowed_folders": {
+      "type": "string",
+      "title": "Allowed folders",
+      "description": "Folders Pramaan may read and write, separated by the system path separator. The project folder is always allowed in Claude Code; add folders outside it here.",
+      "default": "",
+      "sensitive": false
+    }
+  }
+}
