@@ -83,6 +83,9 @@ export const workerExecutor: Executor = (job, options = {}) =>
     worker.on('exit', (code) => finish(() => reject(new Error(`run worker exited with code ${code}`))));
   });
 
+/** Where runs execute by default: a worker thread in the built bundle, this thread otherwise (`PRAMAAN_MCP_NO_WORKER=1` forces this thread). */
+export const defaultExecutor: Executor = BUNDLED && process.env.PRAMAAN_MCP_NO_WORKER !== '1' ? workerExecutor : inlineExecutor;
+
 /** True in a worker thread that was started to run a job. */
 export const isRunWorker: boolean = !isMainThread && typeof workerData === 'object' && workerData !== null && WORKER_KEY in workerData;
 

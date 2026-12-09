@@ -56,6 +56,34 @@ export function compareNextStep(tools: ToolSet, same: boolean, anyFalse: boolean
   return steps.length > 0 ? steps.join(' ') : 'Report the verdict and the Summary to the user.';
 }
 
+export interface BatchNextStepFacts {
+  totals: { same: number; different: number; could_not_run: number; stopped_for_duplicates: number; files_only_in_comparison: number; files_only_in_reference: number; pairs: number };
+  /** Completed pairs whose run is still in the run store. */
+  keptRuns: number;
+  runsNotKept: number;
+  more: boolean;
+  match: 'same_name' | 'same_stem';
+}
+
+export function compareBatchNextStep(tools: ToolSet, facts: BatchNextStepFacts): string {
+  const { totals } = facts;
+  const steps: string[] = [];
+  if (facts.more) steps.push('Call compare_batch again with the same arguments and next_cursor to see more lines.');
+  if (totals.pairs > 0 && totals.different === 0 && totals.could_not_run === 0 && totals.stopped_for_duplicates === 0 && totals.files_only_in_comparison === 0 && totals.files_only_in_reference === 0) {
+    steps.push('Every pair is the same under Pramaan\'s rules.');
+  }
+  if (totals.could_not_run > 0) steps.push('Fix the problems listed (the Setup template or the files), then call compare_batch again.');
+  if (totals.stopped_for_duplicates > 0) steps.push('Call compare_batch with on_duplicates "proceed" to run the pairs with repeated keys, or compare one pair with another duplicate handling.');
+  if (totals.files_only_in_comparison + totals.files_only_in_reference > 0) {
+    steps.push(facts.match === 'same_name' ? 'Files with no partner are listed; match "same_stem" pairs files whose names differ only in their extension.' : 'Files with no partner are listed.');
+  }
+  if (facts.keptRuns > 0 && has(tools, 'get_results')) {
+    steps.push('get_results with a run_id shows the differences of one pair' + (has(tools, 'export_results') ? '; export_results writes its full detail.' : '.'));
+  }
+  if (facts.runsNotKept > 0) steps.push('Runs dropped from the run store cannot be read: run those pairs again with compare, or compare_batch with include set to the file name.');
+  return steps.length > 0 ? steps.join(' ') : 'Report the batch verdict and the lines to the user.';
+}
+
 export function getResultsNextStep(tools: ToolSet, section: string, more: boolean, detail: boolean): string {
   const steps: string[] = [];
   if (more) steps.push('Call get_results again with the same arguments and next_cursor only if the user needs more rows; do not page through everything.');

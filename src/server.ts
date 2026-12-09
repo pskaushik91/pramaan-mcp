@@ -14,12 +14,16 @@ import { foldersFromRoots } from './roots';
 import { z } from 'zod';
 import { compareTwoFilesText, COMPARE_TWO_FILES, DIFFERENTIAL_TEST, differentialTestText } from './prompts';
 import { RULES_MIME_TYPE, RULES_TEXT, RULES_URI } from './rules';
+import { BatchStore } from './batches';
 import { RunStore } from './runs';
 import type { ProgressStep } from './run-job';
-import { BUNDLED, inlineExecutor, workerExecutor, type Executor } from './worker';
+import { TOOL_NAMES } from './tool-names';
+import { defaultExecutor, type Executor } from './worker';
 import {
   checkSetupInput,
   checkSetupOutput,
+  compareBatchInput,
+  compareBatchOutput,
   compareInput,
   compareOutput,
   describeSheetInput,
@@ -39,6 +43,7 @@ import type { ToolOutput } from './budget';
 import { TOOL_DESCRIPTIONS } from './tool-text';
 import { checkSetup } from './tools/check-setup';
 import { compare } from './tools/compare';
+import { compareBatch, type BatchResult } from './tools/compare-batch';
 import { describeSheet } from './tools/describe-sheet';
 import { exportResults } from './tools/export-results';
 import { getResults } from './tools/get-results';
@@ -74,7 +79,10 @@ export interface ServerOptions {
 interface Call {
   executor: Executor;
   store: RunStore;
+  batches: BatchStore<BatchResult>;
   progress?: (step: ProgressStep, message: string) => void;
+  /** Progress of a batch: the pairs done and the pairs in all (SPEC §10). */
+  batchProgress?: (done: number, total: number) => void;
   signal: AbortSignal;
 }
 
@@ -84,9 +92,10 @@ type Handler<A> = (args: A, context: ToolContext, tools: ReadonlySet<string>, ca
 export function createServer(options: ServerOptions = {}): McpServer {
   const config = options.config ?? DEFAULT_CONFIG;
   const server = new McpServer({ ...SERVER_INFO }, { capabilities: { tools: {}, prompts: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS });
-  const tools = new Set(['list_files', 'describe_sheet', 'suggest_setup', 'check_setup', 'compare', 'get_results', 'export_results', 'save_setup']);
+  const tools = new Set<string>(TOOL_NAMES);
   const store = new RunStore(config.maxRuns);
-  const executor: Executor = options.executor ?? (BUNDLED && process.env.PRAMAAN_MCP_NO_WORKER !== '1' ? workerExecutor : inlineExecutor);
+  const batches = new BatchStore<BatchResult>();
+  const executor: Executor = options.executor ?? defaultExecutor;
 
   // Folders the client offered as MCP roots; read once (SPEC §11.1).
   let offered: string[] | null = null;
@@ -128,6 +137,15 @@ export function createServer(options: ServerOptions = {}): McpServer {
     };
   }
 
+  /** Progress notifications of a batch: after each pair, the pairs done out of the pairs in all (SPEC §10). */
+  function batchProgressFor(ctx: ServerContext): Call['batchProgress'] | undefined {
+    const token = (ctx.mcpReq._meta as { progressToken?: string | number } | undefined)?.progressToken;
+    if (token === undefined) return undefined;
+    return (done, total) => {
+      void ctx.mcpReq.notify({ method: 'notifications/progress', params: { progressToken: token, progress: done, total, message: `Compared ${done} of ${total} pairs` } }).catch(() => undefined);
+    };
+  }
+
   function register<A>(name: keyof typeof TOOL_DESCRIPTIONS, inputSchema: never, outputSchema: never, handler: Handler<A>): void {
     server.registerTool(
       name,
@@ -136,11 +154,14 @@ export function createServer(options: ServerOptions = {}): McpServer {
         const folders = await foldersFor(ctx);
         if (!Array.isArray(folders)) return folders;
         try {
-          const progress = progressFor(ctx);
+          const progress = name === 'compare_batch' ? undefined : progressFor(ctx);
+          const batchProgress = name === 'compare_batch' ? batchProgressFor(ctx) : undefined;
           const output = await handler(args, { config, folders, ...(options.homeFolder !== undefined ? { homeFolder: options.homeFolder } : {}) }, tools, {
             executor,
             store,
+            batches,
             ...(progress ? { progress } : {}),
+            ...(batchProgress ? { batchProgress } : {}),
             signal: ctx.mcpReq.signal,
           });
           return {
@@ -166,6 +187,13 @@ export function createServer(options: ServerOptions = {}): McpServer {
     compareInput as never,
     compareOutput as never,
     ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => compare(a, c, t, { executor: call.executor, store: call.store, progress: call.progress, signal: call.signal })) as Handler<never>,
+  );
+  register(
+    'compare_batch',
+    compareBatchInput as never,
+    compareBatchOutput as never,
+    ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) =>
+      compareBatch(a, c, t, { executor: call.executor, store: call.store, batches: call.batches, progress: call.batchProgress, signal: call.signal })) as Handler<never>,
   );
   register('get_results', getResultsInput as never, getResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => getResults(a, c, t, call.store)) as Handler<never>);
   register('export_results', exportResultsInput as never, exportResultsOutput as never, ((a: never, c: ToolContext, t: ReadonlySet<string>, call: Call) => exportResults(a, c, t, call.store)) as Handler<never>);

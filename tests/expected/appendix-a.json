@@ -1,5 +1,5 @@
 {
-  "_note": "Typed by hand from SPEC Appendix A.2 and A.3 for the tools built so far (Phase 2 added check_setup, compare and get_results; Phase 4 adds export_results and save_setup, which carry all four annotations of A.3). Descriptions are not repeated here: the test reads them word for word from SPEC.md. The filter conditions are the ones Pramaan's F31 lists. Tools are listed in the order of A.3. Token estimate: characters of the tools/list result divided by 3.5, rounded up, must stay under 15,000 (SPEC §A, G6; the limit was 6,000 until the owner raised it on 2026-12-09).",
+  "_note": "Typed by hand from SPEC Appendix A.2 and A.3 for the tools built so far (Phase 2 added check_setup, compare and get_results; Phase 4 added export_results and save_setup, which carry all four annotations of A.3). Descriptions are not repeated here: the test reads them word for word from SPEC.md. The filter conditions are the ones Pramaan's F31 lists. Tools are listed in the order of A.3. Token estimate: characters of the tools/list result divided by 3.5, rounded up, must stay under 15,000 (SPEC §A, G6; the limit was 6,000 until the owner raised it on 2026-12-09). Phase 5 adds compare_batch after compare, as in A.3: the parameters of the table, with the Setup template having no `file` on either side.",
   "tokenLimit": 15000,
   "charactersPerToken": 3.5,
   "tools": [
@@ -565,6 +565,213 @@
         },
         "preview_rows": {
           "type": "integer"
+        }
+      }
+    },
+    {
+      "name": "compare_batch",
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "required": [
+        "comparison_folder",
+        "reference_folder"
+      ],
+      "params": {
+        "comparison_folder": {
+          "type": "string"
+        },
+        "reference_folder": {
+          "type": "string"
+        },
+        "setup_file": {
+          "type": "string"
+        },
+        "setup": {
+          "type": "object",
+          "properties": {
+            "comparison": {
+              "type": "object",
+              "properties": {
+                "sheet": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "excel",
+                    "csv",
+                    "delimited",
+                    "json",
+                    "jsonl"
+                  ]
+                },
+                "records": {
+                  "type": "string"
+                },
+                "delimiter": {
+                  "type": "string",
+                  "enum": [
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                  ]
+                },
+                "aggregation": {
+                  "type": "string",
+                  "enum": [
+                    "None",
+                    "Aggregate by key"
+                  ]
+                },
+                "duplicateHandling": {
+                  "type": "string",
+                  "enum": [
+                    "Exclude",
+                    "First occurrence",
+                    "Last occurrence"
+                  ]
+                },
+                "filters": {
+                  "type": "array",
+                  "itemProperties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "Equal to",
+                        "Not equal to",
+                        "Contains",
+                        "Does not contain",
+                        "Is null",
+                        "Is not null",
+                        "Is null or empty",
+                        "Is not null or empty"
+                      ]
+                    },
+                    "values": {
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            },
+            "reference": {
+              "type": "object",
+              "properties": {
+                "sheet": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "excel",
+                    "csv",
+                    "delimited",
+                    "json",
+                    "jsonl"
+                  ]
+                },
+                "records": {
+                  "type": "string"
+                },
+                "delimiter": {
+                  "type": "string",
+                  "enum": [
+                    ",",
+                    ";",
+                    "\t",
+                    "|"
+                  ]
+                },
+                "aggregation": {
+                  "type": "string",
+                  "enum": [
+                    "None",
+                    "Aggregate by key"
+                  ]
+                },
+                "duplicateHandling": {
+                  "type": "string",
+                  "enum": [
+                    "Exclude",
+                    "First occurrence",
+                    "Last occurrence"
+                  ]
+                },
+                "filters": {
+                  "type": "array",
+                  "itemProperties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string",
+                      "enum": [
+                        "Equal to",
+                        "Not equal to",
+                        "Contains",
+                        "Does not contain",
+                        "Is null",
+                        "Is not null",
+                        "Is null or empty",
+                        "Is not null or empty"
+                      ]
+                    },
+                    "values": {
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            },
+            "keyPairs": {
+              "type": "array"
+            },
+            "comparePairs": {
+              "type": "array"
+            },
+            "excludeColumns": {
+              "type": "array",
+              "items": "string"
+            },
+            "threshold": {
+              "type": "number"
+            },
+            "ignoreSign": {
+              "type": "boolean"
+            }
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": "string"
+        },
+        "exclude": {
+          "type": "array",
+          "items": "string"
+        },
+        "match": {
+          "type": "string",
+          "enum": [
+            "same_name",
+            "same_stem"
+          ]
+        },
+        "on_duplicates": {
+          "type": "string",
+          "enum": [
+            "proceed",
+            "stop"
+          ]
+        },
+        "cursor": {
+          "type": "string"
         }
       }
     },

@@ -223,6 +223,33 @@ export const setupInputShape = {
 };
 
 export const checkSetupInput = z.object(setupInputShape);
+
+// ---- Phase 5: compare_batch (SPEC §9.4, Appendix A.3) ----
+
+/** A side of a batch template: a `SetupSide` with no `file` (`compare_batch` fills in each pair's files). */
+const { file: templateFile, ...templateSideShape } = setupSideShape;
+void templateFile;
+const templateSide = z.strictObject(templateSideShape).meta({ id: 'TemplateSide' });
+const batchTemplate = z.object({
+  comparison: templateSide,
+  reference: templateSide,
+  keyPairs: z.array(pairInputSchema).min(1).describe('A header, or {comparison, reference}'),
+  comparePairs: z.array(pairInputSchema).optional().describe('Default: every header on both sides that is not a key or excluded'),
+  excludeColumns: z.array(z.string()).optional().describe('Headers or patterns (* matches any characters) left out of the made pairs'),
+  threshold: z.number().min(0).optional(),
+  ignoreSign: z.boolean().optional(),
+});
+export const compareBatchInput = z.object({
+  comparison_folder: z.string().describe('Folder of the files being checked (Comparison)'),
+  reference_folder: z.string().describe('Folder of the trusted files (Reference)'),
+  setup_file: z.string().optional().describe('A .pramaan-mcp.json template with no file on either side; give this or setup'),
+  setup: batchTemplate.optional().describe('A Setup template with no file on either side; give this or setup_file'),
+  include: z.array(z.string()).optional().describe('File name patterns to keep (* matches any characters); default all'),
+  exclude: z.array(z.string()).optional().describe('File name patterns to leave out'),
+  match: z.enum(['same_name', 'same_stem']).optional().describe('Pair by file name (default) or by name without extension'),
+  on_duplicates: z.enum(['proceed', 'stop']).optional().describe('Default proceed'),
+  cursor: z.string().optional(),
+});
 export const compareInput = z.object({
   ...setupInputShape,
   on_duplicates: z.enum(['proceed', 'stop']).optional().describe('Default proceed'),
@@ -346,6 +373,58 @@ export const compareOutputFull = z.object({
   next_step: z.string(),
 });
 
+const batchReason = z.object({ code: z.string(), count: z.number(), text: z.string() });
+const batchTotals = z.object({
+  pairs: z.number(),
+  same: z.number(),
+  different: z.number(),
+  could_not_run: z.number(),
+  stopped_for_duplicates: z.number(),
+  files_only_in_comparison: z.number(),
+  files_only_in_reference: z.number(),
+  keys_found: z.number(),
+  keys_only_in_comparison: z.number(),
+  keys_only_in_reference: z.number(),
+  false_results: z.number(),
+  duplicate_keys: z.number(),
+});
+const batchPairLine = z.object({
+  kind: z.literal('pair'),
+  name: z.string(),
+  comparison_file: z.string(),
+  reference_file: z.string(),
+  result: z.enum(['same', 'different', 'could_not_run', 'stopped_for_duplicates']),
+  found: z.number().optional(),
+  only_in_comparison: z.number().optional(),
+  only_in_reference: z.number().optional(),
+  false_results: z.number().optional(),
+  duplicate_keys: z.number().optional(),
+  run_id: z.string().optional(),
+  run_kept: z.boolean().optional(),
+  reasons: z.array(z.string()).optional(),
+  problems: z.array(z.string()).optional(),
+  notice: z.string().optional(),
+  time_of_day: z.array(z.string()).optional(),
+});
+const batchUnpairedLine = z.object({ kind: z.literal('unpaired'), side: sideName, file: z.string(), reason: z.enum(['no_counterpart', 'ambiguous']), text: z.string() });
+
+/** The full shape of a `compare_batch` result; the schema sent to clients is the leaner `compareBatchOutput` below. */
+export const compareBatchOutputFull = z.object({
+  verdict: z.object({ result: z.enum(['same', 'different']), reasons: z.array(batchReason) }),
+  folders: z.object({ comparison: z.string(), reference: z.string() }),
+  match: z.enum(['same_name', 'same_stem']),
+  totals: batchTotals,
+  lines: z.array(z.union([batchPairLine, batchUnpairedLine])),
+  total: z.number(),
+  returned: z.number(),
+  next_cursor: nullableString,
+  budget_limited: z.boolean(),
+  runs_not_kept: z.number(),
+  next_step: z.string(),
+});
+export type CompareBatchOutput = z.infer<typeof compareBatchOutputFull>;
+export type BatchLineOut = CompareBatchOutput['lines'][number];
+
 const duplicateOutSchema = z.object({ key: z.string(), repeats_on: z.string(), comparison_rows: z.number(), reference_rows: z.number(), handling: z.string() }).meta({ id: 'Duplicate' });
 const dataIssueOutSchema = z.object({ side: sideName, side_label: z.string(), rows: rowNumbers, locations: z.array(z.string()).optional(), column: z.string(), value: z.string(), type: z.string() }).meta({ id: 'DataIssue' });
 const filteredOutSchema = z.object({ side: sideName, side_label: z.string(), key: z.string(), row: z.number(), location: z.string().optional() }).meta({ id: 'FilteredOut' });
@@ -416,6 +495,10 @@ export const compareOutput = compareOutputFull.extend({
   stopped: z.looseObject({ text: z.string(), ways_on: z.array(z.string()) }).optional(),
   preview: z.object({ false_keys: keyedRows, only_in_comparison: keyedRows, only_in_reference: keyedRows }).optional(),
   compare_pairs: z.looseObject({ excluded: z.array(z.string()) }).optional(),
+});
+
+export const compareBatchOutput = compareBatchOutputFull.extend({
+  lines: z.array(z.looseObject({ kind: z.string() })),
 });
 
 export const getResultsOutput = getResultsOutputFull.extend({

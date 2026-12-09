@@ -1,0 +1,7 @@
+{
+  "format": "pramaan-mcp-setup",
+  "formatVersion": 1,
+  "comparison": { "file": "../candidate/dupes.csv" },
+  "reference": { "file": "../baseline/dupes.csv" },
+  "keyPairs": ["id"]
+}
