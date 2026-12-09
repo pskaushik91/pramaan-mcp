@@ -41,7 +41,7 @@ Branch `claude/project-thread-ciwa7j`, pull request #1. Pramaan submodule at `af
 | 4 | An import outside the allowed modules fails lint, and a test proves it | `tests/lint/rules.test.ts` (60 tests): 25 import cases in `tests/expected/lint.json` for `src/` and `tests/`, four import forms (dynamic, re-export, named re-export, type-only), 16 forbidden and 6 allowed module specifiers for the network rule, eight network code forms, and one check that `tests/` is not restricted. |
 | 5 | Secret scan of `pramaan-mcp` is clean | `npm run scan:secrets`: "clean (tracked files and the whole git history)" on all six cells; `tests/tooling/secret-scan.test.ts` proves it finds ten kinds of planted secret, a secret removed in a later commit, and sensitive file names. |
 | 6 | Report records SDK, revisions, and where instructions go in 2026-07-28 | §5 below. |
-| 7 | With the owner: the portal's **Validate** on a skeleton `plugin/` folder | **Not done: needs the owner.** The skeleton is in `plugin/` and `.claude-plugin/marketplace.json`; local `claude plugin validate plugin` and `claude plugin validate .` pass (one advisory: no icon, which Phase 6 adds from the favicon). The owner runs the portal's Validate on the repository, and the findings on the `vendor/pramaan` submodule and the pinned launcher (`npx -y pramaan-mcp@0.0.0`) are recorded here afterwards. If the submodule blocks, the plugin moves to its own small repository (SPEC §14.4). |
+| 7 | With the owner: the portal's **Validate** on a skeleton `plugin/` folder | Done 2026-12-09 in the built-in browser, signed in as the owner, on branch `claude/project-thread-ciwa7j` at `1d12052`, path `plugin`, via Submit new > Plugin bundle > Source > Validate (nothing was submitted; I did not press Next). Result: **1 blocking, 1 will be refused, 2 warnings, 2 notes; 6 of 7 checks passed.** Details in §6, item 1. The submodule was not mentioned in any finding. |
 
 ## 3. Test counts
 
@@ -131,7 +131,30 @@ CI, pull request #1 (every cell runs `npm test` twice, under `TZ=Asia/Kolkata` a
 
 ## 6. Open questions and risks for the owner
 
-1. **Criterion 7** (portal Validate on `plugin/`): needs you, as above.
+1. **Portal Validate: the plugin cannot go in the directory while it runs a local server.** Findings, in the portal's words
+   and order:
+   - **Blocking: "Local MCP servers accepted only from Verified organizations"** (`.mcp.json`, `mcpServers.pramaan`). The
+     directory takes MCP servers that run on the user's computer only from Verified organizations, and the owner's
+     organization is not one. The portal's fix is to remove every local server, or use a server at a public URL.
+     That would remove the plugin's whole purpose (SPEC §14.4: a local stdio server run with `npx`).
+   - **Will be refused: "Runs a pinned npx or uvx package"**, which the portal ties to the blocking finding ("act on that
+     one, then validate again"). **Warning: "No lockfile for a pinned npx or uvx launch".** So the "expected hold for the
+     pinned `npx` package" in SPEC §14.4 is, today, a refusal that follows from the first finding; whether a Verified
+     organization would turn it into a hold is not shown.
+   - **Warning: no icon** (`.claude-plugin/icon.png`, a square PNG of 512 to 2048 px, under 2 MB; it may become the listing
+     icon only the first time the plugin is saved or submitted). Phase 6 makes it from the Pramaan favicon.
+   - **Note: the `env` name `PRAMAAN_MCP_ROOTS` is outside the directory's list.** The portal wants a user's option passed
+     as `CLAUDE_PLUGIN_OPTION_<NAME>: "${user_config.<name>}"` and read under that name by the server. For our option that
+     is `CLAUDE_PLUGIN_OPTION_ALLOWED_FOLDERS`; the server would need to read it as a fourth source of allowed folders in
+     Phase 1 (SPEC §11.1, §12, §14.4).
+   - **Note: a local server does not run on claude.ai** (Claude Code and Cowork only), as SPEC §14.4 already says.
+   - **The `vendor/pramaan` submodule:** no finding mentions it. The check was run on the `plugin` folder of a branch, so
+     this says the submodule did not trouble that check, not that a whole-repository check was run.
+   Plan, if the owner agrees: keep `plugin/` and the root `marketplace.json` (users install with `/plugin marketplace add
+   pskaushik91/pramaan-mcp`, which does not need the directory), keep npm and the `.mcpb` bundle as the main channels, and
+   treat the directory listing as blocked until the organization is Verified (what that takes is not stated on the page I
+   saw). The Phase 6 and 7 acceptance criteria that need the portal's Validate to pass (Phase 6 item 4, Phase 7) would then
+   be marked blocked, not dropped, in those reports.
 2. **`npm audit`** reports a high-severity Zod advisory (GHSA-mrhx-c7xc-m3w5, memory exhaustion validating oversized
    collections; fixed in 4.6.6) and, through ExcelJS 4.4.0, advisories in `unzipper` (zip slip, high), `glob` and `uuid`.
    `check:engine-deps` requires this repository to stay on Pramaan's pinned versions (Zod 4.6.5, ExcelJS 4.4.0), so the
