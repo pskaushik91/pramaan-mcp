@@ -19,7 +19,7 @@ row says why.
 | GitHub MCP Registry (and VS Code's server list) | submitted | 2026-12-10 | 1.0.0 | Email to partnerships@github.com sent by the owner, and a comment in https://github.com/github/github-mcp-server/discussions/1257#discussioncomment-20283273 ; look again in two weeks (2026-12-24), then record `held` if nothing came |
 | Glama | live | 2026-12-10 | 1.0.0 | https://glama.ai/mcp/servers/pskaushik91/pramaan-mcp (owner already the verified author; Glama build and release 0.1.0 made from `pramaan-mcp@1.0.0`; tool grades in: average tool quality 3.8 of 5 over nine tools, every tool rated A, discovery 83%) |
 | PulseMCP | held | 2026-12-10 | 1.0.0 | Not listed yet; its banner says new submissions are paused. It pulls from the official registry, so look again later (2026-12-24) |
-| mcp.so | not wanted | 2026-12-10 | 1.0.0 | The submit form offers only a one-time paid listing (US$69); no free route found, and the owner has not asked to pay |
+| mcp.so | submitted | 2026-12-10 | 1.0.0 | Free route found: its submit form is paid-only (US$69, nothing paid), but the site's source repo takes free submissions as GitHub issues. Issue https://github.com/chatmcp/mcpso/issues/9414 ("Submit MCP Server: Pramaan", text from `docs/listing.md`), posted by the owner's account; the queue is long (about 4,450 open) so there is no date promised. Look again 2026-12-24 |
 | Smithery | not wanted | 2026-12-10 | 1.0.0 | Smithery stopped taking publishes: its accounts, API keys and CLI ended on 2026-10-31 and it is now a curated directory (part of Arcade); a search finds no Pramaan |
 | Cursor Directory | not wanted | 2026-12-10 | 1.0.0 | cursor.directory now redirects to Grok Build Directory, which needs a GitHub sign-in and an account; the owner chose to skip it. Cursor users install from npm |
 | awesome-mcp-servers | submitted | 2026-12-10 | 1.0.0 | Pull request https://github.com/punkpeye/awesome-mcp-servers/pull/22461 (one line under Data Science Tools); the Check Glama Link bot passed, now waits for a maintainer |
@@ -87,8 +87,9 @@ read the directory's page again before sending anything. "Owner" means a step th
 ### mcp.so
 
 - **What it needs:** the GitHub link and the listing text.
-- **Who does it:** the owner confirms the submission. The agent fills the form, in the built-in browser, from this file.
-- **The text submitted:** name Pramaan; URL https://github.com/pskaushik91/pramaan-mcp; the short description of [listing.md](listing.md).
+- **Who does it:** the owner confirms the submission. The submit page at mcp.so/submit offers only a paid listing (US$69, immediate, no review); the free route is a GitHub issue titled `Submit MCP Server: <name> (<owner>/<repo>)` on `chatmcp/mcpso`, which the agent posts from the owner's signed-in GitHub in the built-in browser after the owner has seen the text.
+- **The text submitted:** an issue with Name, In Short (the one line), Description (the short description of [listing.md](listing.md)), Repo, Package, MCP Registry name, License, Install (`npx -y pramaan-mcp@1 --root <folder>`), Transport, Tools (the nine), Tags and Clients.
+- **Check:** search <https://mcp.so/servers> for Pramaan on 2026-12-24; record `live` with the URL, or leave `submitted`.
 
 ### Smithery
 
