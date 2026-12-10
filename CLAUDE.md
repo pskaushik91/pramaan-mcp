@@ -8,7 +8,7 @@ Pramaan MCP is a local, stdio Model Context Protocol server that wraps the compa
 (Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
 relevant sections before changing behaviour. This file records how to work here, not what to build.
 
-Status: Phases 0 to 5 are accepted and merged. Phase 6 (packaging and release candidates: npm package, `server.json`, `.mcpb`, plugin and skill, release workflow, README, security review) is built and in review; see `docs/phase-6-report.md`. Update this line and **Commands** as phases are accepted.
+Status: Phases 0 to 6 are accepted and merged (`1.0.0-rc.2` is on npm under `next`, published by the release workflow). Phase 7 (publishing: `1.0.0`, listings, Pramaan's link) is in progress: the tooling, the listing tracker and the steps are built and in review, see `docs/phase-7-report.md`; the release pull request and the tag wait for the owner's yes after the client checks (SPEC §14.8, MD2). Update this line and **Commands** as phases are accepted.
 
 ## How work proceeds (SPEC §18)
 
@@ -71,7 +71,7 @@ verbatim.
 - `npm run test:no-network`: the conformance, discovery, formats, differential, results and security suites with network functions replaced by throwing ones (G5).
 - `npm run check:engine-deps` (G4), `npm run scan:secrets` (secret scan of tracked files and all history).
 - `npm run schemas` (rebuilds and writes `schemas/`), `npm run build`: `dist/cli.js` (esbuild bundle) and `THIRD_PARTY_LICENSES`.
-- Release scripts (Phase 6): `node scripts/check-version.mjs` (every carrier of the version agrees: `package.json`, `server.json`, `mcpb/manifest.json`, plugin, `plugin/.mcp.json`, `Dockerfile`), `node scripts/make-mcpb.mjs` (the `.mcpb` bundle), `node scripts/changelog-entry.mjs <version>` (release notes), `node scripts/make-examples.mjs`. The release workflow (`.github/workflows/release.yml`) publishes only after the owner approves each job; never publish by hand.
+- Release scripts (Phase 6): `node scripts/check-version.mjs` (every carrier of the version agrees: `package.json`, `server.json`, `mcpb/manifest.json`, plugin, `plugin/.mcp.json`, `Dockerfile`), `node scripts/make-mcpb.mjs` (the `.mcpb` bundle), `node scripts/changelog-entry.mjs <version>` (release notes), `node scripts/make-examples.mjs`, `node scripts/verify-release.mjs <version>` (Phase 7: after a release, checks npm, provenance, the MCP Registry entry and the GitHub release from outside; read-only, set `GITHUB_TOKEN` if GitHub rate-limits). The release workflow (`.github/workflows/release.yml`) publishes only after the owner approves each job; never publish by hand.
 - One test: `TZ=UTC npx vitest run tests/conformance/engine.test.ts -t "AG-13"`.
 
 ## Layout
