@@ -8,7 +8,7 @@ Pramaan MCP is a local, stdio Model Context Protocol server that wraps the compa
 (Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
 relevant sections before changing behaviour. This file records how to work here, not what to build.
 
-Status: Phases 0 to 5 are accepted and merged. Phase 6 (packaging and release candidates: npm package, `server.json`, `.mcpb`, plugin and skill, release workflow, README, security review) is built and in review; see `docs/phase-6-report.md`. Update this line and **Commands** as phases are accepted.
+Status: Phases 0 to 6 are accepted and merged (Phase 6: `1.0.0-rc.2` is on npm under the dist-tag `next`, published by the release workflow; see `docs/phase-6-report.md`). Phase 7 (publishing 1.0.0) is next. Update this line and **Commands** as phases are accepted.
 
 ## How work proceeds (SPEC §18)
 
