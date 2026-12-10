@@ -3,7 +3,7 @@
   "name": "io.github.pskaushik91/pramaan-mcp",
   "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
   "title": "Pramaan",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0",
   "websiteUrl": "https://github.com/pskaushik91/pramaan-mcp",
   "repository": {
     "url": "https://github.com/pskaushik91/pramaan-mcp",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "pramaan-mcp",
-      "version": "1.0.0-rc.2",
+      "version": "1.0.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -6,6 +6,14 @@ One entry per release, engine moves included (SPEC §14.8).
 
 Nothing yet.
 
+## 1.0.0
+
+First release. It holds the same code as `1.0.0-rc.2`: only the version moves, in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. It is the first version published to npm under the dist-tag `latest` and to the MCP Registry, and `pramaan-mcp@1` now resolves to it.
+
+What it does: compares a Reference table with a Comparison table on a key, with the tested rules of Pramaan, for Excel, CSV, delimited text, JSON and JSON Lines, through nine tools (`list_files`, `describe_sheet`, `suggest_setup`, `check_setup`, `compare`, `compare_batch`, `get_results`, `export_results`, `save_setup`), two prompts, the `pramaan://rules` resource and a command line (`compare`, `compare-batch`). It runs on your computer and makes no network requests. The Pramaan engine is at commit `af37c9f`.
+
+Checked by hand before this release: Claude Code (server) on macOS, and Claude Desktop (`.mcpb`) on macOS for the main comparison. Other clients and Windows were not checked by hand; the README's table says which. A problem found in one of them is a patch release.
+
 ## 1.0.0-rc.2
 
 Second release candidate, and the first published by the release workflow (npm trusted publishing with provenance, after the owner's approval in the `release` environment). It holds the same code as `1.0.0-rc.1`; only the version moves, in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README.

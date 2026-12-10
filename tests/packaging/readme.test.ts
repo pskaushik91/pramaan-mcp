@@ -32,11 +32,12 @@ describe('structure', () => {
     expect(words).toBeGreaterThanOrEqual(spec.opening.firstParagraphWords.min);
     expect(words).toBeLessThanOrEqual(spec.opening.firstParagraphWords.max);
   });
-  it('does not say it is under construction any more, and names the release candidate and the dist-tag next', () => {
+  it('does not say it is under construction or a release candidate, and says what @1 means', () => {
     expect(readme).not.toMatch(/under construction/i);
-    expect(readme).toContain((readJson('package.json') as { version: string }).version); // the release candidate the package says it is
-    expect(readme).toContain('`next`');
-    expect(readme).toContain('pramaan-mcp@next');
+    expect(readme).not.toMatch(/release candidate \d/i);
+    expect(readme).toContain((readJson('package.json') as { version: string }).version); // the release the package says it is
+    expect(readme).toContain('`pramaan-mcp@1` always means the latest 1.x release');
+    expect(readme).not.toContain('use `pramaan-mcp@next`');
   });
   it('names every client of Appendix B.1', () => {
     for (const client of spec.clients) expect(readme, client).toContain(client);
