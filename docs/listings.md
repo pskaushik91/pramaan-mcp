@@ -17,12 +17,12 @@ row says why.
 | GitHub release (.mcpb) | live | 2026-12-10 | 1.0.0 | https://github.com/pskaushik91/pramaan-mcp/releases/tag/v1.0.0 (the first attempt got an HTTP 500 from GitHub and left an empty draft, deleted; a re-run of that job created the release) |
 | Claude plugin marketplace (this repository) | live | 2026-12-10 | 1.0.0 | https://github.com/pskaushik91/pramaan-mcp (the pin names 1.0.0; installing it by hand against 1.0.0 is still to do) |
 | GitHub MCP Registry (and VS Code's server list) | submitted | 2026-12-10 | 1.0.0 | Email to partnerships@github.com sent by the owner, and a comment in https://github.com/github/github-mcp-server/discussions/1257#discussioncomment-20283273 ; look again in two weeks (2026-12-24), then record `held` if nothing came |
-| Glama | live | 2026-12-10 | 1.0.0 | https://glama.ai/mcp/servers/pskaushik91/pramaan-mcp (owner already the verified author; Glama build and release 0.1.0 made from `pramaan-mcp@1.0.0`; tool grades pending, shown on the listing's admin page) |
-| PulseMCP | not started | - | - | Pulls from the registry; the step is to check it |
-| mcp.so | not started | - | - | Submission form |
-| Smithery | not started | - | - | `.mcpb` upload from the owner's login |
-| Cursor Directory | not started | - | - | Submit page, by the owner |
-| awesome-mcp-servers | not started | - | - | Needs the Glama listing first (backlink rule) |
+| Glama | live | 2026-12-10 | 1.0.0 | https://glama.ai/mcp/servers/pskaushik91/pramaan-mcp (owner already the verified author; Glama build and release 0.1.0 made from `pramaan-mcp@1.0.0`; tool grades in: average tool quality 3.8 of 5 over nine tools, every tool rated A, discovery 83%) |
+| PulseMCP | held | 2026-12-10 | 1.0.0 | Not listed yet; its banner says new submissions are paused. It pulls from the official registry, so look again later (2026-12-24) |
+| mcp.so | not wanted | 2026-12-10 | 1.0.0 | The submit form offers only a one-time paid listing (US$69); no free route found, and the owner has not asked to pay |
+| Smithery | not wanted | 2026-12-10 | 1.0.0 | Smithery stopped taking publishes: its accounts, API keys and CLI ended on 2026-10-31 and it is now a curated directory (part of Arcade); a search finds no Pramaan |
+| Cursor Directory | not wanted | 2026-12-10 | 1.0.0 | cursor.directory now redirects to Grok Build Directory, which needs a GitHub sign-in and an account; the owner chose to skip it. Cursor users install from npm |
+| awesome-mcp-servers | submitted | 2026-12-10 | 1.0.0 | Pull request https://github.com/punkpeye/awesome-mcp-servers/pull/22461 (one line under Data Science Tools); the Check Glama Link bot passed, now waits for a maintainer |
 | Docker MCP Catalog | not started | - | - | Optional; left for after the other listings (2026-12-10) |
 | Link from Pramaan's site and README | live | 2026-12-10 | 1.0.0 | Merged: https://github.com/pskaushik91/pramaan/pull/21 (text in `docs/pramaan-link.md`) |
 
