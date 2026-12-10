@@ -203,7 +203,13 @@
           "sheet": "Référence"
         }
       }
-    ]
+    ],
+    "subfolders": [
+      "Archive",
+      "expected",
+      "setups"
+    ],
+    "_subfoldersNote": "1.1.0 (owner's request, Phase 6 report question 3): the sub-folders at the top level are named, by name in code unit order after NFC, with their paths; their files are not listed (SPEC §7.1)."
   },
   "builtFolder": {
     "_note": "The test writes this folder from the description (text files as given; xlsx from the workbook spec in describe.json; 'bad.xlsx' holds plain text). maxFileBytes is 100 for this folder.",
@@ -327,7 +333,89 @@
       "~$a.xlsx",
       "._b.csv",
       ".hidden.csv",
+      "sub",
+      "inner.csv",
+      "x.csv",
+      ".hidden-dir"
+    ],
+    "extraFolders": {
+      "sub": [
+        "inner.csv"
+      ],
+      "A folder": [],
+      ".hidden-dir": [
+        "x.csv"
+      ]
+    },
+    "_extraFoldersNote": "1.1.0: the test makes these sub-folders (with the files named). Sub-folders are named in `subfolders` with their paths; names starting with '.' are not named; their files are never listed in `files`.",
+    "expectedSubfolders": [
+      "A folder",
       "sub"
+    ]
+  },
+  "subfolderCap": {
+    "_note": "1.1.0: at most 50 sub-folder names per folder, the first by name, with subfolders_total giving how many there are. They are given on the first page of a listing only (no cursor); later pages give an empty list and the same total. A folder with no files but with sub-folders is still shown.",
+    "cap": 50,
+    "made": 53,
+    "expectedNames": [
+      "d00",
+      "d01",
+      "d02",
+      "d03",
+      "d04",
+      "d05",
+      "d06",
+      "d07",
+      "d08",
+      "d09",
+      "d10",
+      "d11",
+      "d12",
+      "d13",
+      "d14",
+      "d15",
+      "d16",
+      "d17",
+      "d18",
+      "d19",
+      "d20",
+      "d21",
+      "d22",
+      "d23",
+      "d24",
+      "d25",
+      "d26",
+      "d27",
+      "d28",
+      "d29",
+      "d30",
+      "d31",
+      "d32",
+      "d33",
+      "d34",
+      "d35",
+      "d36",
+      "d37",
+      "d38",
+      "d39",
+      "d40",
+      "d41",
+      "d42",
+      "d43",
+      "d44",
+      "d45",
+      "d46",
+      "d47",
+      "d48",
+      "d49"
+    ],
+    "expectedTotal": 53
+  },
+  "subfolderText": {
+    "_note": "1.1.0: the text names each sub-folder shown and says how to list one.",
+    "mustContain": [
+      "Sub-folders",
+      "list_files"
     ]
   }
 }
