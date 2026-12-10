@@ -4,7 +4,7 @@
  * `README commands` tests in npx.test.ts, which has the packed tarball.
  */
 import { describe, expect, it } from 'vitest';
-import { codeBlocks, expected, read, wordCount, withoutCode } from '../support/packaging';
+import { codeBlocks, expected, read, readJson, wordCount, withoutCode } from '../support/packaging';
 import { TOOL_NAMES } from '../../src/tool-names';
 import { NO_FOLDER_MESSAGE } from '../../src/paths';
 import { SOURCE_CHANGED_WARNING } from '../../src/runs';
@@ -34,7 +34,7 @@ describe('structure', () => {
   });
   it('does not say it is under construction any more, and names the release candidate and the dist-tag next', () => {
     expect(readme).not.toMatch(/under construction/i);
-    expect(readme).toContain('1.0.0-rc.1');
+    expect(readme).toContain((readJson('package.json') as { version: string }).version); // the release candidate the package says it is
     expect(readme).toContain('`next`');
     expect(readme).toContain('pramaan-mcp@next');
   });
