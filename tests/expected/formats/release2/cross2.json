@@ -1,0 +1,156 @@
+{
+ "_note": "Phase 8, Cross-format runs suite for Release 2 (SPEC §13, §6.1, §6.6 to §6.9, §6.2). Worked out by hand, before the readers existed. The base and typed data sets of cross.json (read it for the expected statuses, matches, counts, false cells and exception keys, which are the same for every pairing apart from the typed format difference) are written again as XML, YAML, Parquet and fixed-width text (tests/data/release2/cross2/), and as workbooks in the .ods and .xlsb formats (built by the test from the descriptions in cross.json). The five Phase 3 formats and these six are compared in every pairing that involves at least one new format (121 pairings of each data set, 96 of them new). Base: XML holds every value as text, YAML numbers and booleans as typed, Parquet types the amounts as DOUBLE, the dates as DATE and the flags as BOOLEAN, fixed-width text holds text; all give the statuses of cross.json. Typed: XML, Parquet (every column STRING except the BOOLEAN flag) and fixed-width text hold text, so they are in the text class with CSV and TSV; YAML (1250.50 and 1e3 plain, \"007\" quoted) and the two workbook formats hold numbers, so they are in the number class with Excel, JSON and JSON Lines. A text-class side against a number-class side has the format difference of cross.json (the key 1250.50 is Only in both). Locations (SPEC §6.1 rule 4): XML `record k (/Orders/Order[k])`, YAML `record k (/k-1)`, Parquet `record k`, fixed-width `line k`, workbooks `row k+1`.",
+ "expectationsFrom": "cross.json",
+ "newFormats": [
+  "xml",
+  "yaml",
+  "parquet",
+  "fixed",
+  "ods",
+  "xlsb"
+ ],
+ "fileOf": {
+  "xml": {
+   "baseline": "baseline.xml",
+   "candidate": "candidate.xml"
+  },
+  "yaml": {
+   "baseline": "baseline.yaml",
+   "candidate": "candidate.yaml"
+  },
+  "parquet": {
+   "baseline": "baseline.parquet",
+   "candidate": "candidate.parquet"
+  },
+  "fixed": {
+   "baseline": "baseline.txt",
+   "candidate": "candidate.txt"
+  },
+  "ods": {
+   "baseline": "baseline.ods",
+   "candidate": "candidate.ods"
+  },
+  "xlsb": {
+   "baseline": "baseline.xlsb",
+   "candidate": "candidate.xlsb"
+  }
+ },
+ "sideOptions": {
+  "fixed": {
+   "base": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "customer",
+      "start": 6,
+      "width": 8
+     },
+     {
+      "header": "amount",
+      "start": 14,
+      "width": 8
+     },
+     {
+      "header": "placed_on",
+      "start": 23,
+      "width": 10
+     },
+     {
+      "header": "active",
+      "start": 34,
+      "width": 6
+     },
+     {
+      "header": "note",
+      "start": 40,
+      "width": 8
+     }
+    ]
+   },
+   "typed": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "ref",
+      "start": 1,
+      "width": 20
+     },
+     {
+      "header": "amount",
+      "start": 21,
+      "width": 9
+     },
+     {
+      "header": "flag",
+      "start": 30,
+      "width": 6
+     },
+     {
+      "header": "note",
+      "start": 36,
+      "width": 8
+     }
+    ]
+   }
+  }
+ },
+ "dataFolders": {
+  "base": "tests/data/release2/cross2/base",
+  "typed": "tests/data/release2/cross2/typed"
+ },
+ "workbookFormats": [
+  "ods",
+  "xlsb"
+ ],
+ "typedClasses": {
+  "text": [
+   "xml",
+   "parquet",
+   "fixed"
+  ],
+  "number": [
+   "yaml",
+   "ods",
+   "xlsb"
+  ]
+ },
+ "locations": {
+  "_note": "Baseline key A-003 is record 3 and A-004 record 4; candidate key A-003 is record 3 and A-007 record 6.",
+  "A-003": {
+   "xml": "record 3 (/Orders/Order[3])",
+   "yaml": "record 3 (/2)",
+   "parquet": "record 3",
+   "fixed": "line 3",
+   "ods": "row 4",
+   "xlsb": "row 4"
+  },
+  "A-004": {
+   "xml": "record 4 (/Orders/Order[4])",
+   "yaml": "record 4 (/3)",
+   "parquet": "record 4",
+   "fixed": "line 4",
+   "ods": "row 5",
+   "xlsb": "row 5"
+  },
+  "A-007": {
+   "xml": "record 6 (/Orders/Order[6])",
+   "yaml": "record 6 (/5)",
+   "parquet": "record 6",
+   "fixed": "line 6",
+   "ods": "row 7",
+   "xlsb": "row 7"
+  }
+ },
+ "rowBasedFormats": [
+  "excel",
+  "csv",
+  "tsv",
+  "ods",
+  "xlsb"
+ ]
+}

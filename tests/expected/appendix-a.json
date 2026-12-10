@@ -44,7 +44,11 @@
             "csv",
             "delimited",
             "json",
-            "jsonl"
+            "jsonl",
+            "xml",
+            "yaml",
+            "parquet",
+            "fixed-width"
           ]
         },
         "records": {
@@ -58,6 +62,20 @@
             "\t",
             "|"
           ]
+        },
+        "layout": {
+          "type": "array",
+          "itemProperties": {
+            "header": {
+              "type": "string"
+            },
+            "start": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            }
+          }
         },
         "columns": {
           "type": "array",
@@ -96,7 +114,11 @@
                 "csv",
                 "delimited",
                 "json",
-                "jsonl"
+                "jsonl",
+                "xml",
+                "yaml",
+                "parquet",
+                "fixed-width"
               ]
             },
             "records": {
@@ -110,6 +132,20 @@
                 "\t",
                 "|"
               ]
+            },
+            "layout": {
+              "type": "array",
+              "itemProperties": {
+                "header": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                }
+              }
             },
             "filters": {
               "type": "array",
@@ -153,7 +189,11 @@
                 "csv",
                 "delimited",
                 "json",
-                "jsonl"
+                "jsonl",
+                "xml",
+                "yaml",
+                "parquet",
+                "fixed-width"
               ]
             },
             "records": {
@@ -167,6 +207,20 @@
                 "\t",
                 "|"
               ]
+            },
+            "layout": {
+              "type": "array",
+              "itemProperties": {
+                "header": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                }
+              }
             },
             "filters": {
               "type": "array",
@@ -231,7 +285,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -245,6 +303,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -303,7 +375,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -317,6 +393,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -410,7 +500,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -424,6 +518,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -482,7 +590,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -496,6 +608,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -605,7 +731,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -619,6 +749,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -674,7 +818,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -688,6 +836,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -879,7 +1041,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -893,6 +1059,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",
@@ -951,7 +1131,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "records": {
@@ -965,6 +1149,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",

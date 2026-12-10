@@ -60,9 +60,10 @@ const source = z
   .strictObject({
     path: z.string(),
     table: z.string(),
-    format: z.enum(['excel', 'csv', 'delimited', 'json', 'jsonl']),
+    format: z.enum(['excel', 'csv', 'delimited', 'json', 'jsonl', 'xml', 'yaml', 'parquet', 'fixed-width']),
     delimiter: z.string().optional(),
     records: z.string().optional(),
+    layout: z.array(z.strictObject({ header: z.string(), start: z.number(), width: z.number() })).optional(),
     size: z.number().int(),
     modified: z.string(),
   })
@@ -198,6 +199,7 @@ export function buildResultsFile(run: StoredRun): ResultsFile {
     format: s.format as ResultsFile['sources']['comparison']['format'],
     ...(s.delimiter !== undefined ? { delimiter: s.delimiter } : {}),
     ...(s.records !== undefined ? { records: s.records } : {}),
+    ...(s.layout !== undefined ? { layout: s.layout.map((c) => ({ header: c.header, start: c.start, width: c.width })) } : {}),
     size: s.size,
     modified: new Date(s.mtimeMs).toISOString(),
   });

@@ -85,9 +85,10 @@ const filterInput = z.strictObject({ column: z.string(), condition: z.enum(FILTE
 const sideInput = z.strictObject({
   file: z.string().optional(),
   sheet: z.string().optional(),
-  format: z.enum(['excel', 'csv', 'delimited', 'json', 'jsonl']).optional(),
+  format: z.enum(['excel', 'csv', 'delimited', 'json', 'jsonl', 'xml', 'yaml', 'parquet', 'fixed-width']).optional(),
   records: z.string().optional(),
   delimiter: z.enum([',', ';', '\t', '|']).optional(),
+  layout: z.array(z.strictObject({ header: z.string(), start: z.number(), width: z.number() })).optional(),
   aggregation: z.enum(AGGREGATIONS).optional(),
   duplicateHandling: z.enum(HANDLINGS).optional(),
   filters: z.array(filterInput).optional(),
@@ -149,7 +150,7 @@ function sideOf(input: SideSetupInput, which: 'comparison' | 'reference'): SideI
   if (input.file === undefined || input.file === '') {
     throw new ToolError(`The ${which} side has no file. Give the file of each side (a batch template may leave it out, but only compare_batch takes one).`);
   }
-  return { file: input.file, sheet: input.sheet, format: input.format, records: input.records, delimiter: input.delimiter };
+  return { file: input.file, sheet: input.sheet, format: input.format, records: input.records, delimiter: input.delimiter, layout: input.layout };
 }
 
 function filtersOf(filters: SideSetupInput['filters'], headers: readonly string[]): RowFilter[] {

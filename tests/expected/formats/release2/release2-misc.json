@@ -1,0 +1,21 @@
+{
+ "_note": "Phase 8, criteria 3 and 5 (SPEC §18.4). Packaging: the bundle `dist/cli.js` and the tarball hold no native code: no `.node` file, no `.wasm` file, no `WebAssembly` use, no `process.dlopen`, and no `require` of a `.node` path; the published package still has no dependencies. Security: reading XML never touches the network or the file system beyond the file itself: the files xxe-file.xml and xxe-http.xml are refused before any entity is looked at, the DTD named by doctype-plain.xml is never opened, and with the network functions replaced by throwing ones (the no-network configuration) every XML and YAML file still reads or is refused with its message. The size and time of the entity attacks are bounded: refusing billion-laughs.xml and alias-bomb.yaml takes under 2 seconds and under 200 MB of extra memory.",
+ "bundleForbidden": [
+  "\\.node[\"'`]",
+  "WebAssembly",
+  "process\\.dlopen",
+  "\\.wasm[\"'`]"
+ ],
+ "tarballForbiddenSuffixes": [
+  ".node",
+  ".wasm"
+ ],
+ "limits": {
+  "refuseSeconds": 2,
+  "extraMegabytes": 200
+ },
+ "unsupportedType": {
+  "file": "notes.md",
+  "message": "The file type of notes.md is not supported. Pramaan reads Excel (.xlsx, .xlsm, .xls, .xlsb, .ods, .numbers), CSV (.csv), delimited text (.tsv, .tab, .txt, .psv, .dat), JSON (.json), JSON Lines (.jsonl, .ndjson), XML (.xml), YAML (.yaml, .yml) and Parquet (.parquet), and fixed-width text with the format option fixed-width; use the format option for a file with another extension."
+ }
+}

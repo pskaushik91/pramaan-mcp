@@ -1,0 +1,107 @@
+{
+ "_note": "Phase 8: save_setup and setup files with the new options (SPEC §7.8, §5.1). The Setup compares tests/data/release2/cross2/base/candidate.txt (fixed-width text, with a layout) against baseline.xml (XML, records Orders/Order given explicitly), key id. A side that needs the format, records or layout option cannot be run by the Pramaan web app, so the file is an MCP setup file (.pramaan-mcp.json) with the options in each side, file names relative to the setup file's folder. Loading that file again gives the same run as the inline Setup: found 5, only in Comparison 1, only in Reference 1, all match FALSE 3 (the base data set of cross.json). Asking for a Pramaan setup file for such a Setup is refused with the reason that a side needs options only the MCP server has.",
+ "setup": {
+  "comparison": {
+   "file": "candidate.txt",
+   "format": "fixed-width",
+   "layout": [
+    {
+     "header": "id",
+     "start": 1,
+     "width": 5
+    },
+    {
+     "header": "customer",
+     "start": 6,
+     "width": 8
+    },
+    {
+     "header": "amount",
+     "start": 14,
+     "width": 8
+    },
+    {
+     "header": "placed_on",
+     "start": 23,
+     "width": 10
+    },
+    {
+     "header": "active",
+     "start": 34,
+     "width": 6
+    },
+    {
+     "header": "note",
+     "start": 40,
+     "width": 8
+    }
+   ]
+  },
+  "reference": {
+   "file": "baseline.xml",
+   "records": "Orders/Order"
+  },
+  "keyPairs": [
+   "id"
+  ]
+ },
+ "savedFile": {
+  "format": "pramaan-mcp-setup",
+  "formatVersion": 1,
+  "comparison": {
+   "file": "candidate.txt",
+   "format": "fixed-width",
+   "layout": [
+    {
+     "header": "id",
+     "start": 1,
+     "width": 5
+    },
+    {
+     "header": "customer",
+     "start": 6,
+     "width": 8
+    },
+    {
+     "header": "amount",
+     "start": 14,
+     "width": 8
+    },
+    {
+     "header": "placed_on",
+     "start": 23,
+     "width": 10
+    },
+    {
+     "header": "active",
+     "start": 34,
+     "width": 6
+    },
+    {
+     "header": "note",
+     "start": 40,
+     "width": 8
+    }
+   ],
+   "aggregation": "None",
+   "duplicateHandling": "Exclude"
+  },
+  "reference": {
+   "file": "baseline.xml",
+   "records": "Orders/Order",
+   "aggregation": "None",
+   "duplicateHandling": "Exclude"
+  },
+  "keyPairs": [
+   "id"
+  ],
+  "threshold": 0,
+  "ignoreSign": false
+ },
+ "runCounts": {
+  "found": 5,
+  "onlyInComparison": 1,
+  "onlyInReference": 1,
+  "allMatchFalse": 3
+ }
+}

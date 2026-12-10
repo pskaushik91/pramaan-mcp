@@ -1,0 +1,1077 @@
+{
+ "_note": "Phase 8, Format readers suite, YAML (SPEC §6.1, §6.7, §13). Written by hand from SPEC §6.7 (YAML 1.2 core schema, then mapped as JSON, §6.4) and the YAML 1.2 core schema, before the reader existed, for the files that scripts/make-release2-data.mjs writes into tests/data/release2/yaml/. A cell is [\"text\", s], [\"number\", n, display], [\"boolean\", b] or [\"blank\"]. `locations`: `record N (/pointer)` as for JSON, or `record N (document N)` when the file holds several documents. `columnStats` gives, per column, the members that hold null and the records that lack the member. `recordsFrom.how` is top-level array, records option, found within two levels, single object, or documents. Under the core schema only true and false (any of the three spellings true, True, TRUE) are booleans, so NO, yes, on and off are text; `~`, `null` and an empty value are null (blank); a date or a time stamp is text; a block scalar is its text. Decisions taken where the SPEC leaves room are in docs/phase-8-report.md §5 (D-Y1 and following): a number is a number only when its text as written is a JSON number (D2 of Phase 3 then applies), so 0x1F, 0o17, +5, 007, .inf and .nan are text as written; the merge key `<<` is an ordinary member name (YAML 1.2 dropped it); aliases are expanded, up to 100,000 values or 50 times the file size, whichever is greater; a member written twice uses the last value at the first member's position and is counted; arrays are compact JSON text with numbers as written.",
+ "cases": [
+  {
+   "name": "a list of mappings: types, null, missing members, column order first seen; a date and yes stay text",
+   "file": "yaml/basic.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name",
+     "amount",
+     "active",
+     "joined",
+     "note",
+     "nickname"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "number",
+       1250.5,
+       "1250.50"
+      ],
+      [
+       "boolean",
+       true
+      ],
+      [
+       "text",
+       "2027-03-15"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "Ravi"
+      ],
+      [
+       "number",
+       20,
+       "20"
+      ],
+      [
+       "boolean",
+       false
+      ],
+      [
+       "text",
+       "2027-03-16"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "R"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "text",
+       "Meena"
+      ],
+      [
+       "number",
+       0.1,
+       "0.1"
+      ],
+      [
+       "text",
+       "yes"
+      ],
+      [
+       "text",
+       ""
+      ],
+      [
+       "text",
+       "gift"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/0)",
+     "record 2 (/1)",
+     "record 3 (/2)"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "top-level array",
+     "records": 3
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "name",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "amount",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "active",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "joined",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "note",
+      "nulls": 1,
+      "missing": 1
+     },
+     {
+      "header": "nickname",
+      "nulls": 0,
+      "missing": 2
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "the core schema: NO, on, off, yes, y, Yes, dates, time stamps and sexagesimals are text; hex, octal, signed and zero-padded numbers and .inf stay text as written; block scalars",
+   "file": "yaml/core-schema.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "country",
+     "on",
+     "off",
+     "yes",
+     "v",
+     "tilde",
+     "empty",
+     "date",
+     "stamp",
+     "version",
+     "octal",
+     "hex",
+     "sexagesimal",
+     "lead0",
+     "plus",
+     "neg",
+     "exp",
+     "inf",
+     "nan",
+     "str",
+     "quoted_true",
+     "tagged",
+     "multi",
+     "folded"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "NO"
+      ],
+      [
+       "text",
+       "on"
+      ],
+      [
+       "text",
+       "off"
+      ],
+      [
+       "text",
+       "y"
+      ],
+      [
+       "text",
+       "Yes"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "2027-03-15"
+      ],
+      [
+       "text",
+       "2027-03-15T10:30:00Z"
+      ],
+      [
+       "number",
+       1.1,
+       "1.10"
+      ],
+      [
+       "text",
+       "0o17"
+      ],
+      [
+       "text",
+       "0x1F"
+      ],
+      [
+       "text",
+       "1:30"
+      ],
+      [
+       "text",
+       "007"
+      ],
+      [
+       "text",
+       "+5"
+      ],
+      [
+       "number",
+       -12.5,
+       "-12.5"
+      ],
+      [
+       "number",
+       1000,
+       "1e3"
+      ],
+      [
+       "text",
+       ".inf"
+      ],
+      [
+       "text",
+       ".nan"
+      ],
+      [
+       "text",
+       "123"
+      ],
+      [
+       "text",
+       "true"
+      ],
+      [
+       "text",
+       "123"
+      ],
+      [
+       "text",
+       "line1\nline2\n"
+      ],
+      [
+       "text",
+       "a b\n"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "single object",
+     "records": 1
+    },
+    "columnStats": [
+     {
+      "header": "country",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "on",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "off",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "yes",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "v",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "tilde",
+      "nulls": 1,
+      "missing": 0
+     },
+     {
+      "header": "empty",
+      "nulls": 1,
+      "missing": 0
+     },
+     {
+      "header": "date",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "stamp",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "version",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "octal",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "hex",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "sexagesimal",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "lead0",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "plus",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "neg",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "exp",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "inf",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "nan",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "str",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "quoted_true",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "tagged",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "multi",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "folded",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "an anchor and an alias are expanded; the merge key is an ordinary member name; the one array of objects within two levels is the records",
+   "file": "yaml/anchors.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "<<.region",
+     "<<.tier",
+     "region",
+     "zone"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "south"
+      ],
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "north"
+      ],
+      [
+       "text",
+       "north"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/orders/0)",
+     "record 2 (/orders/1)"
+    ],
+    "recordsFrom": {
+     "pointer": "/orders",
+     "how": "found within two levels",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "<<.region",
+      "nulls": 0,
+      "missing": 1
+     },
+     {
+      "header": "<<.tier",
+      "nulls": 0,
+      "missing": 1
+     },
+     {
+      "header": "region",
+      "nulls": 0,
+      "missing": 1
+     },
+     {
+      "header": "zone",
+      "nulls": 0,
+      "missing": 1
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "several documents give one record per document",
+   "file": "yaml/multi-document.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name",
+     "tags"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "Ravi"
+      ],
+      [
+       "text",
+       "[\"a\",\"b\"]"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (document 1)",
+     "record 2 (document 2)"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "documents",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "name",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "tags",
+      "nulls": 0,
+      "missing": 1
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "records found within two levels",
+   "file": "yaml/wrapped.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/data/orders/0)",
+     "record 2 (/data/orders/1)"
+    ],
+    "recordsFrom": {
+     "pointer": "/data/orders",
+     "how": "found within two levels",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "the records option is a JSON Pointer",
+   "file": "yaml/wrapped.yaml",
+   "options": {
+    "records": "/data/orders"
+   },
+   "expect": {
+    "headers": [
+     "id"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/data/orders/0)",
+     "record 2 (/data/orders/1)"
+    ],
+    "recordsFrom": {
+     "pointer": "/data/orders",
+     "how": "records option",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "flow style, quoted scalars, arrays as compact JSON text with numbers as written, empty mapping and sequence",
+   "file": "yaml/flow.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name",
+     "tags",
+     "n",
+     "e",
+     "l"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "Zoë"
+      ],
+      [
+       "text",
+       "[\"b\",\"a\"]"
+      ],
+      [
+       "text",
+       "[1,2.50,true,null,\"é\"]"
+      ],
+      [
+       "text",
+       "{}"
+      ],
+      [
+       "text",
+       "[]"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "it's"
+      ],
+      [
+       "text",
+       "[\"b\",\"a\"]"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/0)",
+     "record 2 (/1)"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "top-level array",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "name",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "tags",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "n",
+      "nulls": 0,
+      "missing": 1
+     },
+     {
+      "header": "e",
+      "nulls": 0,
+      "missing": 1
+     },
+     {
+      "header": "l",
+      "nulls": 0,
+      "missing": 1
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "a member written twice uses the last value and is counted",
+   "file": "yaml/duplicate-keys.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "v",
+     "w"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "second"
+      ],
+      [
+       "number",
+       1,
+       "1"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/0)"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "top-level array",
+     "records": 1
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "v",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "w",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": [
+     {
+      "name": "v",
+      "records": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a UTF-8 byte order mark is removed",
+   "file": "yaml/bom.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/0)",
+     "record 2 (/1)"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "top-level array",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "a single mapping with no array is one record",
+   "file": "yaml/single-mapping.yaml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name",
+     "tags"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "text",
+       "[\"a\"]"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1"
+    ],
+    "recordsFrom": {
+     "pointer": "",
+     "how": "single object",
+     "records": 1
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "name",
+      "nulls": 0,
+      "missing": 0
+     },
+     {
+      "header": "tags",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": []
+   }
+  },
+  {
+   "name": "the records option picks one of two arrays",
+   "file": "yaml/two-arrays.yaml",
+   "options": {
+    "records": "/refunds"
+   },
+   "expect": {
+    "headers": [
+     "id"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       9,
+       "9"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/refunds/0)"
+    ],
+    "recordsFrom": {
+     "pointer": "/refunds",
+     "how": "records option",
+     "records": 1
+    },
+    "columnStats": [
+     {
+      "header": "id",
+      "nulls": 0,
+      "missing": 0
+     }
+    ],
+    "duplicateMembers": []
+   }
+  }
+ ],
+ "errors": [
+  {
+   "name": "an empty file is a null document",
+   "file": "yaml/empty.yaml",
+   "options": {},
+   "message": "empty.yaml: the top level is null, so there are no records. A YAML file holds a list of mappings, or a mapping that holds one."
+  },
+  {
+   "name": "a file of comments only",
+   "file": "yaml/comments-only.yaml",
+   "options": {},
+   "message": "comments-only.yaml: the top level is null, so there are no records. A YAML file holds a list of mappings, or a mapping that holds one."
+  },
+  {
+   "name": "a scalar at the top level",
+   "file": "yaml/scalar-root.yaml",
+   "options": {},
+   "message": "scalar-root.yaml: the top level is a string, so there are no records. A YAML file holds a list of mappings, or a mapping that holds one."
+  },
+  {
+   "name": "a list of numbers",
+   "file": "yaml/not-objects.yaml",
+   "options": {},
+   "message": "not-objects.yaml: record 1 (/0) is not a YAML mapping."
+  },
+  {
+   "name": "two arrays of objects",
+   "file": "yaml/two-arrays.yaml",
+   "options": {},
+   "message": "two-arrays.yaml holds more than one array of objects, so the records option must say which: /orders (2 records), /refunds (1 record)."
+  },
+  {
+   "name": "records option that is not a JSON Pointer",
+   "file": "yaml/wrapped.yaml",
+   "options": {
+    "records": "data/orders"
+   },
+   "message": "The records option must be a valid JSON Pointer, such as \"/data/orders\"; got \"data/orders\"."
+  },
+  {
+   "name": "records option that finds nothing",
+   "file": "yaml/wrapped.yaml",
+   "options": {
+    "records": "/nope"
+   },
+   "message": "wrapped.yaml: the records pointer /nope finds nothing. Arrays of objects in the file: /data/orders (2 records)."
+  },
+  {
+   "name": "records option on a file of several documents",
+   "file": "yaml/multi-document.yaml",
+   "options": {
+    "records": "/x"
+   },
+   "message": "multi-document.yaml holds several documents, which are read as one record each, so the records option does not apply."
+  },
+  {
+   "name": "a byte that is not UTF-8",
+   "file": "yaml/invalid-utf8.yaml",
+   "options": {},
+   "message": "invalid-utf8.yaml is not valid UTF-8 at line 1, column 12. YAML files must be UTF-8."
+  },
+  {
+   "name": "an alias bomb",
+   "file": "yaml/alias-bomb.yaml",
+   "options": {},
+   "message": "alias-bomb.yaml: its aliases expand to more than 100000 values, which is refused as an alias expansion attack."
+  },
+  {
+   "name": "an unclosed flow sequence (the message starts like this; the reason after the colon is the YAML library's)",
+   "file": "yaml/invalid-flow.yaml",
+   "options": {},
+   "message": "invalid-flow.yaml is not valid YAML at line ",
+   "messageStartsWith": true
+  },
+  {
+   "name": "a tab used as indentation",
+   "file": "yaml/invalid-tab.yaml",
+   "options": {},
+   "message": "invalid-tab.yaml is not valid YAML at line 2, column ",
+   "messageStartsWith": true
+  },
+  {
+   "name": "an alias to an anchor that does not exist",
+   "file": "yaml/undefined-alias.yaml",
+   "options": {},
+   "message": "undefined-alias.yaml is not valid YAML at line 1, column 3: ",
+   "messageStartsWith": true
+  }
+ ]
+}

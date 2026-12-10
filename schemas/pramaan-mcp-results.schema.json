@@ -934,7 +934,11 @@
             "csv",
             "delimited",
             "json",
-            "jsonl"
+            "jsonl",
+            "xml",
+            "yaml",
+            "parquet",
+            "fixed-width"
           ]
         },
         "delimiter": {
@@ -942,6 +946,29 @@
         },
         "records": {
           "type": "string"
+        },
+        "layout": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "header": {
+                "type": "string"
+              },
+              "start": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "header",
+              "start",
+              "width"
+            ],
+            "additionalProperties": false
+          }
         },
         "size": {
           "type": "integer",

@@ -1,0 +1,496 @@
+{
+ "_note": "Phase 8: describe_sheet on the new formats (SPEC §7.2, §6.6 to §6.9). Written by hand from SPEC §7.2 and the engine's reading of values (Pramaan §8.1 to §8.4), for the files in tests/data/release2/. `column` is the member path as a relative JSON Pointer for YAML, the element path (`Amount/@currency`, `Amount/#text`) for XML, and the column letter for Parquet and fixed-width text. `nulls` is given for YAML only (XML and Parquet have no null member); `missing` for XML and YAML. Only the columns listed under `check` are asserted, by header; the profile fields are those of the Phase 3 describe.json.",
+ "cases": {
+  "basic.xml": {
+   "file": "tests/data/release2/xml/basic.xml",
+   "options": {},
+   "expect": {
+    "format": "xml",
+    "sheet": "basic",
+    "tables": [
+     "basic"
+    ],
+    "dataRows": 3,
+    "delimiter": null,
+    "recordsFrom": {
+     "pointer": "Orders/Order",
+     "how": "repeated under the root",
+     "records": 3
+    },
+    "duplicateMembers": null,
+    "textContains": [
+     "Format: xml",
+     "Records: Orders/Order (repeated under the root, 3 records)",
+     "Missing"
+    ],
+    "headers": [
+     "@id",
+     "@status",
+     "Customer",
+     "Amount",
+     "Note",
+     "Amount.@currency",
+     "Amount.#text",
+     "Placed"
+    ],
+    "columnIds": [
+     "@id",
+     "@status",
+     "Customer",
+     "Amount",
+     "Note",
+     "Amount/@currency",
+     "Amount/#text",
+     "Placed"
+    ],
+    "check": {
+     "@id": {
+      "profile": {
+       "nonBlank": 3,
+       "distinct": 3,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 3,
+       "blanks": 0,
+       "examples": [
+        "A-001",
+        "A-002",
+        "A-003"
+       ]
+      },
+      "nulls": null,
+      "missing": 0
+     },
+     "Amount": {
+      "profile": {
+       "nonBlank": 2,
+       "distinct": 2,
+       "unique": true,
+       "numbers": 2,
+       "dates": 0,
+       "text": 0,
+       "blanks": 1,
+       "examples": [
+        "1250.50",
+        "0.1"
+       ]
+      },
+      "nulls": null,
+      "missing": 1
+     },
+     "Amount.#text": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 1,
+       "dates": 0,
+       "text": 0,
+       "blanks": 2,
+       "examples": [
+        "20"
+       ]
+      },
+      "nulls": null,
+      "missing": 2
+     },
+     "Placed": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 0,
+       "dates": 1,
+       "text": 0,
+       "blanks": 2,
+       "examples": [
+        "2027-03-15"
+       ]
+      },
+      "nulls": null,
+      "missing": 2
+     },
+     "Note": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 1,
+       "blanks": 2,
+       "examples": [
+        "gift"
+       ]
+      },
+      "nulls": null,
+      "missing": 1
+     }
+    }
+   }
+  },
+  "basic.yaml": {
+   "file": "tests/data/release2/yaml/basic.yaml",
+   "options": {},
+   "expect": {
+    "format": "yaml",
+    "sheet": "basic",
+    "tables": [
+     "basic"
+    ],
+    "dataRows": 3,
+    "delimiter": null,
+    "recordsFrom": {
+     "pointer": "",
+     "how": "top-level array",
+     "records": 3
+    },
+    "duplicateMembers": [],
+    "textContains": [
+     "Format: yaml",
+     "Records: the top-level array (3 records)",
+     "Nulls"
+    ],
+    "headers": [
+     "id",
+     "name",
+     "amount",
+     "active",
+     "joined",
+     "note",
+     "nickname"
+    ],
+    "columnIds": [
+     "/id",
+     "/name",
+     "/amount",
+     "/active",
+     "/joined",
+     "/note",
+     "/nickname"
+    ],
+    "check": {
+     "active": {
+      "profile": {
+       "nonBlank": 3,
+       "distinct": 3,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 3,
+       "blanks": 0,
+       "examples": [
+        "TRUE",
+        "FALSE",
+        "yes"
+       ]
+      },
+      "nulls": 0,
+      "missing": 0
+     },
+     "joined": {
+      "profile": {
+       "nonBlank": 2,
+       "distinct": 2,
+       "unique": true,
+       "numbers": 0,
+       "dates": 2,
+       "text": 0,
+       "blanks": 1,
+       "examples": [
+        "2027-03-15",
+        "2027-03-16"
+       ]
+      },
+      "nulls": 0,
+      "missing": 0
+     },
+     "note": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 1,
+       "blanks": 2,
+       "examples": [
+        "gift"
+       ]
+      },
+      "nulls": 1,
+      "missing": 1
+     },
+     "nickname": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 1,
+       "blanks": 2,
+       "examples": [
+        "R"
+       ]
+      },
+      "nulls": 0,
+      "missing": 2
+     }
+    }
+   }
+  },
+  "multi-document.yaml": {
+   "file": "tests/data/release2/yaml/multi-document.yaml",
+   "options": {},
+   "expect": {
+    "format": "yaml",
+    "sheet": "multi-document",
+    "tables": [
+     "multi-document"
+    ],
+    "dataRows": 2,
+    "delimiter": null,
+    "recordsFrom": {
+     "pointer": "",
+     "how": "documents",
+     "records": 2
+    },
+    "duplicateMembers": [],
+    "textContains": [
+     "Records: one per document (2 records)"
+    ],
+    "headers": [
+     "id",
+     "name",
+     "tags"
+    ],
+    "columnIds": [
+     "/id",
+     "/name",
+     "/tags"
+    ],
+    "check": {
+     "tags": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 1,
+       "blanks": 1,
+       "examples": [
+        "[\"a\",\"b\"]"
+       ]
+      },
+      "nulls": 0,
+      "missing": 1
+     }
+    }
+   }
+  },
+  "basic.parquet": {
+   "file": "tests/data/release2/parquet/basic.parquet",
+   "options": {},
+   "expect": {
+    "format": "parquet",
+    "sheet": "basic",
+    "tables": [
+     "basic"
+    ],
+    "dataRows": 3,
+    "delimiter": null,
+    "recordsFrom": null,
+    "duplicateMembers": null,
+    "textContains": [
+     "Format: parquet"
+    ],
+    "headers": [
+     "id",
+     "big",
+     "f",
+     "d",
+     "s",
+     "b",
+     "day",
+     "ts"
+    ],
+    "columnIds": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H"
+    ],
+    "check": {
+     "f": {
+      "profile": {
+       "nonBlank": 3,
+       "distinct": 3,
+       "unique": true,
+       "numbers": 3,
+       "dates": 0,
+       "text": 0,
+       "blanks": 0,
+       "examples": [
+        "0.1",
+        "2.5",
+        "3"
+       ]
+      },
+      "nulls": null,
+      "missing": null
+     },
+     "s": {
+      "profile": {
+       "nonBlank": 1,
+       "distinct": 1,
+       "unique": true,
+       "numbers": 0,
+       "dates": 0,
+       "text": 1,
+       "blanks": 2,
+       "examples": [
+        "a"
+       ]
+      },
+      "nulls": null,
+      "missing": null
+     },
+     "day": {
+      "profile": {
+       "nonBlank": 2,
+       "distinct": 2,
+       "unique": true,
+       "numbers": 0,
+       "dates": 2,
+       "text": 0,
+       "blanks": 1,
+       "examples": [
+        "15/03/2027",
+        "16/03/2027"
+       ],
+       "timeOfDay": false
+      },
+      "nulls": null,
+      "missing": null
+     },
+     "ts": {
+      "profile": {
+       "nonBlank": 2,
+       "distinct": 2,
+       "unique": true,
+       "numbers": 0,
+       "dates": 2,
+       "text": 0,
+       "blanks": 1,
+       "examples": [
+        "15/03/2027 10:30",
+        "01/01/1970"
+       ],
+       "timeOfDay": true
+      },
+      "nulls": null,
+      "missing": null
+     }
+    }
+   }
+  },
+  "basic.txt": {
+   "file": "tests/data/release2/fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     },
+     {
+      "header": "amount",
+      "start": 16,
+      "width": 8
+     },
+     {
+      "header": "placed",
+      "start": 24,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "format": "fixed-width",
+    "sheet": "basic",
+    "tables": [
+     "basic"
+    ],
+    "dataRows": 3,
+    "delimiter": null,
+    "recordsFrom": null,
+    "duplicateMembers": null,
+    "textContains": [
+     "Format: fixed-width"
+    ],
+    "headers": [
+     "id",
+     "name",
+     "amount",
+     "placed"
+    ],
+    "columnIds": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "check": {
+     "amount": {
+      "profile": {
+       "nonBlank": 3,
+       "distinct": 3,
+       "unique": true,
+       "numbers": 3,
+       "dates": 0,
+       "text": 0,
+       "blanks": 0,
+       "examples": [
+        "1250.50",
+        "20.00",
+        "0.10"
+       ]
+      },
+      "nulls": null,
+      "missing": null
+     },
+     "placed": {
+      "profile": {
+       "nonBlank": 2,
+       "distinct": 2,
+       "unique": true,
+       "numbers": 0,
+       "dates": 2,
+       "text": 0,
+       "blanks": 1,
+       "examples": [
+        "2027-03-15",
+        "2027-03-17"
+       ]
+      },
+      "nulls": null,
+      "missing": null
+     }
+    }
+   }
+  }
+ }
+}

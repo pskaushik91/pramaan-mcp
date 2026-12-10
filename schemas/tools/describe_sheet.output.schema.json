@@ -14,7 +14,11 @@
         "csv",
         "delimited",
         "json",
-        "jsonl"
+        "jsonl",
+        "xml",
+        "yaml",
+        "parquet",
+        "fixed-width"
       ]
     },
     "sheet": {
@@ -49,7 +53,9 @@
                 "top-level array",
                 "records option",
                 "found within two levels",
-                "single object"
+                "single object",
+                "repeated under the root",
+                "documents"
               ]
             },
             "records": {

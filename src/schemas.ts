@@ -10,7 +10,7 @@ import { SECTIONS } from './results-view';
 /** Shared parameter text (Glama and other clients show it to the model). */
 const CURSOR_DOC = 'Paging: pass the next_cursor of the previous result of this same call (same other arguments) to get the next page; leave out for the first page';
 
-const FORMATS = ['excel', 'csv', 'delimited', 'json', 'jsonl'] as const;
+const FORMATS = ['excel', 'csv', 'delimited', 'json', 'jsonl', 'xml', 'yaml', 'parquet', 'fixed-width'] as const;
 const DELIMITERS = [',', ';', '\t', '|'] as const;
 
 /** `Side` (A.2): one table. */
@@ -18,8 +18,9 @@ export const sideShape = {
   file: z.string().min(1).describe('Path, absolute or relative to the first allowed folder; ~ is the home folder'),
   sheet: z.string().optional().describe('Sheet name; needed when the file has more than one'),
   format: z.enum(FORMATS).optional().describe('Overrides the file extension'),
-  records: z.string().optional().describe('JSON: JSON Pointer to the records array'),
+  records: z.string().optional().describe('JSON, YAML: JSON Pointer to the records array; XML: element path such as Orders/Order'),
   delimiter: z.enum(DELIMITERS).optional().describe('Delimited text: overrides detection'),
+  layout: z.array(z.object({ header: z.string(), start: z.number(), width: z.number() })).optional().describe('Fixed-width text: columns as header, start (from 1) and width in characters'),
 };
 
 export const filterSchema = z.object({
@@ -110,7 +111,7 @@ export const describeSheetOutput = z.object({
   tables_total: z.number(),
   delimiter: nullableString,
   /** JSON only: where the records came from (SPEC §6.4). */
-  records_from: z.object({ pointer: z.string(), how: z.enum(['top-level array', 'records option', 'found within two levels', 'single object']), records: z.number() }).nullable().optional(),
+  records_from: z.object({ pointer: z.string(), how: z.enum(['top-level array', 'records option', 'found within two levels', 'single object', 'repeated under the root', 'documents']), records: z.number() }).nullable().optional(),
   /** JSON and JSON Lines: member names written twice in one object, with the number of records that do (the last value is used). */
   duplicate_members: z.array(z.object({ name: z.string(), records: z.number() })).optional(),
   duplicate_members_total: z.number().optional(),
@@ -153,6 +154,7 @@ const setupSideOut = z.object({
   format: z.enum(FORMATS).optional(),
   records: z.string().optional(),
   delimiter: z.enum(DELIMITERS).optional(),
+  layout: z.array(z.object({ header: z.string(), start: z.number(), width: z.number() })).optional(),
   aggregation: z.enum(['None', 'Aggregate by key']).optional(),
   filters: z.array(filterSchema.meta({ id: 'Filter' })).optional(),
 }).meta({ id: 'SetupSide' });

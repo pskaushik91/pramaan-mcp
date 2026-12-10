@@ -1,0 +1,1252 @@
+{
+ "_note": "Phase 8, Format readers suite, XML (SPEC §6.1, §6.6, §13). Written by hand from SPEC §6.1 (reader rules) and §6.6 (XML), before the reader existed, for the files that scripts/make-release2-data.mjs writes into tests/data/release2/xml/. A cell is [\"text\", s] or [\"blank\"]: XML has no types, so every value is text, and an empty element is blank. Row 1 of the table is the header row. `locations` are in each data row's format terms (SPEC §6.1 rule 4, §8.5): `record N (/path)`, the 1-based record number and the element path of the record, where the last step always carries its position among same-name siblings (Order[2]) and an earlier step carries one only when its parent has two or more children of that name. `missing` gives, per column in header order, how many records lack the column (an element that is present and empty is not missing). `recordsFrom.how` is `repeated under the root` or `records option`; `pointer` is the element path as the records option writes it, without a leading slash. Decisions taken where the SPEC leaves room are in docs/phase-8-report.md §5 (D-X1 and following): a DOCTYPE that declares any entity is refused, never expanded, so entity expansion is limited to the five predefined entities and character references; a DOCTYPE without entity declarations is skipped and the DTD is never loaded (its default attribute values are not applied); namespace declarations (xmlns, xmlns:p) are not columns; CRLF and CR in text become LF; a literal tab or line break in an attribute value becomes a space; text beside child elements is the text nodes joined exactly as written (white space only is ignored); a leaf element keeps its text exactly as written; nesting deeper than 256 elements is refused; the file is read as UTF-8 (a byte order mark is removed), as UTF-16 with a byte order mark, or as ISO-8859-1 or windows-1252 when the XML declaration says so.",
+ "cases": [
+  {
+   "name": "attributes, child elements, CDATA, entities, an empty element, an element with an attribute and text; records found as the one repeated element under the root",
+   "file": "xml/basic.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "@id",
+     "@status",
+     "Customer",
+     "Amount",
+     "Note",
+     "Amount.@currency",
+     "Amount.#text",
+     "Placed"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "text",
+       "open"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "text",
+       "1250.50"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A-002"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "Ravi & Sons"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "INR"
+      ],
+      [
+       "text",
+       "20"
+      ],
+      [
+       "text",
+       "2027-03-15"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A-003"
+      ],
+      [
+       "text",
+       "closed"
+      ],
+      [
+       "text",
+       "Meena <vip>"
+      ],
+      [
+       "text",
+       "0.1"
+      ],
+      [
+       "text",
+       "gift"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Orders/Order[1])",
+     "record 2 (/Orders/Order[2])",
+     "record 3 (/Orders/Order[3])"
+    ],
+    "recordsFrom": {
+     "pointer": "Orders/Order",
+     "how": "repeated under the root",
+     "records": 3
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     },
+     {
+      "header": "@status",
+      "missing": 1
+     },
+     {
+      "header": "Customer",
+      "missing": 0
+     },
+     {
+      "header": "Amount",
+      "missing": 1
+     },
+     {
+      "header": "Note",
+      "missing": 1
+     },
+     {
+      "header": "Amount.@currency",
+      "missing": 2
+     },
+     {
+      "header": "Amount.#text",
+      "missing": 2
+     },
+     {
+      "header": "Placed",
+      "missing": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "the records option names the element path, starting at the root element",
+   "file": "xml/records.xml",
+   "options": {
+    "records": "Export/Data/Orders/Order"
+   },
+   "expect": {
+    "headers": [
+     "@id",
+     "V"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ],
+      [
+       "text",
+       "a"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ],
+      [
+       "text",
+       "b"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Export/Data/Orders/Order[1])",
+     "record 2 (/Export/Data/Orders/Order[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Export/Data/Orders/Order",
+     "how": "records option",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     },
+     {
+      "header": "V",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a leading slash on the records option is allowed",
+   "file": "xml/records.xml",
+   "options": {
+    "records": "/Export/Data/Orders/Order"
+   },
+   "expect": {
+    "headers": [
+     "@id",
+     "V"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ],
+      [
+       "text",
+       "a"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ],
+      [
+       "text",
+       "b"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Export/Data/Orders/Order[1])",
+     "record 2 (/Export/Data/Orders/Order[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Export/Data/Orders/Order",
+     "how": "records option",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     },
+     {
+      "header": "V",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a single element under the root that is not repeated can be named as the records",
+   "file": "xml/records.xml",
+   "options": {
+    "records": "Export/Data/Refunds/Refund"
+   },
+   "expect": {
+    "headers": [
+     "@id"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "9"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Export/Data/Refunds/Refund[1])"
+    ],
+    "recordsFrom": {
+     "pointer": "Export/Data/Refunds/Refund",
+     "how": "records option",
+     "records": 1
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "records option: the other element of a root that holds two repeated names",
+   "file": "xml/two-names.xml",
+   "options": {
+    "records": "Root/Refund"
+   },
+   "expect": {
+    "headers": [
+     "@id"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "9"
+      ]
+     ],
+     [
+      [
+       "text",
+       "10"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Root/Refund[1])",
+     "record 2 (/Root/Refund[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Root/Refund",
+     "how": "records option",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a repeated child element is text: a compact JSON array; a single one is flattened (several parents give several records)",
+   "file": "xml/multi-parent.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "@name",
+     "Book",
+     "Book.@id"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "s1"
+      ],
+      [
+       "text",
+       "[{\"@id\":\"1\"},{\"@id\":\"2\"}]"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "text",
+       "s2"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "3"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Catalog/Shelf[1])",
+     "record 2 (/Catalog/Shelf[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Catalog/Shelf",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@name",
+      "missing": 0
+     },
+     {
+      "header": "Book",
+      "missing": 1
+     },
+     {
+      "header": "Book.@id",
+      "missing": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a records path that matches under several parents reads them all in document order; earlier steps carry a position only when needed",
+   "file": "xml/multi-parent.xml",
+   "options": {
+    "records": "Catalog/Shelf/Book"
+   },
+   "expect": {
+    "headers": [
+     "@id"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ]
+     ],
+     [
+      [
+       "text",
+       "3"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Catalog/Shelf[1]/Book[1])",
+     "record 2 (/Catalog/Shelf[1]/Book[2])",
+     "record 3 (/Catalog/Shelf[2]/Book[1])"
+    ],
+    "recordsFrom": {
+     "pointer": "Catalog/Shelf/Book",
+     "how": "records option",
+     "records": 3
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "namespace prefixes are dropped unless two columns would be the same; declarations are not columns",
+   "file": "xml/namespaces.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "@b:code",
+     "@c:code",
+     "name",
+     "age",
+     "tag"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "X1"
+      ],
+      [
+       "text",
+       "Y1"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "text",
+       "30"
+      ],
+      [
+       "text",
+       "t"
+      ]
+     ],
+     [
+      [
+       "text",
+       "X2"
+      ],
+      [
+       "text",
+       "Y2"
+      ],
+      [
+       "text",
+       "Ravi"
+      ],
+      [
+       "text",
+       "31"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/root/item[1])",
+     "record 2 (/root/item[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "root/item",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@b:code",
+      "missing": 0
+     },
+     {
+      "header": "@c:code",
+      "missing": 0
+     },
+     {
+      "header": "name",
+      "missing": 0
+     },
+     {
+      "header": "age",
+      "missing": 0
+     },
+     {
+      "header": "tag",
+      "missing": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "text beside child elements is #text; a leaf keeps the name",
+   "file": "xml/mixed.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "Name.#text",
+     "Name.Sub",
+     "K",
+     "Name"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "Asha Rao"
+      ],
+      [
+       "text",
+       "x"
+      ],
+      [
+       "text",
+       "1"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "2"
+      ],
+      [
+       "text",
+       "Ravi"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/List/Row[1])",
+     "record 2 (/List/Row[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "List/Row",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "Name.#text",
+      "missing": 1
+     },
+     {
+      "header": "Name.Sub",
+      "missing": 1
+     },
+     {
+      "header": "K",
+      "missing": 0
+     },
+     {
+      "header": "Name",
+      "missing": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "predefined entities, character references, attribute white space, white space kept in a leaf",
+   "file": "xml/entities.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "@a",
+     "V",
+     "W",
+     "X"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "x\ny z < A"
+      ],
+      [
+       "text",
+       "<b> \"q\" 's' A☺ é"
+      ],
+      [
+       "text",
+       "  padded  "
+      ],
+      [
+       "text",
+       " "
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ],
+      [
+       "text",
+       "2"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/T/R[1])",
+     "record 2 (/T/R[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "T/R",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@a",
+      "missing": 0
+     },
+     {
+      "header": "V",
+      "missing": 0
+     },
+     {
+      "header": "W",
+      "missing": 1
+     },
+     {
+      "header": "X",
+      "missing": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "CRLF in text becomes LF; white space between elements is ignored",
+   "file": "xml/crlf.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "V"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "line1\nline2"
+      ]
+     ],
+     [
+      [
+       "text",
+       "a"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/T/R[1])",
+     "record 2 (/T/R[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "T/R",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "V",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a UTF-8 byte order mark is removed",
+   "file": "xml/bom.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "V"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/T/R[1])",
+     "record 2 (/T/R[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "T/R",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "V",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "UTF-16 with a byte order mark is read",
+   "file": "xml/utf16le.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "V"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "Zoë"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/T/R[1])",
+     "record 2 (/T/R[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "T/R",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "V",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "an XML declaration with encoding ISO-8859-1 is honoured",
+   "file": "xml/latin1.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "V"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "Café"
+      ]
+     ],
+     [
+      [
+       "text",
+       "b"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/T/R[1])",
+     "record 2 (/T/R[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "T/R",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "V",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a DOCTYPE that names an external DTD is skipped: the DTD is never loaded, so its default attribute and entity are not used",
+   "file": "xml/doctype-plain.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "@id"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Orders/Order[1])",
+     "record 2 (/Orders/Order[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Orders/Order",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a DOCTYPE with an internal subset that declares no entity is skipped; its default attribute is not applied",
+   "file": "xml/doctype-subset.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "@id"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Orders/Order[1])",
+     "record 2 (/Orders/Order[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Orders/Order",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "@id",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "an empty element is blank; an element with only attributes has no value of its own",
+   "file": "xml/empty-elements.xml",
+   "options": {},
+   "expect": {
+    "headers": [
+     "A",
+     "B",
+     "C.@a"
+    ],
+    "rows": [
+     [
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "1"
+      ]
+     ],
+     [
+      [
+       "text",
+       "x"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/T/R[1])",
+     "record 2 (/T/R[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "T/R",
+     "how": "repeated under the root",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "A",
+      "missing": 0
+     },
+     {
+      "header": "B",
+      "missing": 1
+     },
+     {
+      "header": "C.@a",
+      "missing": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a repeated child gives a JSON array in one record and the plain value in another, under the same header",
+   "file": "xml/repeat-deep.xml",
+   "options": {
+    "records": "Root/A/B"
+   },
+   "expect": {
+    "headers": [
+     "C"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "[\"1\",\"2\"]"
+      ]
+     ],
+     [
+      [
+       "text",
+       "3"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Root/A/B[1])",
+     "record 2 (/Root/A/B[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Root/A/B",
+     "how": "records option",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "C",
+      "missing": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "the records option can name an element two levels down",
+   "file": "xml/repeat-deep.xml",
+   "options": {
+    "records": "Root/D/E"
+   },
+   "expect": {
+    "headers": [
+     "#text"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "1"
+      ]
+     ],
+     [
+      [
+       "text",
+       "2"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1 (/Root/D/E[1])",
+     "record 2 (/Root/D/E[2])"
+    ],
+    "recordsFrom": {
+     "pointer": "Root/D/E",
+     "how": "records option",
+     "records": 2
+    },
+    "columnStats": [
+     {
+      "header": "#text",
+      "missing": 0
+     }
+    ]
+   }
+  }
+ ],
+ "errors": [
+  {
+   "name": "closing tag does not match",
+   "file": "xml/invalid-mismatch.xml",
+   "options": {},
+   "message": "invalid-mismatch.xml is not valid XML at line 1, column 8: closing tag </A> does not match the open tag <B>."
+  },
+  {
+   "name": "element not closed at the end of the file",
+   "file": "xml/invalid-unclosed.xml",
+   "options": {},
+   "message": "invalid-unclosed.xml is not valid XML at line 2, column 1: unexpected end of file; <A> is not closed."
+  },
+  {
+   "name": "empty file",
+   "file": "xml/invalid-empty.xml",
+   "options": {},
+   "message": "invalid-empty.xml is not valid XML at line 1, column 1: unexpected end of file; the file has no root element."
+  },
+  {
+   "name": "attribute value without quotes",
+   "file": "xml/invalid-unquoted.xml",
+   "options": {},
+   "message": "invalid-unquoted.xml is not valid XML at line 1, column 6: the value of attribute b must be in quotes."
+  },
+  {
+   "name": "attribute written twice",
+   "file": "xml/invalid-duplicate-attribute.xml",
+   "options": {},
+   "message": "invalid-duplicate-attribute.xml is not valid XML at line 1, column 13: attribute x is written twice in <B>."
+  },
+  {
+   "name": "two root elements",
+   "file": "xml/invalid-two-roots.xml",
+   "options": {},
+   "message": "invalid-two-roots.xml is not valid XML at line 1, column 5: unexpected content after the root element."
+  },
+  {
+   "name": "text before the root element",
+   "file": "xml/invalid-text-first.xml",
+   "options": {},
+   "message": "invalid-text-first.xml is not valid XML at line 1, column 1: text is not allowed outside the root element."
+  },
+  {
+   "name": "less-than sign in an attribute value",
+   "file": "xml/invalid-lt-in-attribute.xml",
+   "options": {},
+   "message": "invalid-lt-in-attribute.xml is not valid XML at line 1, column 11: the character \"<\" is not allowed in an attribute value."
+  },
+  {
+   "name": "character reference to a character XML does not allow",
+   "file": "xml/invalid-bad-char-ref.xml",
+   "options": {},
+   "message": "invalid-bad-char-ref.xml is not valid XML at line 1, column 7: invalid character reference &#0;."
+  },
+  {
+   "name": "closing tag with nothing open",
+   "file": "xml/invalid-closing-only.xml",
+   "options": {},
+   "message": "invalid-closing-only.xml is not valid XML at line 1, column 1: closing tag </A> has no open tag."
+  },
+  {
+   "name": "comment never closed",
+   "file": "xml/invalid-unterminated-comment.xml",
+   "options": {},
+   "message": "invalid-unterminated-comment.xml is not valid XML at line 1, column 4: the comment that starts here is never closed."
+  },
+  {
+   "name": "an entity that is not declared",
+   "file": "xml/undeclared-entity.xml",
+   "options": {},
+   "message": "undeclared-entity.xml is not valid XML at line 1, column 10: unknown entity &nbsp;; only &amp;, &lt;, &gt;, &quot;, &apos; and character references are read."
+  },
+  {
+   "name": "nesting deeper than 256 elements",
+   "file": "xml/deep.xml",
+   "options": {},
+   "message": "deep.xml is not valid XML at line 1, column 769: nested more than 256 levels deep."
+  },
+  {
+   "name": "a byte that is not UTF-8 with no other encoding declared",
+   "file": "xml/invalid-utf8.xml",
+   "options": {},
+   "message": "invalid-utf8.xml is not valid UTF-8 at line 1, column 13. XML files must be UTF-8, or say otherwise in the XML declaration."
+  },
+  {
+   "name": "no element repeats under the root: the candidates are listed",
+   "file": "xml/records.xml",
+   "options": {},
+   "message": "records.xml has no element that repeats directly under the root, so the records option must say which of these to use: Export/Data/Orders/Order (2 elements)."
+  },
+  {
+   "name": "several candidates, listed in document order",
+   "file": "xml/repeat-deep.xml",
+   "options": {},
+   "message": "repeat-deep.xml has no element that repeats directly under the root, so the records option must say which of these to use: Root/A/B (2 elements), Root/A/B/C (3 elements), Root/D/E (2 elements)."
+  },
+  {
+   "name": "two names repeat directly under the root",
+   "file": "xml/two-names.xml",
+   "options": {},
+   "message": "two-names.xml has more than one element that repeats directly under the root, so the records option must say which: Root/Order (2 elements), Root/Refund (2 elements)."
+  },
+  {
+   "name": "nothing repeats at all",
+   "file": "xml/no-repeat.xml",
+   "options": {},
+   "message": "no-repeat.xml has no element that repeats, so the records option must name the records, for example Order/A."
+  },
+  {
+   "name": "records option that is not an element path",
+   "file": "xml/basic.xml",
+   "options": {
+    "records": "Orders//Order"
+   },
+   "message": "The records option must be an element path such as \"Orders/Order\"; got \"Orders//Order\"."
+  },
+  {
+   "name": "records option that finds nothing",
+   "file": "xml/basic.xml",
+   "options": {
+    "records": "Orders/Nope"
+   },
+   "message": "basic.xml: the records path Orders/Nope finds nothing. Elements that repeat in the file: Orders/Order (3 elements)."
+  },
+  {
+   "name": "records option whose first step is not the root element",
+   "file": "xml/basic.xml",
+   "options": {
+    "records": "Other/Order"
+   },
+   "message": "basic.xml: the records path Other/Order finds nothing. Elements that repeat in the file: Orders/Order (3 elements)."
+  },
+  {
+   "name": "records option on a file that holds no repeated element",
+   "file": "xml/no-repeat.xml",
+   "options": {
+    "records": "Order/Z"
+   },
+   "message": "no-repeat.xml: the records path Order/Z finds nothing. The file holds no element that repeats."
+  },
+  {
+   "name": "an entity declared in a DOCTYPE: external file",
+   "file": "xml/xxe-file.xml",
+   "options": {},
+   "message": "xxe-file.xml declares an entity at line 2, column 15. Pramaan MCP never loads a DTD or an external entity and never expands entities, so the file was not read."
+  },
+  {
+   "name": "an entity declared in a DOCTYPE: external address",
+   "file": "xml/xxe-http.xml",
+   "options": {},
+   "message": "xxe-http.xml declares an entity at line 2, column 15. Pramaan MCP never loads a DTD or an external entity and never expands entities, so the file was not read."
+  },
+  {
+   "name": "a parameter entity",
+   "file": "xml/parameter-entity.xml",
+   "options": {},
+   "message": "parameter-entity.xml declares an entity at line 2, column 15. Pramaan MCP never loads a DTD or an external entity and never expands entities, so the file was not read."
+  },
+  {
+   "name": "entity expansion attack (billion laughs)",
+   "file": "xml/billion-laughs.xml",
+   "options": {},
+   "message": "billion-laughs.xml declares an entity at line 3, column 1. Pramaan MCP never loads a DTD or an external entity and never expands entities, so the file was not read."
+  },
+  {
+   "name": "entity expansion attack (quadratic blowup)",
+   "file": "xml/quadratic-blowup.xml",
+   "options": {},
+   "message": "quadratic-blowup.xml declares an entity at line 2, column 15. Pramaan MCP never loads a DTD or an external entity and never expands entities, so the file was not read."
+  },
+  {
+   "name": "the records option on a CSV file",
+   "file": "../discovery/describe/profile-basic.csv",
+   "options": {
+    "records": "A/B"
+   },
+   "message": "The records option applies only to JSON, YAML and XML files."
+  }
+ ]
+}

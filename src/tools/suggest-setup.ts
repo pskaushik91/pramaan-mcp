@@ -87,8 +87,11 @@ function proposedSetup(args: SuggestSetupArgs, comparison: LoadedTable, referenc
       ? { records: a.records }
       : t.json?.recordsFrom?.how === 'found within two levels'
         ? { records: t.json.recordsFrom.pointer }
-        : {}),
+        : t.xml?.recordsFrom.how === 'repeated under the root'
+          ? { records: t.xml.recordsFrom.pointer }
+          : {}),
     ...(a.delimiter !== undefined ? { delimiter: a.delimiter } : {}),
+    ...(a.layout !== undefined ? { layout: a.layout.map((c) => ({ header: c.header, start: c.start, width: c.width })) } : {}),
     ...(aggregated ? { aggregation: 'Aggregate by key' as const } : {}),
     ...(a.filters !== undefined && a.filters.length > 0 ? { filters: a.filters.map((f) => ({ column: f.column, condition: f.condition, ...(f.values !== undefined ? { values: f.values } : {}) })) } : {}),
   });

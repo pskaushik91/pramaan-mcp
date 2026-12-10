@@ -10,7 +10,7 @@ export interface WorkbookSheetSpec {
   merges?: string[];
 }
 
-export function writeWorkbook(file: string, sheets: Record<string, WorkbookSheetSpec>): void {
+export function writeWorkbook(file: string, sheets: Record<string, WorkbookSheetSpec>, bookType: 'xlsx' | 'xlsb' | 'ods' = 'xlsx'): void {
   const book = XLSX.utils.book_new();
   for (const [name, spec] of Object.entries(sheets)) {
     const sheet: XLSX.WorkSheet = {};
@@ -20,7 +20,12 @@ export function writeWorkbook(file: string, sheets: Record<string, WorkbookSheet
         if (value === null) return;
         const address = XLSX.utils.encode_cell({ r, c });
         sheet[address] =
-          typeof value === 'string' ? { t: 's', v: value } : 'b' in value ? { t: 'b', v: value.b } : { t: 'n', v: value.n, ...(value.z ? { z: value.z } : {}) };
+          typeof value === 'string'
+            ? { t: 's', v: value }
+            : 'b' in value
+              ? { t: 'b', v: value.b }
+              : // The .ods writer of SheetJS drops a number format unless the displayed text is given, so it is given.
+                { t: 'n', v: value.n, ...(value.z ? { z: value.z, w: XLSX.SSF.format(value.z, value.n) } : {}) };
         maxColumn = Math.max(maxColumn, c);
       }),
     );
@@ -33,5 +38,5 @@ export function writeWorkbook(file: string, sheets: Record<string, WorkbookSheet
     if (spec.merges) sheet['!merges'] = spec.merges.map((range) => XLSX.utils.decode_range(range));
     XLSX.utils.book_append_sheet(book, sheet, name);
   }
-  writeFileSync(file, XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }) as Buffer);
+  writeFileSync(file, XLSX.write(book, { type: 'buffer', bookType }) as Buffer);
 }

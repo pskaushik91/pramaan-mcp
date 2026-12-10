@@ -8,7 +8,7 @@ Pramaan MCP is a local, stdio Model Context Protocol server that wraps the compa
 (Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
 relevant sections before changing behaviour. This file records how to work here, not what to build.
 
-Status: Phases 0 to 7 are accepted and merged. `1.0.0` is released (npm `latest` with provenance, the MCP Registry, the GitHub release with the `.mcpb`); Glama is live, the link from Pramaan is merged, and the other listings are recorded in `docs/listings.md` (open items in `docs/phase-7-report.md` section 8). Phase 8 is next. Update this line and **Commands** as phases are accepted.
+Status: Phases 0 to 7 are accepted and merged. `1.0.0` is released (npm `latest` with provenance, the MCP Registry, the GitHub release with the `.mcpb`); Glama is live, the link from Pramaan is merged, and the other listings are recorded in `docs/listings.md` (open items in `docs/phase-7-report.md` section 8). Phase 8 (Release 2 formats: XML, YAML, Parquet, fixed-width, `.ods`/`.xlsb`/`.numbers`) is built and in review, see `docs/phase-8-report.md`; it changes no version. Update this line and **Commands** as phases are accepted.
 
 ## How work proceeds (SPEC §18)
 
@@ -81,3 +81,5 @@ file per tool), `src/tool-text.ts` (Appendix A.3 descriptions), `src/schemas.ts`
 `src/setup-input.ts`, `src/budget.ts`, `src/config.ts`, `src/run.ts` (reading and the two engine routes), `src/run-job.ts` and `src/worker.ts` (a run, in a worker thread in the built server), `src/runs.ts` (run store), `src/results-view.ts`, `src/analysis.ts`, `src/results-file.ts` (the JSON results file), `src/save-setup-file.ts` and `src/writes.ts` (setup file text; never-overwrite writes), `src/json-schemas.ts` (the schemas in `schemas/`, `npm run schemas`), `src/paths.ts`
 (allowed folders, NFC file lookup), `src/instructions.ts` (Appendix A.1 text), `tests/expected/` (expected
 results, written first), `plugin/` (skeleton Claude plugin), `docs/` (phase reports). See SPEC §2.2 for the full plan.
+
+Release 2 readers (Phase 8): `src/readers/xml-parse.ts` and `xml.ts` (own parser: no DTD, no entity, ever), `yaml.ts` (the `yaml` library, core schema), `parquet.ts` (`hyparquet`, asynchronous) with `src/parquet-cache.ts` (a Parquet file is decoded before a synchronous read: `withParquet`; tool handlers that read tables on the main thread and the run executors are wrapped in it), and `fixed-width.ts` (the `layout` option). Test data for them is written by `scripts/make-release2-data.mjs` into `tests/data/release2/`; `scripts/measure-formats.mjs` makes the 10,000 and 100,000 row measurements.

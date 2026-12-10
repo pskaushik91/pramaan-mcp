@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE Orders SYSTEM "orders.dtd">
+<Orders><Order id="1"/><Order id="2"/></Orders>

@@ -105,7 +105,10 @@ export function saveSetup(args: SaveSetupArgs, context: ToolContext, tools: Read
     return (
       (table.format === 'excel' || table.format === 'csv') &&
       formatOfName(table.fileName) === table.format &&
+      // The web app reads .xlsx, .xlsm, .xls and .csv; .xlsb, .ods and .numbers are read by this server only.
+      /\.(xlsx|xlsm|xls|csv)$/i.test(table.fileName) &&
       given.delimiter === undefined &&
+      given.layout === undefined &&
       (given.records === undefined || given.records === '') &&
       (given.format === undefined || given.format === table.format)
     );

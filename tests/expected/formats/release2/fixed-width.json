@@ -1,0 +1,590 @@
+{
+ "_note": "Phase 8, Format readers suite, fixed-width text (SPEC §6.1, §6.9, §13). Written by hand from SPEC §6.9, before the reader existed, for the files in tests/data/release2/fixed-width/. The side's `layout` option (the SPEC calls it `columns`; describe_sheet already has a `columns` parameter, see docs/phase-8-report.md §4) lists {header, start, width} in characters counted from 1 (a character is a Unicode code point, not a UTF-16 unit). Every line of the file is a data row (there is no header row in the file); a line of no characters is skipped; the file is decoded as delimited text is (strict UTF-8, a byte order mark removed, Windows-1252 when it is not UTF-8). Every value is text: the characters of the field with the padding (spaces) removed at both ends, and blank when nothing is left or the line ends before the field starts. Locations are `line N`. Decision D-F1 in docs/phase-8-report.md §5: padding is trimmed (a key `A-001` padded to ten characters is the key A-001).",
+ "cases": [
+  {
+   "name": "columns by position, right-aligned numbers stay text, a short line leaves the last field blank",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     },
+     {
+      "header": "amount",
+      "start": 16,
+      "width": 8
+     },
+     {
+      "header": "placed",
+      "start": 24,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name",
+     "amount",
+     "placed"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "text",
+       "1250.50"
+      ],
+      [
+       "text",
+       "2027-03-15"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A-002"
+      ],
+      [
+       "text",
+       "Ravi"
+      ],
+      [
+       "text",
+       "20.00"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A-003"
+      ],
+      [
+       "text",
+       "Meena"
+      ],
+      [
+       "text",
+       "0.10"
+      ],
+      [
+       "text",
+       "2027-03-17"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1",
+     "line 2",
+     "line 3"
+    ]
+   }
+  },
+  {
+   "name": "CRLF line ends, a blank line skipped, no final line end",
+   "file": "fixed-width/crlf.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     },
+     {
+      "header": "amount",
+      "start": 16,
+      "width": 8
+     },
+     {
+      "header": "placed",
+      "start": 24,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name",
+     "amount",
+     "placed"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "text",
+       "Asha"
+      ],
+      [
+       "text",
+       "1250.50"
+      ],
+      [
+       "text",
+       "2027-03-15"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A-003"
+      ],
+      [
+       "text",
+       "Meena"
+      ],
+      [
+       "text",
+       "0.10"
+      ],
+      [
+       "text",
+       "2027-03-17"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1",
+     "line 3"
+    ]
+   }
+  },
+  {
+   "name": "positions count characters, not UTF-16 units or bytes",
+   "file": "fixed-width/unicode.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "c1",
+      "start": 1,
+      "width": 1
+     },
+     {
+      "header": "c2",
+      "start": 2,
+      "width": 2
+     },
+     {
+      "header": "c3",
+      "start": 4,
+      "width": 3
+     },
+     {
+      "header": "c4",
+      "start": 7,
+      "width": 2
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "c1",
+     "c2",
+     "c3",
+     "c4"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "😀"
+      ],
+      [
+       "text",
+       "ab"
+      ],
+      [
+       "text",
+       "Zoë"
+      ],
+      [
+       "text",
+       "x"
+      ]
+     ],
+     [
+      [
+       "text",
+       "b"
+      ],
+      [
+       "text",
+       "😀c"
+      ],
+      [
+       "text",
+       "dAn"
+      ],
+      [
+       "text",
+       "n"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1",
+     "line 2"
+    ]
+   }
+  },
+  {
+   "name": "a file that is not UTF-8 is read as Windows-1252",
+   "file": "fixed-width/latin1.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "text",
+       "Café"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1"
+    ]
+   }
+  },
+  {
+   "name": "lines shorter than the fields, and a skipped empty line",
+   "file": "fixed-width/short-lines.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "text",
+       "Asha"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A-002"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "text",
+       "A"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1",
+     "line 2",
+     "line 4"
+    ]
+   }
+  },
+  {
+   "name": "a UTF-8 byte order mark is removed",
+   "file": "fixed-width/bom.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "text",
+       "Asha"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1"
+    ]
+   }
+  },
+  {
+   "name": "a field of spaces is blank",
+   "file": "fixed-width/blank-fields.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "A-001"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "Ravi"
+      ]
+     ]
+    ],
+    "locations": [
+     "line 1",
+     "line 2"
+    ]
+   }
+  },
+  {
+   "name": "an empty file has a header row and no data",
+   "file": "fixed-width/empty.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 6,
+      "width": 10
+     }
+    ]
+   },
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [],
+    "locations": []
+   }
+  }
+ ],
+ "errors": [
+  {
+   "name": "fixed-width without a layout",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width"
+   },
+   "message": "The fixed-width format needs the layout option: a list of columns, each with a header, a start and a width."
+  },
+  {
+   "name": "an empty layout",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": []
+   },
+   "message": "The layout option needs at least one column."
+  },
+  {
+   "name": "a column without a header",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "",
+      "start": 1,
+      "width": 5
+     }
+    ]
+   },
+   "message": "The layout option is not valid: column 1 needs a header."
+  },
+  {
+   "name": "a start of 0",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "name",
+      "start": 0,
+      "width": 5
+     }
+    ]
+   },
+   "message": "The layout option is not valid: column 2 (\"name\") needs a start and a width that are whole numbers of 1 or more."
+  },
+  {
+   "name": "a width of 0",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 0
+     }
+    ]
+   },
+   "message": "The layout option is not valid: column 1 (\"id\") needs a start and a width that are whole numbers of 1 or more."
+  },
+  {
+   "name": "a width that is not a whole number",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 2.5
+     }
+    ]
+   },
+   "message": "The layout option is not valid: column 1 (\"id\") needs a start and a width that are whole numbers of 1 or more."
+  },
+  {
+   "name": "a layout on a format that does not use one",
+   "file": "../formats/json/basic.json",
+   "options": {
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     }
+    ]
+   },
+   "message": "The layout option applies only to fixed-width text."
+  },
+  {
+   "name": "the records option on fixed-width text",
+   "file": "fixed-width/basic.txt",
+   "options": {
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     }
+    ],
+    "records": "/x"
+   },
+   "message": "The records option applies only to JSON, YAML and XML files."
+  }
+ ]
+}

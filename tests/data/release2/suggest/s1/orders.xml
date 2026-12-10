@@ -1,0 +1,5 @@
+<Orders>
+  <Order><id>A-1</id><customer><id>7</id></customer><total>10.5</total></Order>
+  <Order><id>A-2</id><customer><id>8</id></customer><total>20</total></Order>
+  <Order><id>A-3</id><customer><id>9</id></customer><total>30</total></Order>
+</Orders>

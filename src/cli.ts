@@ -11,7 +11,7 @@ import { defaultExecutor, isRunWorker, runWorkerMain } from './worker';
 
 if (isRunWorker) {
   // Started by the server to run one comparison in a thread of its own (src/worker.ts).
-  runWorkerMain();
+  void runWorkerMain();
 } else {
   const argv = process.argv.slice(2);
   const info = infoOf(argv);

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Orders>
+  <Order><id>A-001</id><customer>Asha</customer><amount>100</amount><placed_on>2027-03-15</placed_on><active>true</active><note>first</note></Order>
+  <Order><id>A-002</id><customer>Ravi</customer><amount>260.5</amount><placed_on>2027-03-15</placed_on><active>false</active><note/></Order>
+  <Order><id>A-003</id><customer>Meena</customer><amount>75</amount><placed_on>2027-03-17</placed_on><active>true</active><note>gift</note></Order>
+  <Order><id>A-005</id><customer>Dev</customer><amount>300</amount><placed_on>2027-03-17</placed_on><active>true</active><note>rush</note></Order>
+  <Order><id>A-006</id><customer>Tara</customer><amount>10</amount><placed_on>2027-03-18</placed_on><active>true</active><note>N/A</note></Order>
+  <Order><id>A-007</id><customer>Sunil</customer><amount>40</amount><placed_on>2027-03-19</placed_on><active>true</active><note>new</note></Order>
+</Orders>

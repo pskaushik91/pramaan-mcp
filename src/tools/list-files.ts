@@ -39,7 +39,8 @@ function classify(name: string): 'file' | 'setup' | null {
   if (kind === 'spreadsheet') return 'file';
   if (name.startsWith('~$') || name.startsWith('.')) return null;
   const format = formatOfName(name);
-  return format === 'delimited' || format === 'jsonl' ? 'file' : null;
+  // `.json` files are found through `classifyEntry` (they may be setup files); the formats Pramaan does not know are listed here.
+  return format === 'delimited' || format === 'jsonl' || format === 'xml' || format === 'yaml' || format === 'parquet' || format === 'excel' ? 'file' : null;
 }
 
 interface SetupInfo {

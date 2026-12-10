@@ -35,6 +35,8 @@ export interface SideSource {
   delimiter?: string;
   /** The `records` option the JSON file was read with, if one was given. */
   records?: string;
+  /** The `layout` option fixed-width text was read with. */
+  layout?: { header: string; start: number; width: number }[];
   /** Where each data row came from, in the format's own terms (SPEC §6.1 rule 4, §8.5). */
   locations: RowLocations;
   size: number;
@@ -65,6 +67,7 @@ function sourceOf(table: LoadedTable): SideSource {
     format: table.format,
     ...(table.delimiter ? { delimiter: table.delimiter } : {}),
     ...(table.records !== undefined ? { records: table.records } : {}),
+    ...(table.layout !== undefined ? { layout: table.layout } : {}),
     locations: table.locations,
     size: table.size,
     mtimeMs: table.mtimeMs,
