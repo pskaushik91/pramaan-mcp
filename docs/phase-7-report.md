@@ -55,7 +55,15 @@ with 403); the release does exist, with the `.mcpb`, its checksum and the pre-re
 
 ## 4. Test counts on each CI system
 
-To be filled from the pull request's checks (six cells: Linux, macOS and Windows, Node 22 and 24).
+All six cells and the dependency review passed on commit `8fbeadd`. Each cell runs the whole suite under `TZ=Asia/Kolkata` and `TZ=UTC` (66 files each), then the no-network run under both (40 files each); the counts are the same in both time zones.
+
+| System | Whole suite (tests passed, skipped) | No-network run (tests passed, skipped) |
+|---|---|---|
+| Ubuntu, Node 22 and 24 | 2644, 8 | 1968, 2 |
+| macOS, Node 22 and 24 | 2644, 8 | 1968, 2 |
+| Windows, Node 22 and 24 | 2640, 12 | 1964, 6 |
+
+The skipped tests are the platform-specific ones of earlier phases (symlink and permission cases); Phase 7 adds 30 tests (19 + 11) that run on every system.
 
 ## 5. Deviations from the specification
 
