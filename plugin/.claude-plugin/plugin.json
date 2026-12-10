@@ -1,7 +1,7 @@
 {
   "name": "pramaan",
   "description": "Compare a Reference table with a Comparison table row by row on a key, with the tested rules of Pramaan. For reconciling spreadsheets and for checking a program's output against a baseline.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Kaushik",
     "url": "https://github.com/pskaushik91"

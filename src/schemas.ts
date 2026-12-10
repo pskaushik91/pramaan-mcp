@@ -7,6 +7,9 @@ import { z } from 'zod';
 import { FILTER_CONDITIONS } from '../vendor/pramaan/src/engine/index';
 import { SECTIONS } from './results-view';
 
+/** Shared parameter text (Glama and other clients show it to the model). */
+const CURSOR_DOC = 'Paging: pass the next_cursor of the previous result of this same call (same other arguments) to get the next page; leave out for the first page';
+
 const FORMATS = ['excel', 'csv', 'delimited', 'json', 'jsonl', 'xml', 'yaml', 'parquet', 'fixed-width'] as const;
 const DELIMITERS = [',', ';', '\t', '|'] as const;
 
@@ -28,20 +31,20 @@ export const filterSchema = z.object({
 
 export const listFilesInput = z.object({
   folder: z.string().optional().describe('An allowed folder; default every allowed folder'),
-  cursor: z.string().optional(),
+  cursor: z.string().optional().describe(CURSOR_DOC),
 });
 
 export const describeSheetInput = z.object({
   ...sideShape,
   columns: z.array(z.string()).optional().describe('Headers to profile; default all'),
-  cursor: z.string().optional(),
+  cursor: z.string().optional().describe(CURSOR_DOC),
 });
 
 const suggestSide = z.object({ ...sideShape, filters: z.array(filterSchema).optional().describe('Row filters applied before suggesting') });
 
 export const suggestSetupInput = z.object({
-  comparison: suggestSide,
-  reference: suggestSide,
+  comparison: suggestSide.describe('The table being checked: its file, and sheet, format, records, delimiter or row filters when needed'),
+  reference: suggestSide.describe('The trusted table: its file, and sheet, format, records, delimiter or row filters when needed'),
   excludeColumns: z.array(z.string()).optional().describe('Headers or patterns (* matches any characters) to leave out of the Compare Pairs'),
 });
 
@@ -216,8 +219,8 @@ const inlineSetup = z.object({
   keyPairs: z.array(pairInputSchema).min(1).describe('A header, or {comparison, reference}'),
   comparePairs: z.array(pairInputSchema).optional().describe('Default: every header on both sides that is not a key or excluded'),
   excludeColumns: z.array(z.string()).optional().describe('Headers or patterns (* matches any characters) left out of the made pairs'),
-  threshold: z.number().min(0).optional(),
-  ignoreSign: z.boolean().optional(),
+  threshold: z.number().min(0).optional().describe('Numeric tolerance, 0 or more, for every numeric column; default 0'),
+  ignoreSign: z.boolean().optional().describe('Compare numbers by absolute value, so -500 matches 500; default false'),
 });
 export const setupInputShape = {
   setup_file: z.string().optional().describe('Path of a .pramaan.json or .pramaan-mcp.json file; give this or setup'),
@@ -238,8 +241,8 @@ const batchTemplate = z.object({
   keyPairs: z.array(pairInputSchema).min(1).describe('A header, or {comparison, reference}'),
   comparePairs: z.array(pairInputSchema).optional().describe('Default: every header on both sides that is not a key or excluded'),
   excludeColumns: z.array(z.string()).optional().describe('Headers or patterns (* matches any characters) left out of the made pairs'),
-  threshold: z.number().min(0).optional(),
-  ignoreSign: z.boolean().optional(),
+  threshold: z.number().min(0).optional().describe('Numeric tolerance, 0 or more, for every numeric column; default 0'),
+  ignoreSign: z.boolean().optional().describe('Compare numbers by absolute value, so -500 matches 500; default false'),
 });
 export const compareBatchInput = z.object({
   comparison_folder: z.string().describe('Folder of the files being checked (Comparison)'),
@@ -249,23 +252,23 @@ export const compareBatchInput = z.object({
   include: z.array(z.string()).optional().describe('File name patterns to keep (* matches any characters); default all'),
   exclude: z.array(z.string()).optional().describe('File name patterns to leave out'),
   match: z.enum(['same_name', 'same_stem']).optional().describe('Pair by file name (default) or by name without extension'),
-  on_duplicates: z.enum(['proceed', 'stop']).optional().describe('Default proceed'),
-  cursor: z.string().optional(),
+  on_duplicates: z.enum(['proceed', 'stop']).optional().describe('proceed (default) reports duplicate keys and goes on; stop ends a pair that has them'),
+  cursor: z.string().optional().describe(CURSOR_DOC),
 });
 export const compareInput = z.object({
   ...setupInputShape,
-  on_duplicates: z.enum(['proceed', 'stop']).optional().describe('Default proceed'),
-  preview_rows: z.number().int().min(0).max(50).optional().describe('Default 10'),
+  on_duplicates: z.enum(['proceed', 'stop']).optional().describe('proceed (default) reports duplicate keys and goes on; stop ends the run when either side has them'),
+  preview_rows: z.number().int().min(0).max(50).optional().describe('Rows of differences to preview, 0 to 50; default 10. Use get_results for the rest'),
 });
 export const getResultsInput = z.object({
-  run_id: z.string(),
-  section: z.enum(SECTIONS).optional().describe('Default grid'),
-  view: z.string().optional().describe('Default all'),
+  run_id: z.string().describe('The run_id of a compare result; runs are kept in memory, so an old one may have expired'),
+  section: z.enum(SECTIONS).optional().describe('Which part of the results; default grid'),
+  view: z.string().optional().describe('Grid: all (default), all_match_false, only_in_comparison or mismatches_in:<Column>. Duplicates and filtered_out: all or side:Comparison or side:Reference. data_issues: also type:<data issue type>. Exceptions: all'),
   key: z.string().optional().describe('Search the displayed key; an exact key returns it in detail'),
   sort: z.string().optional().describe('source (default) or largest_difference:<Column>'),
-  columns: z.array(z.string()).optional().describe('Compare columns to include'),
-  limit: z.number().int().min(1).max(200).optional().describe('Default 20'),
-  cursor: z.string().optional(),
+  columns: z.array(z.string()).optional().describe('Compare columns to show in each grid row; default all'),
+  limit: z.number().int().min(1).max(200).optional().describe('Rows per page, 1 to 200; default 20 (a page can be shorter when it would pass the response budget)'),
+  cursor: z.string().optional().describe(CURSOR_DOC),
 });
 
 // ---- Phase 2: output schemas ----
@@ -512,9 +515,9 @@ export const getResultsOutput = getResultsOutputFull.extend({
 // ---- Phase 4: export_results and save_setup (SPEC §7.7, §7.8, Appendix A.3) ----
 
 export const exportResultsInput = z.object({
-  run_id: z.string(),
-  format: z.enum(['xlsx', 'json']).optional().describe('Default xlsx'),
-  folder: z.string().optional().describe("An allowed folder; default the Comparison file's folder"),
+  run_id: z.string().describe('The run_id of a compare result; runs are kept in memory, so an old one may have expired'),
+  format: z.enum(['xlsx', 'json']).optional().describe('xlsx (default): the Pramaan Excel workbook; json: a results file for programs and CI'),
+  folder: z.string().optional().describe("An allowed folder to write into; default the Comparison file's folder"),
 });
 export const exportResultsOutput = z.object({
   run_id: z.string(),

@@ -15,6 +15,16 @@ Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9). No version change here:
 - The `records` option is now accepted for JSON, YAML and XML, and its refusal message says so.
 - Not built: the JSON `explode` option (SPEC §6.4, "if still wanted").
 
+## 1.0.1
+
+Tool texts only: the tools, their parameters and their results are the same as in 1.0.0. Written after Glama's tool-quality review of 1.0.0 (SPEC Appendix A.3 amended with the owner's approval):
+
+- Every tool description now names the tool to use instead, says when not to use it, and says what happens with paging, limits and failures (a folder that is not allowed, a run that has expired, a file over the size limit).
+- Parameter descriptions added or made specific: `cursor` (list_files, describe_sheet, compare_batch, get_results), `reference` and `comparison` of suggest_setup, `run_id`, `view`, `limit`, `preview_rows`, `on_duplicates`, `format`, `folder`, `threshold` and `ignoreSign`.
+- The tools/list result is about 12,700 tokens, under the limit of 15,000.
+
+Only the version moves otherwise, in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. The Pramaan engine is still at commit `af37c9f`.
+
 ## 1.0.0
 
 First release. It holds the same code as `1.0.0-rc.2`: only the version moves, in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. It is the first version published to npm under the dist-tag `latest` and to the MCP Registry, and `pramaan-mcp@1` now resolves to it.
