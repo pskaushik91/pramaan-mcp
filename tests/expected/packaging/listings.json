@@ -1,0 +1,42 @@
+{
+  "_note": "Phase 7 (SPEC §14.5, §14.9, §18.4 Phase 7 criterion 4), written from the specification before the tracker exists. docs/listings.md is the one record of where Pramaan MCP is listed and what became of each request. A test checks its shape, so a status is never left vague and a live listing always has its URL.",
+  "file": "docs/listings.md",
+  "directories": [
+    { "id": "npm", "name": "npm", "stepOf": "1" },
+    { "id": "mcp-registry", "name": "Official MCP Registry", "stepOf": "1" },
+    { "id": "github-release", "name": "GitHub release (.mcpb)", "stepOf": "1" },
+    { "id": "plugin-marketplace", "name": "Claude plugin marketplace (this repository)", "stepOf": "1" },
+    { "id": "github-mcp-registry", "name": "GitHub MCP Registry (and VS Code's server list)", "stepOf": "2" },
+    { "id": "glama", "name": "Glama", "stepOf": "3" },
+    { "id": "pulsemcp", "name": "PulseMCP", "stepOf": "3" },
+    { "id": "mcp-so", "name": "mcp.so", "stepOf": "3" },
+    { "id": "smithery", "name": "Smithery", "stepOf": "3" },
+    { "id": "cursor-directory", "name": "Cursor Directory", "stepOf": "3" },
+    { "id": "awesome-mcp-servers", "name": "awesome-mcp-servers", "stepOf": "3" },
+    { "id": "docker-mcp-catalog", "name": "Docker MCP Catalog", "stepOf": "3", "optional": true },
+    { "id": "pramaan-link", "name": "Link from Pramaan's site and README", "stepOf": "4" }
+  ],
+  "table": { "heading": "## Status", "columns": ["Directory", "Status", "Date", "Version", "Link or note"] },
+  "statuses": ["not started", "submitted", "in review", "live", "held", "refused", "not wanted"],
+  "rules": {
+    "everyDirectoryHasOneRow": true,
+    "notStartedHasNoDateOrVersion": "A row `not started` has `-` as date and version",
+    "anyOtherStatusHasDateAndVersion": "The date is YYYY-MM-DD and the version is 1.0.0 or a later semver version (SPEC §18.4 Phase 7 criterion 4: status recorded with the date and version)",
+    "liveHasUrl": "A `live` row has an https URL in its last column",
+    "heldRefusedNotWantedHaveReason": "A `held`, `refused` or `not wanted` row has a reason of at least 5 words in its last column (criterion 4: held and refused are recorded with why)",
+    "readmeListsLive": "Every https URL of a `live` row (not the npm, registry, release and plugin rows, which the README already links in its own words) appears in README.md, in a section headed `## Listings` (SPEC §18.4 Phase 7 step 5)",
+    "readmeSectionOnlyWhenLive": "README.md has the `## Listings` section if and only if at least one directory row (other than npm, mcp-registry, github-release, plugin-marketplace) is `live`"
+  },
+  "perDirectorySections": { "heading": "## How each is done", "mustHave": ["what it needs", "who does it", "the text submitted"], "_note": "Each directory has a `### <name>` subsection in docs/listings.md with those three parts, written from the directory's own current instructions, read on the date the section gives." },
+  "researchedFacts": {
+    "_note": "Facts read from the directories' own pages on 2026-12-10; the tracker repeats them with the date. They are not tests of code; they are what the steps of the tracker are built on.",
+    "githubMcpRegistry": "Publish to the official MCP Registry first. Inclusion in github.com/mcp is by manual curation; once onboarded, new versions sync from the registry. Requested by email to partnerships@github.com or a post in github/github-mcp-server discussion 1257.",
+    "glama": "Finds public GitHub repositories itself; the owner claims the listing and its admin page sets the build and start commands (a local stdio server). The Dockerfile and glama.json are in the repository.",
+    "awesomeMcpServers": "punkpeye/awesome-mcp-servers: a pull request that adds one line to the right category, in alphabetical order, with the legend icons; it must backlink to the server's Glama listing, so Glama comes first.",
+    "smithery": "Local stdio servers are published as a .mcpb bundle (smithery mcp publish ./server.mcpb -n <owner>/<name>) or in its web dashboard; a signed-in owner is needed.",
+    "mcpSo": "A submission form with the GitHub link (the owner confirms the submission).",
+    "cursorDirectory": "Its Submit page (the page is closed to automated readers; the owner reads it and submits).",
+    "dockerMcpCatalog": "A pull request to docker/mcp-registry with a server.yaml; local servers are built from a Dockerfile in the source repository; every pull request is reviewed by Docker; the licence must be a permissive one (MIT is).",
+    "pulsemcp": "Pulls from the official MCP Registry; the step is to check the entry appears."
+  }
+}
