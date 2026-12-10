@@ -6,6 +6,15 @@ One entry per release, engine moves included (SPEC §14.8).
 
 Nothing yet.
 
+## 1.1.1
+
+Listing text only: the tools, their parameters, their results and the file formats are the same as in 1.1.0. At the owner's request, every place the server is listed now leads with what the Pramaan and portfolio websites say (SPEC §14.1 and §14.9 amended):
+
+- The one-line description (npm, the MCP Registry, the `.mcpb` bundle) is now "Deterministic compare of Excel, CSV, JSON, XML, YAML, Parquet tables: reconciliation, tests and CI." (99 characters; the registry allows 100).
+- The README opening, the short description in `docs/listing.md`, the `.mcpb` long description and the plugin and marketplace descriptions say that tested code, not a language model, decides every match; that any supported format can be compared with any other, the Release 2 formats included; and name the use cases: reconciliation, differential testing and checks in CI.
+- The npm and `.mcpb` keywords widen from nine to nineteen (adding `model-context-protocol`, `xml`, `yaml`, `parquet`, `spreadsheet`, `data-diff`, `data-validation`, `regression-testing`, `deterministic` and `ci`); the plugin's keywords follow. `docs/listing.md` records the GitHub About text and topics.
+- The version moves in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. The Pramaan engine is still at commit `af37c9f`.
+
 ## 1.1.0
 
 Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9), released as a minor version (SPEC §14.8). Existing setups and results are unchanged, and `list_files` also names sub-folders (below). The version moves in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. The Pramaan engine is still at commit `af37c9f`.

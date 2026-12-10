@@ -1,10 +1,10 @@
 # Pramaan MCP
 
-A local [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents compare a **Reference** table with a **Comparison** table, row by row on a key, with the tested rules of [Pramaan](https://github.com/pskaushik91/Pramaan) for numbers, dates, blanks, duplicate keys and error values. Use it to reconcile Excel, CSV, JSON, YAML, XML, Parquet and fixed-width files, and to check a program's output against a trusted baseline (differential testing): the agent gets a verdict, the mismatches, and an Excel or JSON export of every difference.
+A local [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents compare a **Reference** table with a **Comparison** table, row by row on a key, and get the same answer every time: tested code from [Pramaan](https://github.com/pskaushik91/Pramaan), not a language model that may hallucinate, decides every match and mismatch, with exact rules for numbers, dates, blanks, duplicate keys and error values. Any supported format can be compared with any other: Excel, CSV and JSON, plus XML, YAML, Parquet, fixed-width text, `.ods`, `.xlsb` and `.numbers`. Use it for reconciliation, differential testing and checks in CI: the agent gets a verdict, the mismatches, and an Excel or JSON export of every difference.
 
-It runs on your computer, reads only the folders you allow, and makes no network requests.
+It runs on your computer, reads only the folders you allow, and makes no network requests. Saved setups run the same comparison again, `compare_batch` compares two folders file by file, and the `pramaan-mcp compare` command gives a CI job an exit code. MIT licence.
 
-**Status:** version 1.1.0, which adds XML, YAML, Parquet, fixed-width text and more workbook formats. `pramaan-mcp@1` always means the latest 1.x release. Release candidates were published earlier under the npm dist-tag `next`; they are not needed any more. How far each client was checked by hand is in [Checked by hand](#checked-by-hand).
+**Status:** version 1.1.1 (listing text only; 1.1.0 added XML, YAML, Parquet, fixed-width text and more workbook formats). `pramaan-mcp@1` always means the latest 1.x release. Release candidates were published earlier under the npm dist-tag `next`; they are not needed any more. How far each client was checked by hand is in [Checked by hand](#checked-by-hand).
 
 ## What you need
 

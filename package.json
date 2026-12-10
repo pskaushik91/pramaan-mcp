@@ -1,7 +1,7 @@
 {
   "name": "pramaan-mcp",
-  "version": "1.1.0",
-  "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
+  "version": "1.1.1",
+  "description": "Deterministic compare of Excel, CSV, JSON, XML, YAML, Parquet tables: reconciliation, tests and CI.",
   "private": false,
   "license": "MIT",
   "mcpName": "io.github.pskaushik91/pramaan-mcp",
@@ -16,13 +16,23 @@
   "keywords": [
     "mcp",
     "mcp-server",
+    "model-context-protocol",
     "excel",
     "csv",
     "json",
+    "xml",
+    "yaml",
+    "parquet",
+    "spreadsheet",
     "compare",
     "diff",
+    "data-diff",
     "reconciliation",
-    "differential-testing"
+    "data-validation",
+    "differential-testing",
+    "regression-testing",
+    "deterministic",
+    "ci"
   ],
   "bin": {
     "pramaan-mcp": "dist/cli.js"

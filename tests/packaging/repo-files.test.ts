@@ -45,7 +45,7 @@ describe('package.json (SPEC §14.1)', () => {
 describe('listing text (SPEC §14.9)', () => {
   const doc = read('docs/listing.md');
   const section = (heading: string) => new RegExp(`## ${heading}\\n\\n([\\s\\S]*?)\\n\\n## `).exec(doc)?.[1] ?? '';
-  it('has the one line, 84 characters long, in docs/listing.md and in every file that carries it', () => {
+  it('has the one line, of the expected length, in docs/listing.md and in every file that carries it', () => {
     expect(listing.oneLine.length).toBe(listing.oneLineLength);
     expect(section('One line')).toContain(listing.oneLine);
     for (const file of ['package.json', 'server.json', 'mcpb/manifest.json']) expect(read(file), file).toContain(listing.oneLine);

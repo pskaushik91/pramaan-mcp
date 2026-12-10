@@ -17,7 +17,7 @@ const carriers = manifests.versionCarriers as { file: string; path?: string; equ
 const node = (script: string, args: string[], cwd = root) => spawnSync(process.execPath, [path.join(root, script), ...args], { cwd, encoding: 'utf8' });
 
 describe('the version is the same everywhere', () => {
-  it('is 1.1.0 (Phase 6 produced release candidates, Phase 7 released 1.0.0, then 1.0.1; the 1.1.0 minor release moves it)', () => {
+  it('is 1.1.1 (Phase 6 produced release candidates, Phase 7 released 1.0.0, then 1.0.1 and 1.1.0; the 1.1.1 patch release moves it)', () => {
     expect(packageVersion).toMatch(new RegExp(manifests.version.pattern));
   });
   it.each(carriers.map((c) => [`${c.file} ${c.path ?? c.text}`, c] as const))('%s carries the package version', (_name, carrier) => {
