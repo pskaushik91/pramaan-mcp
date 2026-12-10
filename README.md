@@ -4,7 +4,7 @@ A local [Model Context Protocol](https://modelcontextprotocol.io) server that le
 
 It runs on your computer, reads only the folders you allow, and makes no network requests.
 
-**Status:** release candidate 1.0.0-rc.2. It is published under the npm dist-tag `next`; `@1` (used below) exists from version 1.0.0. Until then, use `pramaan-mcp@next` in place of `pramaan-mcp@1`.
+**Status:** version 1.0.0, the first release. `pramaan-mcp@1` always means the latest 1.x release. Release candidates were published earlier under the npm dist-tag `next`; they are not needed any more. How far each client was checked by hand is in [Checked by hand](#checked-by-hand).
 
 ## What you need
 

@@ -17,7 +17,7 @@ const carriers = manifests.versionCarriers as { file: string; path?: string; equ
 const node = (script: string, args: string[], cwd = root) => spawnSync(process.execPath, [path.join(root, script), ...args], { cwd, encoding: 'utf8' });
 
 describe('the version is the same everywhere', () => {
-  it('is a release candidate of 1.0.0 (Phase 6; Phase 7 makes it 1.0.0)', () => {
+  it('is 1.0.0 (Phase 6 produced release candidates; the Phase 7 release makes it 1.0.0)', () => {
     expect(packageVersion).toMatch(new RegExp(manifests.version.pattern));
   });
   it.each(carriers.map((c) => [`${c.file} ${c.path ?? c.text}`, c] as const))('%s carries the package version', (_name, carrier) => {
@@ -120,7 +120,7 @@ describe('scripts/changelog-entry.mjs (the notes of the GitHub release)', () => 
     const out = node(spec.file, [packageVersion]);
     expect(out.status, out.stderr).toBe(0);
     expect(out.stdout).not.toMatch(/^## /m);
-    expect(out.stdout).toContain('release candidate');
+    expect(out.stdout).toContain('First release');
     expect(out.stdout).not.toContain('Nothing yet.');
     expect(out.stdout.endsWith('\n')).toBe(true);
   });
