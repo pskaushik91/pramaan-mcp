@@ -12,11 +12,11 @@ row says why.
 
 | Directory | Status | Date | Version | Link or note |
 |---|---|---|---|---|
-| npm | not started | - | - | Published by the release workflow when the tag `v1.0.0` is pushed and the owner approves; `1.0.0-rc.2` is under `next` |
-| Official MCP Registry | not started | - | - | Published by the same run (a pre-release never goes there) |
-| GitHub release (.mcpb) | not started | - | - | Created by the same run, with the checksum |
-| Claude plugin marketplace (this repository) | not started | - | - | Live when the release pull request moves the pin of `plugin/.mcp.json` to 1.0.0 |
-| GitHub MCP Registry (and VS Code's server list) | not started | - | - | Needs the registry entry first |
+| npm | live | 2026-12-10 | 1.0.0 | https://www.npmjs.com/package/pramaan-mcp (dist-tag `latest`, with provenance; `verify-release.mjs`: npm checks pass) |
+| Official MCP Registry | live | 2026-12-10 | 1.0.0 | https://registry.modelcontextprotocol.io/v0/servers/io.github.pskaushik91%2Fpramaan-mcp/versions (active, latest) |
+| GitHub release (.mcpb) | live | 2026-12-10 | 1.0.0 | https://github.com/pskaushik91/pramaan-mcp/releases/tag/v1.0.0 (the first attempt got an HTTP 500 from GitHub and left an empty draft, deleted; a re-run of that job created the release) |
+| Claude plugin marketplace (this repository) | live | 2026-12-10 | 1.0.0 | https://github.com/pskaushik91/pramaan-mcp (the pin names 1.0.0; installing it by hand against 1.0.0 is still to do) |
+| GitHub MCP Registry (and VS Code's server list) | submitted | 2026-12-10 | 1.0.0 | Email to partnerships@github.com sent by the owner, and a comment in https://github.com/github/github-mcp-server/discussions/1257#discussioncomment-20283273 ; look again in two weeks (2026-12-24), then record `held` if nothing came |
 | Glama | not started | - | - | Needs the repository; the owner claims the listing |
 | PulseMCP | not started | - | - | Pulls from the registry; the step is to check it |
 | mcp.so | not started | - | - | Submission form |
@@ -24,7 +24,7 @@ row says why.
 | Cursor Directory | not started | - | - | Submit page, by the owner |
 | awesome-mcp-servers | not started | - | - | Needs the Glama listing first (backlink rule) |
 | Docker MCP Catalog | not started | - | - | Optional; left for after the other listings (2026-12-10) |
-| Link from Pramaan's site and README | not started | - | - | Pull request to Pramaan (ruling MR5); text in `docs/pramaan-link.md` |
+| Link from Pramaan's site and README | submitted | 2026-12-10 | 1.0.0 | Pull request https://github.com/pskaushik91/pramaan/pull/21 (text in `docs/pramaan-link.md`), waiting for the owner's merge |
 
 ## How each is done
 

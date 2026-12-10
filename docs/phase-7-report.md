@@ -1,6 +1,8 @@
 # Phase 7 report: publishing
 
-Status: **the preparation is built and tested; the release itself has not started.** Version `1.0.0` follows only when you are
+Status (2026-12-10, afternoon): **1.0.0 is released** (tag `v1.0.0` on `284d33e`; npm, the MCP Registry and the GitHub release are live; see the table below). The listings are in progress. The text of sections 1 to 6 below was written before the release and is kept as written; the criteria table and `docs/listings.md` are current.
+
+Status when this report was first written: **the preparation is built and tested; the release itself has not started.** Version `1.0.0` follows only when you are
 satisfied with the release candidates (SPEC §14.8, decision MD2), and the client checks of Phase 6 (criterion 5) are still being
 run by hand. Every step that publishes, signs in or submits is yours or needs your yes (SPEC §14.7), so most of this phase's
 criteria are open by design. This report says exactly which, and what each waits for. It is updated as steps complete.
@@ -33,12 +35,12 @@ with 403); the release does exist, with the `.mcpb`, its checksum and the pre-re
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
-| 1 | Common gates met on the `v1.0.0` commit | Gates on this branch below (section 3). The `v1.0.0` commit does not exist yet: the release workflow's `verify` job runs build, typecheck, lint, engine deps, the whole suite, no-network, secret scan and `npm audit` on the tag | **Open: after the tag** |
-| 2 | `npx -y pramaan-mcp@1` starts on clean macOS, Windows and Linux; the `.mcpb` installs in Claude Desktop; the plugin installs from the marketplace | Steps in `docs/phase-7-release-steps.md`, section 3. `@1` exists only from 1.0.0. I can check Linux from the sandbox after the release; macOS and Windows machines and Claude Desktop are yours (only a Mac is linked here, no Windows) | **Open: after the tag** |
-| 3 | Registry entry `io.github.pskaushik91/pramaan-mcp` at 1.0.0; npm page shows provenance | `scripts/verify-release.mjs 1.0.0` (`registry-entry`, `npm-provenance`), tested in `verify-release.test.ts`; shown working on `1.0.0-rc.2` for provenance | **Open: after the tag** |
-| 4 | Each listing is live or its status is recorded with date and version | `docs/listings.md`, shape tested in `listings.test.ts` (all 13 rows `not started` today, each with its steps) | **Open: tracker built, no listing made** |
+| 1 | Common gates met on the `v1.0.0` commit | The release workflow's `verify` job (build, typecheck, lint, engine deps, the whole suite under both time zones, no-network, secret scan, `npm audit`, Packaging) passed on `v1.0.0`; the six CI cells passed on the release pull request (#16) | **Met** |
+| 2 | `npx -y pramaan-mcp@1` starts on clean macOS, Windows and Linux; the `.mcpb` installs in Claude Desktop; the plugin installs from the marketplace | Linux: `npx -y pramaan-mcp@1 --version` printed 1.0.0 and the server answered `initialize` from an empty folder, from the sandbox (2026-12-10). macOS and Windows machines, the 1.0.0 `.mcpb` in Claude Desktop and the plugin install are the owner's by-hand checks (`docs/phase-7-release-steps.md`, section 3); only a Mac is linked and it also holds this repository | **Open: Linux met; macOS, Windows, `.mcpb`, plugin to do by hand** |
+| 3 | Registry entry `io.github.pskaushik91/pramaan-mcp` at 1.0.0; npm page shows provenance | `scripts/verify-release.mjs 1.0.0` passed 7 of 7 on the owner's Mac and 6 of 7 here (GitHub rate-limits the release check from the sandbox; the release was confirmed through the API): registry entry active and latest at 1.0.0; provenance from `release.yml` at `refs/tags/v1.0.0`, digest equal to the package's | **Met** |
+| 4 | Each listing is live or its status is recorded with date and version | `docs/listings.md` (shape tested in `listings.test.ts`): npm, MCP Registry, GitHub release and the plugin marketplace live; GitHub MCP Registry and Pramaan's link submitted; Glama, PulseMCP, mcp.so, Smithery, Cursor Directory and awesome-mcp-servers not started (they need the owner's sign-in; Docker deferred) | **In progress** |
 | 5 | Glama's score page checked; low-scored descriptions improved in a patch release | Steps in `listings.md` (Glama), after the claim | **Open: after Glama** |
-| 6 | The Pramaan link is merged | Text in `docs/pramaan-link.md`; this session cannot write to Pramaan | **Open: needs you, or write access** |
+| 6 | The Pramaan link is merged | Pull request https://github.com/pskaushik91/pramaan/pull/21 | **Open: waiting for the owner's merge** |
 
 ## 3. Gates on this branch
 
