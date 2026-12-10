@@ -22,7 +22,7 @@ row says why.
 | mcp.so | not wanted | 2026-12-10 | 1.0.0 | The submit form offers only a one-time paid listing (US$69); no free route found, and the owner has not asked to pay |
 | Smithery | not wanted | 2026-12-10 | 1.0.0 | Smithery stopped taking publishes: its accounts, API keys and CLI ended on 2026-10-31 and it is now a curated directory (part of Arcade); a search finds no Pramaan |
 | Cursor Directory | not wanted | 2026-12-10 | 1.0.0 | cursor.directory now redirects to Grok Build Directory, which needs a GitHub sign-in and an account; the owner chose to skip it. Cursor users install from npm |
-| awesome-mcp-servers | not started | - | - | Needs the Glama listing first (backlink rule) |
+| awesome-mcp-servers | submitted | 2026-12-10 | 1.0.0 | Pull request https://github.com/punkpeye/awesome-mcp-servers/pull/22461 (one line under Data Science Tools); the Check Glama Link bot passed, now waits for a maintainer |
 | Docker MCP Catalog | not started | - | - | Optional; left for after the other listings (2026-12-10) |
 | Link from Pramaan's site and README | live | 2026-12-10 | 1.0.0 | Merged: https://github.com/pskaushik91/pramaan/pull/21 (text in `docs/pramaan-link.md`) |
 
