@@ -1,6 +1,6 @@
 # Phase 7 report: publishing
 
-Status (2026-12-10, afternoon): **1.0.0 is released** (tag `v1.0.0` on `284d33e`; npm, the MCP Registry and the GitHub release are live; see the table below). The listings are in progress. The text of sections 1 to 6 below was written before the release and is kept as written; the criteria table and `docs/listings.md` are current.
+Status (2026-12-10, evening): **Phase 7 is closed out by the owner's decision** (see "Closing out" at the end). **1.0.0 is released** (tag `v1.0.0` on `284d33e`; npm, the MCP Registry and the GitHub release are live; see the table below). The listings are in progress. The text of sections 1 to 6 below was written before the release and is kept as written; the criteria table and `docs/listings.md` are current.
 
 Status when this report was first written: **the preparation is built and tested; the release itself has not started.** Version `1.0.0` follows only when you are
 satisfied with the release candidates (SPEC §14.8, decision MD2), and the client checks of Phase 6 (criterion 5) are still being
@@ -38,9 +38,9 @@ with 403); the release does exist, with the `.mcpb`, its checksum and the pre-re
 | 1 | Common gates met on the `v1.0.0` commit | The release workflow's `verify` job (build, typecheck, lint, engine deps, the whole suite under both time zones, no-network, secret scan, `npm audit`, Packaging) passed on `v1.0.0`; the six CI cells passed on the release pull request (#16) | **Met** |
 | 2 | `npx -y pramaan-mcp@1` starts on clean macOS, Windows and Linux; the `.mcpb` installs in Claude Desktop; the plugin installs from the marketplace | Linux: `npx -y pramaan-mcp@1 --version` printed 1.0.0 and the server answered `initialize` from an empty folder, from the sandbox (2026-12-10). macOS and Windows machines, the 1.0.0 `.mcpb` in Claude Desktop and the plugin install are the owner's by-hand checks (`docs/phase-7-release-steps.md`, section 3); only a Mac is linked and it also holds this repository | **Open: Linux met; macOS, Windows, `.mcpb`, plugin to do by hand** |
 | 3 | Registry entry `io.github.pskaushik91/pramaan-mcp` at 1.0.0; npm page shows provenance | `scripts/verify-release.mjs 1.0.0` passed 7 of 7 on the owner's Mac and 6 of 7 here (GitHub rate-limits the release check from the sandbox; the release was confirmed through the API): registry entry active and latest at 1.0.0; provenance from `release.yml` at `refs/tags/v1.0.0`, digest equal to the package's | **Met** |
-| 4 | Each listing is live or its status is recorded with date and version | `docs/listings.md` (shape tested in `listings.test.ts`): npm, MCP Registry, GitHub release and the plugin marketplace live; GitHub MCP Registry and Pramaan's link submitted; Glama live; PulseMCP held (submissions paused); mcp.so, Smithery and Cursor Directory not wanted (paid only, closed, and renamed with an account needed); awesome-mcp-servers submitted (pull request 22461, waits for a maintainer); Docker deferred | **In progress** |
+| 4 | Each listing is live or its status is recorded with date and version | `docs/listings.md` (shape tested in `listings.test.ts`): npm, MCP Registry, GitHub release and the plugin marketplace live; GitHub MCP Registry and Pramaan's link submitted; Glama live; PulseMCP held (submissions paused); mcp.so, Smithery and Cursor Directory not wanted (paid only, closed, and renamed with an account needed); awesome-mcp-servers submitted (pull request 22461, waits for a maintainer); Docker deferred | **Met** (every directory has a recorded status; GitHub MCP Registry, awesome-mcp-servers and PulseMCP still wait on others, see Closing out) |
 | 5 | Glama's score page checked; low-scored descriptions improved in a patch release | Glama grades read 2026-12-10: average tool quality 3.8 of 5 over nine tools, every tool rated A, none low, discovery 83% (admin page `/admin/tdqs`). No description needed a patch release | **Met** |
-| 6 | The Pramaan link is merged | Pull request https://github.com/pskaushik91/pramaan/pull/21 | **Open: waiting for the owner's merge** |
+| 6 | The Pramaan link is merged | Pull request https://github.com/pskaushik91/pramaan/pull/21 | **Met** (merged 2026-12-10) |
 
 ## 3. Gates on this branch
 
@@ -102,3 +102,15 @@ Still open:
 
 5. **Screenshots** (SPEC §14.9, a Phase 6 item): two real ones are needed for the directory forms (an agent comparing two files; a differential test with its verdict). The Claude Desktop screenshot of the W2 comparison that the owner supplied could be one.
 6. **Who signs in to what**: Glama (claim), Smithery (publish the `.mcpb`), Cursor Directory and mcp.so (submit) need the owner's GitHub sign-in; the tracker says for each what I fill in and what the owner confirms.
+
+
+## 8. Closing out (2026-12-10)
+
+The owner closed Phase 7 on 2026-12-10 with these items left open, none of which blocks the release:
+
+- **Waiting on others:** GitHub MCP Registry (email and discussion comment sent; look again 2026-12-24, record `held` if nothing came), awesome-mcp-servers (pull request https://github.com/punkpeye/awesome-mcp-servers/pull/22461, waits for a maintainer), PulseMCP (submissions paused; it pulls from the registry).
+- **mcp.so:** recorded `not wanted` because the form only offers a paid listing; the owner wants to look at it again in its own thread.
+- **By hand (owner), criterion 2:** `npx -y pramaan-mcp@1` on clean macOS and Windows, the 1.0.0 `.mcpb` in Claude Desktop, the plugin install. The README's "Checked by hand" table changes only with a dated entry in `docs/manual-test-checklist.md`.
+- **Repository setting (owner):** turn on private vulnerability reporting (Settings, Advanced Security).
+- **Glama tool ratings (criterion 5 met):** average 3.8 of 5, all tools A; improving the descriptions (missing parameter text for `suggest_setup`, the cursor of `list_files` and `describe_sheet`, naming the alternative tool, saying what happens on paging, limits and failures) needs a spec change (Appendix A.3), a patch release 1.0.1 and a new Glama release (its build pins 1.0.0). The feedback is saved in the project files and the work is in its own thread.
+- **Docker MCP Catalog:** deferred.
