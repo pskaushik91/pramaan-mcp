@@ -17,14 +17,14 @@ row says why.
 | GitHub release (.mcpb) | live | 2026-12-10 | 1.0.0 | https://github.com/pskaushik91/pramaan-mcp/releases/tag/v1.0.0 (the first attempt got an HTTP 500 from GitHub and left an empty draft, deleted; a re-run of that job created the release) |
 | Claude plugin marketplace (this repository) | live | 2026-12-10 | 1.0.0 | https://github.com/pskaushik91/pramaan-mcp (the pin names 1.0.0; installing it by hand against 1.0.0 is still to do) |
 | GitHub MCP Registry (and VS Code's server list) | submitted | 2026-12-10 | 1.0.0 | Email to partnerships@github.com sent by the owner, and a comment in https://github.com/github/github-mcp-server/discussions/1257#discussioncomment-20283273 ; look again in two weeks (2026-12-24), then record `held` if nothing came |
-| Glama | not started | - | - | Needs the repository; the owner claims the listing |
+| Glama | live | 2026-12-10 | 1.0.0 | https://glama.ai/mcp/servers/pskaushik91/pramaan-mcp (owner already the verified author; Glama build and release 0.1.0 made from `pramaan-mcp@1.0.0`; tool grades pending, shown on the listing's admin page) |
 | PulseMCP | not started | - | - | Pulls from the registry; the step is to check it |
 | mcp.so | not started | - | - | Submission form |
 | Smithery | not started | - | - | `.mcpb` upload from the owner's login |
 | Cursor Directory | not started | - | - | Submit page, by the owner |
 | awesome-mcp-servers | not started | - | - | Needs the Glama listing first (backlink rule) |
 | Docker MCP Catalog | not started | - | - | Optional; left for after the other listings (2026-12-10) |
-| Link from Pramaan's site and README | submitted | 2026-12-10 | 1.0.0 | Pull request https://github.com/pskaushik91/pramaan/pull/21 (text in `docs/pramaan-link.md`), waiting for the owner's merge |
+| Link from Pramaan's site and README | live | 2026-12-10 | 1.0.0 | Merged: https://github.com/pskaushik91/pramaan/pull/21 (text in `docs/pramaan-link.md`) |
 
 ## How each is done
 
