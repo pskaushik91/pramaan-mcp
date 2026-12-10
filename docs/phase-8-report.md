@@ -94,7 +94,7 @@ CI on GitHub (PR 24, commit 5e80fb8, all six cells green): `npm test` (each of A
 | windows-latest, Node 22 | 75 files, 3019 passed, 12 skipped | 47 files, 2327 passed, 6 skipped |
 | windows-latest, Node 24 | 75 files, 3019 passed, 12 skipped | 47 files, 2327 passed, 6 skipped |
 
-The skips are the existing platform-only tests: Windows skips the symbolic link, case and folder-permission tests, and every cell skips one of the two cancelled-run tests per protocol revision. The first CI run failed one test on every cell: `crlf.txt` and `crlf.xml` had been staged before `.gitattributes` marked `tests/data/release2` as `-text`, so Git stored them with LF; they are now committed with their CRLF bytes.
+The skips are the existing conditional tests (`skipIf`/`runIf`) for one platform or one protocol revision; Windows skips more because the symbolic link and folder-permission tests do not run there. The first CI run failed one test on every cell: `crlf.txt` and `crlf.xml` had been staged before `.gitattributes` marked `tests/data/release2` as `-text`, so Git stored them with LF; they are now committed with their CRLF bytes.
 
 ## 4. Deviation from the SPEC: `layout`, not `columns`
 
