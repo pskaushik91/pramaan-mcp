@@ -1,0 +1,4 @@
+<root xmlns="urn:a" xmlns:b="urn:b" xmlns:c="urn:c">
+  <item b:code="X1" c:code="Y1"><b:name>Asha</b:name><c:age>30</c:age><b:tag>t</b:tag></item>
+  <item b:code="X2" c:code="Y2"><b:name>Ravi</b:name><c:age>31</c:age></item>
+</root>

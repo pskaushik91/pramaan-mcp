@@ -1,0 +1,149 @@
+{
+ "_note": "Phase 8, Format readers suite, other spreadsheets (SPEC §6.2: `.ods`, `.xlsb`, `.numbers` through SheetJS and Pramaan's reader). Written by hand before the code. The tests build the workbook below with SheetJS in each format into a temporary folder (the bytes are not committed because the writers stamp the time), then read it through the file tools. Cells of the description: a string is text, null an empty cell, {n} a number (z its number format), {b} a boolean; 46461 is 2027-03-15 (Excel 1900 serial). A cell of an expected row is [\"text\", s], [\"number\", n], [\"boolean\", b], [\"date\", iso date] or [\"blank\"]; the display text of a number is not asserted, because the .ods writer drops number formats. The SPEC says these formats go through Pramaan's reader 'if it reads them correctly; otherwise a Pramaan change' (§6.2). Pramaan's reader dispatches on the extension (.xlsx, .xlsm, .xls) and then on content, so the server hands it the file under an .xlsx name; the expectations below are what a correct reading is. `.numbers`: no Numbers file could be made or fetched in the build environment, so there is no reading expectation for it; it is accepted by extension, a damaged one is refused as unreadable, and this gap is raised in the report (§7) and in the manual check list.",
+ "formats": [
+  "ods",
+  "xlsb"
+ ],
+ "workbook": {
+  "Data": [
+   [
+    "id",
+    "amount",
+    "placed",
+    "ok",
+    "note"
+   ],
+   [
+    "A-001",
+    {
+     "n": 100,
+     "z": "0.00"
+    },
+    {
+     "n": 46461,
+     "z": "yyyy-mm-dd"
+    },
+    {
+     "b": true
+    },
+    "x"
+   ],
+   [
+    "A-002",
+    {
+     "n": 250.5
+    },
+    {
+     "n": 46462,
+     "z": "yyyy-mm-dd"
+    },
+    {
+     "b": false
+    },
+    null
+   ]
+  ],
+  "Other": [
+   [
+    "k"
+   ],
+   [
+    "v"
+   ]
+  ]
+ },
+ "expect": {
+  "tables": [
+   "Data",
+   "Other"
+  ],
+  "sheet": "Data",
+  "headers": [
+   "id",
+   "amount",
+   "placed",
+   "ok",
+   "note"
+  ],
+  "rows": [
+   [
+    [
+     "text",
+     "A-001"
+    ],
+    [
+     "number",
+     100
+    ],
+    [
+     "date",
+     "2027-03-15"
+    ],
+    [
+     "boolean",
+     true
+    ],
+    [
+     "text",
+     "x"
+    ]
+   ],
+   [
+    [
+     "text",
+     "A-002"
+    ],
+    [
+     "number",
+     250.5
+    ],
+    [
+     "date",
+     "2027-03-16"
+    ],
+    [
+     "boolean",
+     false
+    ],
+    [
+     "blank"
+    ]
+   ]
+  ]
+ },
+ "errors": [
+  {
+   "name": "no sheet named in a workbook of two sheets",
+   "options": {},
+   "message": "book.%s has 2 sheets; choose one with the sheet option. Sheets: Data, Other."
+  },
+  {
+   "name": "a sheet that is not there",
+   "options": {
+    "sheet": "Nope"
+   },
+   "message": "Sheet not found in book.%s: Nope. Sheets: Data, Other."
+  }
+ ],
+ "unreadable": {
+  "_note": "Bytes that are not a workbook, under each extension: the message is the one for a damaged .xlsx file.",
+  "extensions": [
+   "ods",
+   "xlsb",
+   "numbers"
+  ],
+  "bytes": "not a workbook\n",
+  "message": "Can't read this file: broken.%s."
+ },
+ "extensions": {
+  "ods": "excel",
+  "xlsb": "excel",
+  "numbers": "excel",
+  "xlsx": "excel",
+  "xml": "xml",
+  "yaml": "yaml",
+  "yml": "yaml",
+  "parquet": "parquet",
+  "txt": "delimited"
+ }
+}

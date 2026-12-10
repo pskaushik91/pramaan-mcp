@@ -1,0 +1,6 @@
+<Rows>
+  <Row><ref>1250.50</ref><amount>10</amount><flag>true</flag><note>alpha</note></Row>
+  <Row><ref>7</ref><amount>1000</amount><flag>false</flag><note/></Row>
+  <Row><ref>1234567890123456789</ref><amount>1250.5</amount><flag>true</flag><note>N/A</note></Row>
+  <Row><ref>42</ref><amount>0.2</amount><flag>true</flag><note>x</note></Row>
+</Rows>

@@ -1,0 +1,28 @@
+country: NO
+"on": on
+"off": off
+"yes": y
+v: Yes
+tilde: ~
+empty:
+date: 2027-03-15
+stamp: 2027-03-15T10:30:00Z
+version: 1.10
+octal: 0o17
+hex: 0x1F
+sexagesimal: 1:30
+lead0: 007
+plus: +5
+neg: -12.5
+exp: 1e3
+inf: .inf
+nan: .nan
+str: "123"
+quoted_true: "true"
+tagged: !!str 123
+multi: |
+  line1
+  line2
+folded: >
+  a
+  b

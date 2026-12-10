@@ -1,0 +1,236 @@
+{
+ "_note": "Phase 8: suggest_setup on the new formats (SPEC §7.3, §6.6, §6.9). Written by hand like Phase 3's suggest.json, for the files in tests/data/release2/suggest/, never by running the code. Case 1 is the data of s1 there (three orders, the one total that differs) as XML (Comparison) against YAML (Reference): XML holds every value as text and YAML numbers, which compare equal after number reading, so the keys, alternatives and coverage are exactly those of s1. The XML records are found automatically (Orders/Order) and the proposed Setup repeats them as the records option (SPEC §6.4 rule, extended to XML by §6.6), so the Setup that runs is what was read. Case 2 is fixed-width text with a layout (Comparison; id in columns 1 to 5 and total in 6 to 13) against Parquet (Reference): id is unique on both sides and found on all three keys (coverage 1.0); total is the other paired header, found for 2 of 4 keys (10.5 and 30; Comparison has 20 and Reference 25), coverage 0.5. The proposed Setup repeats the side's `format` and `layout` (a `.txt` file would otherwise be read as delimited text).",
+ "cases": {
+  "xml-against-yaml": {
+   "comparison": {
+    "file": "tests/data/release2/suggest/s1/orders.xml"
+   },
+   "reference": {
+    "file": "tests/data/release2/suggest/s1/orders.yaml"
+   },
+   "expect": {
+    "setupComparison": {
+     "records": "Orders/Order"
+    },
+    "setupReference": {},
+    "keyPairs": [
+     {
+      "comparison": "id",
+      "reference": "id"
+     }
+    ],
+    "comparePairs": [
+     {
+      "comparison": "customer.id",
+      "reference": "customer.id"
+     },
+     {
+      "comparison": "total",
+      "reference": "total"
+     }
+    ],
+    "confidence": "high",
+    "reasons": [
+     {
+      "code": "key_unique_both"
+     },
+     {
+      "code": "coverage_high"
+     }
+    ],
+    "key": {
+     "rows": {
+      "comparison": 3,
+      "reference": 3
+     },
+     "duplicateKeys": {
+      "comparison": 0,
+      "reference": 0
+     },
+     "blankKeys": {
+      "comparison": 0,
+      "reference": 0
+     },
+     "foundOnBoth": 3,
+     "onlyInComparison": 0,
+     "onlyInReference": 0,
+     "coverage": 1.0
+    },
+    "alternatives": [
+     {
+      "keyPairs": [
+       {
+        "comparison": "customer.id",
+        "reference": "customer.id"
+       }
+      ],
+      "key": {
+       "rows": {
+        "comparison": 3,
+        "reference": 3
+       },
+       "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+       },
+       "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+       },
+       "foundOnBoth": 3,
+       "onlyInComparison": 0,
+       "onlyInReference": 0,
+       "coverage": 1.0
+      }
+     },
+     {
+      "keyPairs": [
+       {
+        "comparison": "total",
+        "reference": "total"
+       }
+      ],
+      "key": {
+       "rows": {
+        "comparison": 3,
+        "reference": 3
+       },
+       "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+       },
+       "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+       },
+       "foundOnBoth": 2,
+       "onlyInComparison": 1,
+       "onlyInReference": 1,
+       "coverage": 0.5
+      }
+     }
+    ],
+    "unpaired": {
+     "comparison": [],
+     "reference": []
+    },
+    "possiblePairs": [],
+    "volatile": [],
+    "aggregateAlternative": null
+   }
+  },
+  "fixed-width-against-parquet": {
+   "comparison": {
+    "file": "tests/data/release2/suggest/s2/orders.txt",
+    "format": "fixed-width",
+    "layout": [
+     {
+      "header": "id",
+      "start": 1,
+      "width": 5
+     },
+     {
+      "header": "total",
+      "start": 6,
+      "width": 8
+     }
+    ]
+   },
+   "reference": {
+    "file": "tests/data/release2/suggest/s2/orders.parquet"
+   },
+   "expect": {
+    "setupComparison": {
+     "format": "fixed-width",
+     "layout": [
+      {
+       "header": "id",
+       "start": 1,
+       "width": 5
+      },
+      {
+       "header": "total",
+       "start": 6,
+       "width": 8
+      }
+     ]
+    },
+    "setupReference": {},
+    "keyPairs": [
+     {
+      "comparison": "id",
+      "reference": "id"
+     }
+    ],
+    "comparePairs": [
+     {
+      "comparison": "total",
+      "reference": "total"
+     }
+    ],
+    "confidence": "high",
+    "reasons": [
+     {
+      "code": "key_unique_both"
+     },
+     {
+      "code": "coverage_high"
+     }
+    ],
+    "key": {
+     "rows": {
+      "comparison": 3,
+      "reference": 3
+     },
+     "duplicateKeys": {
+      "comparison": 0,
+      "reference": 0
+     },
+     "blankKeys": {
+      "comparison": 0,
+      "reference": 0
+     },
+     "foundOnBoth": 3,
+     "onlyInComparison": 0,
+     "onlyInReference": 0,
+     "coverage": 1.0
+    },
+    "alternatives": [
+     {
+      "keyPairs": [
+       {
+        "comparison": "total",
+        "reference": "total"
+       }
+      ],
+      "key": {
+       "rows": {
+        "comparison": 3,
+        "reference": 3
+       },
+       "duplicateKeys": {
+        "comparison": 0,
+        "reference": 0
+       },
+       "blankKeys": {
+        "comparison": 0,
+        "reference": 0
+       },
+       "foundOnBoth": 2,
+       "onlyInComparison": 1,
+       "onlyInReference": 1,
+       "coverage": 0.5
+      }
+     }
+    ],
+    "unpaired": {
+     "comparison": [],
+     "reference": []
+    },
+    "possiblePairs": [],
+    "volatile": [],
+    "aggregateAlternative": null
+   }
+  }
+ }
+}

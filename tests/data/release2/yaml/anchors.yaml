@@ -1,0 +1,9 @@
+defaults: &d
+  region: south
+  tier: 1
+orders:
+  - id: 1
+    <<: *d
+  - id: 2
+    region: &r north
+    zone: *r

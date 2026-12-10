@@ -3,3 +3,4 @@
 *.mcpb binary
 # Reader test files are byte-exact (CRLF, byte order marks, invalid UTF-8): never convert them.
 tests/data/formats/** -text
+tests/data/release2/** -text

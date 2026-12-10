@@ -1,0 +1,727 @@
+{
+ "_note": "Phase 8, Format readers suite, Parquet (SPEC §6.1, §6.8, §13). Written by hand from SPEC §6.8, before the reader existed, for the files that scripts/make-release2-data.mjs writes into tests/data/release2/parquet/. A cell is [\"text\", s], [\"number\", n, display], [\"boolean\", b], [\"blank\"] or [\"date\", iso date, display, time?]: a date has the display text dd/mm/yyyy (dd/mm/yyyy hh:mm with a time part, seconds dropped as Pramaan does). Locations are `record N` (a Parquet file has no header row in the file and no pointer). A null is blank. Decisions where the SPEC leaves room are in docs/phase-8-report.md §5 (D-P1 and following): integers are numbers with their digits as the display text, and a 64-bit integer beyond 2^53 stays text; a FLOAT's display text is the shortest decimal that gives the same 32-bit float (0.1 is 0.1, not 0.10000000149011612) and its number is that decimal as a 64-bit float; a DOUBLE's display text is JavaScript's shortest text; NaN, Infinity and -Infinity cannot be numbers in a cell and are text; -0 is the number 0 with display text -0; a decimal's display text has exactly its scale's digits after the point (1250.50) and it is a number only when that text survives a round trip through a 64-bit float (the rule of JSON numbers), otherwise text; a date or time stamp is the calendar date of its day count (a time stamp is read as written, with no time zone applied, and floor-divided so that times before 1970 land on the right day); an unannotated BYTE_ARRAY is binary and becomes lower-case hexadecimal text; lists and structs are compact JSON text with object members sorted by name; an empty string is the text \"\" (D5 of Phase 3).",
+ "cases": [
+  {
+   "name": "types: integers, a 64-bit integer beyond 2^53, FLOAT and DOUBLE, strings, booleans, DATE, TIMESTAMP; nulls are blank",
+   "file": "parquet/basic.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "big",
+     "f",
+     "d",
+     "s",
+     "b",
+     "day",
+     "ts"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "1234567890123456789"
+      ],
+      [
+       "number",
+       0.1,
+       "0.1"
+      ],
+      [
+       "number",
+       0.1,
+       "0.1"
+      ],
+      [
+       "text",
+       "a"
+      ],
+      [
+       "boolean",
+       true
+      ],
+      [
+       "date",
+       "2027-03-15",
+       "15/03/2027"
+      ],
+      [
+       "date",
+       "2027-03-15",
+       "15/03/2027 10:30",
+       "10:30"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "number",
+       2.5,
+       "2.5"
+      ],
+      [
+       "number",
+       2.5,
+       "2.5"
+      ],
+      [
+       "text",
+       ""
+      ],
+      [
+       "boolean",
+       false
+      ],
+      [
+       "date",
+       "2027-03-16",
+       "16/03/2027"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "date",
+       "1970-01-01",
+       "01/01/1970"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  },
+  {
+   "name": "decimals keep their scale; one that a 64-bit float cannot hold exactly is text",
+   "file": "parquet/decimals.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "price",
+     "wide",
+     "whole"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1250.5,
+       "1250.50"
+      ],
+      [
+       "text",
+       "12345678901234567890.12"
+      ],
+      [
+       "number",
+       7,
+       "7"
+      ]
+     ],
+     [
+      [
+       "number",
+       -0.05,
+       "-0.05"
+      ],
+      [
+       "number",
+       7.1,
+       "7.10"
+      ],
+      [
+       "number",
+       -12,
+       "-12"
+      ]
+     ],
+     [
+      [
+       "number",
+       0,
+       "0.00"
+      ],
+      [
+       "number",
+       -0.01,
+       "-0.01"
+      ],
+      [
+       "number",
+       0,
+       "0"
+      ]
+     ],
+     [
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3",
+     "record 4"
+    ]
+   }
+  },
+  {
+   "name": "DOUBLE values that are not ordinary numbers",
+   "file": "parquet/special.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "d"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "NaN"
+      ]
+     ],
+     [
+      [
+       "text",
+       "Infinity"
+      ]
+     ],
+     [
+      [
+       "text",
+       "-Infinity"
+      ]
+     ],
+     [
+      [
+       "number",
+       0,
+       "-0"
+      ]
+     ],
+     [
+      [
+       "number",
+       1e+21,
+       "1e+21"
+      ]
+     ],
+     [
+      [
+       "number",
+       1.5e-07,
+       "1.5e-7"
+      ]
+     ],
+     [
+      [
+       "number",
+       0.30000000000000004,
+       "0.30000000000000004"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3",
+     "record 4",
+     "record 5",
+     "record 6",
+     "record 7"
+    ]
+   }
+  },
+  {
+   "name": "lists and structs are compact JSON text; a null list or struct is blank",
+   "file": "parquet/nested.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "tags",
+     "st"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "[\"b\",\"a\"]"
+      ],
+      [
+       "text",
+       "{\"x\":1,\"y\":\"q\"}"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "[]"
+      ],
+      [
+       "blank"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "blank"
+      ],
+      [
+       "text",
+       "{\"x\":2,\"y\":null}"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  },
+  {
+   "name": "several row groups are read in order",
+   "file": "parquet/row-groups.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "a"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "b"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "text",
+       "c"
+      ]
+     ],
+     [
+      [
+       "number",
+       4,
+       "4"
+      ],
+      [
+       "text",
+       "d"
+      ]
+     ],
+     [
+      [
+       "number",
+       5,
+       "5"
+      ],
+      [
+       "text",
+       "e"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3",
+     "record 4",
+     "record 5"
+    ]
+   }
+  },
+  {
+   "name": "time stamps in milliseconds and microseconds, and dates, around 1970 and 2100",
+   "file": "parquet/timestamps.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "millis",
+     "micros",
+     "day"
+    ],
+    "rows": [
+     [
+      [
+       "date",
+       "2027-03-15",
+       "15/03/2027"
+      ],
+      [
+       "date",
+       "2027-03-14",
+       "14/03/2027 04:53",
+       "04:53"
+      ],
+      [
+       "date",
+       "1969-12-31",
+       "31/12/1969"
+      ]
+     ],
+     [
+      [
+       "date",
+       "2027-03-15",
+       "15/03/2027 23:59",
+       "23:59"
+      ],
+      [
+       "date",
+       "1970-01-01",
+       "01/01/1970"
+      ],
+      [
+       "date",
+       "1970-01-01",
+       "01/01/1970"
+      ]
+     ],
+     [
+      [
+       "date",
+       "1969-12-31",
+       "31/12/1969 23:59",
+       "23:59"
+      ],
+      [
+       "date",
+       "1969-12-31",
+       "31/12/1969"
+      ],
+      [
+       "date",
+       "2100-02-28",
+       "28/02/2100"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  },
+  {
+   "name": "an unannotated byte array is binary: hexadecimal text",
+   "file": "parquet/binary.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "b"
+    ],
+    "rows": [
+     [
+      [
+       "text",
+       "00ff10"
+      ]
+     ],
+     [
+      [
+       "text",
+       ""
+      ]
+     ],
+     [
+      [
+       "blank"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  },
+  {
+   "name": "a file with columns and no rows has a header row and no data",
+   "file": "parquet/no-rows.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [],
+    "locations": []
+   }
+  },
+  {
+   "name": "the UNCOMPRESSED codec is read",
+   "file": "parquet/uncompressed.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "a"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "b"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "text",
+       "c"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  },
+  {
+   "name": "the GZIP codec is read",
+   "file": "parquet/compressed-gzip.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "a"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "b"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "text",
+       "c"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  },
+  {
+   "name": "the ZSTD codec is read",
+   "file": "parquet/compressed-zstd.parquet",
+   "options": {},
+   "expect": {
+    "headers": [
+     "id",
+     "name"
+    ],
+    "rows": [
+     [
+      [
+       "number",
+       1,
+       "1"
+      ],
+      [
+       "text",
+       "a"
+      ]
+     ],
+     [
+      [
+       "number",
+       2,
+       "2"
+      ],
+      [
+       "text",
+       "b"
+      ]
+     ],
+     [
+      [
+       "number",
+       3,
+       "3"
+      ],
+      [
+       "text",
+       "c"
+      ]
+     ]
+    ],
+    "locations": [
+     "record 1",
+     "record 2",
+     "record 3"
+    ]
+   }
+  }
+ ],
+ "errors": [
+  {
+   "name": "a text file with a .parquet extension",
+   "file": "parquet/not-parquet.parquet",
+   "options": {},
+   "message": "not-parquet.parquet is not a Parquet file, or it is damaged."
+  },
+  {
+   "name": "a file cut short",
+   "file": "parquet/truncated.parquet",
+   "options": {},
+   "message": "truncated.parquet is not a Parquet file, or it is damaged."
+  },
+  {
+   "name": "an empty file",
+   "file": "parquet/empty.parquet",
+   "options": {},
+   "message": "empty.parquet is not a Parquet file, or it is damaged."
+  },
+  {
+   "name": "the records option on Parquet",
+   "file": "parquet/basic.parquet",
+   "options": {
+    "records": "/x"
+   },
+   "message": "The records option applies only to JSON, YAML and XML files."
+  }
+ ]
+}

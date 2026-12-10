@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE T [ <!ENTITY % remote SYSTEM "http://127.0.0.1:9/never.dtd"> %remote; ]>
+<T><R><V>1</V></R><R><V>2</V></R></T>

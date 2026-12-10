@@ -1,0 +1,6 @@
+A-001Asha         100 2027-03-15 TRUE  first
+A-002Ravi       260.5 2027-03-15 FALSE
+A-003Meena         75 2027-03-17 TRUE  gift
+A-005Dev          300 2027-03-17 TRUE  rush
+A-006Tara          10 2027-03-18 TRUE  N/A
+A-007Sunil         40 2027-03-19 TRUE  new

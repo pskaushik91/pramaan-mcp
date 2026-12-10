@@ -1,0 +1,3 @@
+# a comment
+- {id: 1, name: "Zoë", tags: [b, a], n: [1, 2.50, true, ~, "é"], e: {}, l: []}
+- {id: 2, name: 'it''s', tags: [b, a]}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- orders -->
+<Orders>
+  <Order id="A-001" status="open">
+    <Customer>Asha</Customer>
+    <Amount>1250.50</Amount>
+    <Note></Note>
+  </Order>
+  <Order id="A-002">
+    <Customer>Ravi &amp; Sons</Customer>
+    <Amount currency="INR">20</Amount>
+    <Placed>2027-03-15</Placed>
+  </Order>
+  <Order id="A-003" status="closed">
+    <Customer><![CDATA[Meena <vip>]]></Customer>
+    <Amount>0.1</Amount>
+    <Note>gift</Note>
+  </Order>
+</Orders>

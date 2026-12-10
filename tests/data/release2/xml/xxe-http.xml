@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE T [ <!ENTITY xxe SYSTEM "http://127.0.0.1:9/never"> ]>
+<T><R><V>&xxe;</V></R><R><V>2</V></R></T>

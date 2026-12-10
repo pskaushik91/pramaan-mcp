@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE Orders [
+  <!ELEMENT Orders (Order*)>
+  <!ATTLIST Order status CDATA "open">
+]>
+<Orders><Order id="1"/><Order id="2"/></Orders>
