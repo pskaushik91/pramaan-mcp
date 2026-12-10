@@ -10,27 +10,35 @@ Pramaan
 
 ## One line
 
-Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.
+Deterministic compare of Excel, CSV, JSON, XML, YAML, Parquet tables: reconciliation, tests and CI.
 
-(84 characters. The MCP Registry's `server.json` schema allows 100 for `description` and `title`.)
+(99 characters, from 1.1.1; the 1.0 line was "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports." The MCP Registry's `server.json` schema allows 100 for `description` and `title`.)
 
 ## Short description
 
-Pramaan is a local MCP server that compares a Reference table with a Comparison table, row by row on a key, with the
-tested rules of the Pramaan web app. It reads Excel, CSV and JSON, gives your agent a verdict with the mismatches, and
-exports every difference to Excel or JSON. It runs on your computer and makes no network requests.
+Pramaan is a local MCP server for deterministic table comparison: tested code, not a language model that may
+hallucinate, decides every match and mismatch. Compare any format with any other (Excel, CSV, JSON, XML, YAML,
+Parquet, fixed-width text, .ods, .xlsb, .numbers) for reconciliation, differential testing and CI checks, with Excel
+and JSON exports. Local only, no network requests, MIT licence.
 
 ## Long description
 
-The opening of the [README](../README.md): "A local Model Context Protocol server that lets AI agents compare a Reference
-table with a Comparison table, row by row on a key, with the tested rules of Pramaan for numbers, dates, blanks,
-duplicate keys and error values. Use it to reconcile Excel, CSV and JSON files, and to check a program's output against a
-trusted baseline (differential testing): the agent gets a verdict, the mismatches, and an Excel or JSON export of every
-difference."
+The opening of the [README](../README.md):
+
+> A local [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents compare a **Reference** table with a **Comparison** table, row by row on a key, and get the same answer every time: tested code from [Pramaan](https://github.com/pskaushik91/Pramaan), not a language model that may hallucinate, decides every match and mismatch, with exact rules for numbers, dates, blanks, duplicate keys and error values. Any supported format can be compared with any other: Excel, CSV and JSON, plus XML, YAML, Parquet, fixed-width text, `.ods`, `.xlsb` and `.numbers`. Use it for reconciliation, differential testing and checks in CI: the agent gets a verdict, the mismatches, and an Excel or JSON export of every difference.
 
 ## Keywords
 
-mcp, mcp-server, excel, csv, json, compare, diff, reconciliation, differential-testing
+mcp, mcp-server, model-context-protocol, excel, csv, json, xml, yaml, parquet, spreadsheet, compare, diff, data-diff, reconciliation, data-validation, differential-testing, regression-testing, deterministic, ci
+
+## GitHub About and topics
+
+About: "Deterministic table comparison for AI agents: Excel, CSV, JSON, XML, YAML, Parquet, fixed-width and more, in any
+pairing. Reconciliation, differential testing, CI checks. Local MCP server, MIT."
+
+Topics (20 at most): mcp, mcp-server, model-context-protocol, excel, csv, json, xml, yaml, parquet, spreadsheet,
+data-comparison, diff, reconciliation, data-validation, differential-testing, regression-testing, deterministic,
+claude, ai-agents, typescript
 
 ## Categories (where a directory asks)
 

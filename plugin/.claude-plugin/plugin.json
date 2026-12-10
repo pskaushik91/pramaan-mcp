@@ -1,7 +1,7 @@
 {
   "name": "pramaan",
-  "description": "Compare a Reference table with a Comparison table row by row on a key, with the tested rules of Pramaan. For reconciling spreadsheets and for checking a program's output against a baseline.",
-  "version": "1.1.0",
+  "description": "Deterministic table comparison: compare a Reference table with a Comparison table row by row on a key, with Pramaan's tested rules rather than a language model's guess. Excel, CSV, JSON, XML, YAML, Parquet, fixed-width text and more, in any pairing. For reconciliation, differential testing and checks in CI.",
+  "version": "1.1.1",
   "author": {
     "name": "Kaushik",
     "url": "https://github.com/pskaushik91"
@@ -22,9 +22,15 @@
     "excel",
     "csv",
     "json",
+    "xml",
+    "yaml",
+    "parquet",
     "compare",
+    "diff",
     "reconciliation",
-    "differential-testing"
+    "data-validation",
+    "differential-testing",
+    "deterministic"
   ],
   "icon": "./.claude-plugin/icon.png"
 }

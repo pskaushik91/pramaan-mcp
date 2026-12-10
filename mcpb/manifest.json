@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "pramaan-mcp",
   "display_name": "Pramaan",
-  "version": "1.1.0",
-  "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
-  "long_description": "Pramaan compares a Reference table with a Comparison table, row by row on a key, with the tested rules of the Pramaan web app for numbers, dates, blanks, duplicate keys and error values. Use it to reconcile spreadsheets, or to check a program's output against a trusted baseline (differential testing).\n\nPramaan runs on your computer and reads and writes only the folders you choose. It makes no network requests and keeps no data after it stops.",
+  "version": "1.1.1",
+  "description": "Deterministic compare of Excel, CSV, JSON, XML, YAML, Parquet tables: reconciliation, tests and CI.",
+  "long_description": "Pramaan compares a Reference table with a Comparison table, row by row on a key, and gives the same answer every time: tested code, not a language model that may hallucinate, decides every match and mismatch, with the rules of the Pramaan web app for numbers, dates, blanks, duplicate keys and error values. Any supported format can be compared with any other: Excel, CSV and JSON, plus XML, YAML, Parquet, fixed-width text, .ods, .xlsb and .numbers. Use it to reconcile data, for differential testing of a program's output against a trusted baseline, and for checks in CI. Results export to Excel or JSON, setups can be saved and run again, and whole folders can be compared at once.\n\nPramaan runs on your computer and reads and writes only the folders you choose. It makes no network requests and keeps no data after it stops. MIT licence.",
   "author": {
     "name": "Kaushik",
     "url": "https://github.com/pskaushik91"
@@ -19,7 +19,7 @@
   "support": "https://github.com/pskaushik91/pramaan-mcp/issues",
   "icon": "icon.png",
   "license": "MIT",
-  "keywords": ["mcp", "mcp-server", "excel", "csv", "json", "compare", "diff", "reconciliation", "differential-testing"],
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "excel", "csv", "json", "xml", "yaml", "parquet", "spreadsheet", "compare", "diff", "data-diff", "reconciliation", "data-validation", "differential-testing", "regression-testing", "deterministic", "ci"],
   "server": {
     "type": "node",
     "entry_point": "server/cli.js",
