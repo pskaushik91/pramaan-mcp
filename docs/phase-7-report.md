@@ -87,10 +87,16 @@ The skipped tests are the platform-specific ones of earlier phases (symlink and 
 - **E3.** The `awesome-mcp-servers` line goes under **Data Science Tools**, with the icons 📇 🏠 🍎 🪟 🐧; it needs a Glama badge backlink first (its CONTRIBUTING.md).
 - **E4.** Docker MCP Catalog is recorded as optional, to be `not wanted` unless you say yes.
 
-## 7. Open questions for you
+## 7. Decisions and open questions
 
-1. **Are the release candidates good enough for 1.0.0?** The Phase 6 client checks are the evidence. Until you say yes I will not open the release pull request. When you do, the steps are in `docs/phase-7-release-steps.md`.
-2. **Pramaan's pull request**: do you open it from `docs/pramaan-link.md`, or give me write access to `pskaushik91/Pramaan`?
-3. **Which community directories do you want?** Defaults: Glama, PulseMCP (automatic), mcp.so, Smithery, Cursor Directory, awesome-mcp-servers; Docker MCP Catalog only if you say so.
-4. **GitHub MCP Registry request**: email partnerships@github.com, a post in discussion 1257, or both? The text is in `docs/listings.md`.
-5. **Screenshots** (SPEC §14.9, still the Phase 6 open item): two real ones are needed for the directory forms (an agent comparing two files, a differential test with its verdict).
+Answered by the owner on 2026-12-10 (the first four of my questions):
+
+1. **1.0.0**: the owner left the call to me. My judgement is yes, and the release pull request is [#16](https://github.com/pskaushik91/pramaan-mcp/pull/16). Reasons: Phase 6 is accepted; the server and the `.mcpb` were checked by hand against rc.2 on the owner's Mac (Claude Code fully, Claude Desktop for the main comparison); the README says plainly which clients were not checked by hand (Cowork, Cursor, Claude Desktop JSON, VS Code beyond starting, the plugin beyond W1, W2 and W9, and Windows); and a defect found there is a patch release, which `@1` users receive without choosing it. What I could not know is whether Cowork loads the plugin with an empty `allowed_folders` (SPEC §14.4); if it does not, the fix is a patch to the plugin.
+2. **Pramaan's pull request**: write access granted (the session now has `pskaushik91/Pramaan`). The change is ready in `docs/pramaan-link.md`; I open the pull request after `1.0.0` is on npm, because its text says `npx pramaan-mcp@1`.
+3. **Directories**: the owner left the choice to me, asking that Pramaan be easy to find. Chosen: the official MCP Registry and the GitHub MCP Registry (which feeds VS Code's server list), Glama, PulseMCP, mcp.so, Smithery, Cursor Directory and awesome-mcp-servers. Docker MCP Catalog is left for later: it needs a rewritten Dockerfile and `server.yaml` and a review by Docker, for an audience that is mostly people running containers; revisit after the others.
+4. **GitHub MCP Registry request**: both ways (the email and the discussion post), after the registry entry exists. Both are public or outward-facing, so the texts are shown to the owner before they are sent.
+
+Still open:
+
+5. **Screenshots** (SPEC §14.9, a Phase 6 item): two real ones are needed for the directory forms (an agent comparing two files; a differential test with its verdict). The Claude Desktop screenshot of the W2 comparison that the owner supplied could be one.
+6. **Who signs in to what**: Glama (claim), Smithery (publish the `.mcpb`), Cursor Directory and mcp.so (submit) need the owner's GitHub sign-in; the tracker says for each what I fill in and what the owner confirms.

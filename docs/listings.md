@@ -23,7 +23,7 @@ row says why.
 | Smithery | not started | - | - | `.mcpb` upload from the owner's login |
 | Cursor Directory | not started | - | - | Submit page, by the owner |
 | awesome-mcp-servers | not started | - | - | Needs the Glama listing first (backlink rule) |
-| Docker MCP Catalog | not started | - | - | Optional; the owner decides |
+| Docker MCP Catalog | not started | - | - | Optional; left for after the other listings (2026-12-10) |
 | Link from Pramaan's site and README | not started | - | - | Pull request to Pramaan (ruling MR5); text in `docs/pramaan-link.md` |
 
 ## How each is done
@@ -63,7 +63,7 @@ read the directory's page again before sending anything. "Owner" means a step th
 ### GitHub MCP Registry (and VS Code's server list)
 
 - **What it needs:** the official MCP Registry entry at 1.0.0. github.com/mcp is curated by hand; once a server is onboarded, new versions sync from the registry. VS Code's server list is fed from it, so there is no separate step.
-- **Who does it:** the owner sends the request, from an address of their own. GitHub's blog post of 2025 says to email partnerships@github.com; a GitHub maintainer on 2026-05-19 called onboarding "still a manual curation process", and other maintainers post their requests in the discussion at <https://github.com/github/github-mcp-server/discussions/1257>. The agent drafts the text; the owner chooses the channel and sends it.
+- **Who does it:** the owner decided on 2026-12-10 to ask both ways, the email and the post in the discussion, after the registry entry exists, with the texts shown to them first. The owner sends the email from an address of their own; the discussion post is made from their account or, when they say so, mine. GitHub's blog post of 2025 says to email partnerships@github.com; a GitHub maintainer on 2026-05-19 called onboarding "still a manual curation process", and other maintainers post their requests in the discussion at <https://github.com/github/github-mcp-server/discussions/1257>. The agent drafts the text; the owner chooses the channel and sends it.
 - **The text submitted:**
 
   > Please include `io.github.pskaushik91/pramaan-mcp` in the GitHub MCP Registry. It is published in the official MCP Registry at version 1.0.0 (npm package `pramaan-mcp`, with provenance). Pramaan is a local stdio server that compares a Reference table with a Comparison table on a key, for Excel, CSV and JSON files. Repository: https://github.com/pskaushik91/pramaan-mcp (MIT).
@@ -117,7 +117,7 @@ read the directory's page again before sending anything. "Owner" means a step th
 ### Docker MCP Catalog
 
 - **What it needs:** a pull request to `docker/mcp-registry` with a `server.yaml` folder (local servers are built from a Dockerfile in the source repository; ours installs from npm, so the file may need to move to the repository root or be rewritten). Docker reviews every pull request and the licence must be permissive (MIT is).
-- **Who does it:** only if the owner wants it (SPEC §14.5). Recorded as `not wanted` unless the owner says yes.
+- **Who does it:** only if the owner wants it (SPEC §14.5). Not part of the 1.0.0 listings (decided 2026-12-10); look again after the other listings are live.
 - **The text submitted:** a `server.yaml` generated with Docker's wizard, from the same text.
 
 ### Link from Pramaan's site and README
