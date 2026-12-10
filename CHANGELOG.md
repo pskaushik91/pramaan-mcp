@@ -4,7 +4,16 @@ One entry per release, engine moves included (SPEC §14.8).
 
 ## Unreleased
 
-Nothing yet.
+Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9). No version change here: the release is a separate step.
+
+- XML (`.xml`): the records are the elements at the `records` element path, or the one element name that repeats under the root; attributes are `@name`, repeated children become compact JSON text, every value is text. A DTD is never loaded and a file that declares an entity is refused, so no entity is ever expanded.
+- YAML (`.yaml`, `.yml`): read with the YAML 1.2 core schema (`NO`, `on` and dates stay text), then mapped as JSON; a file of several documents gives one record per document; an alias expansion attack is refused.
+- Parquet (`.parquet`): typed columns; `DATE` and time stamp columns become dates, decimals keep their scale, lists and structs become compact JSON text. Read with `hyparquet`, which needs no native code: the bundle still has no WebAssembly and no `.node` file.
+- Fixed-width text (`format: "fixed-width"`): the side gives a `layout`, a list of `{ header, start, width }`. The SPEC calls this option `columns`; `describe_sheet` already has a `columns` parameter, so it is named `layout`.
+- Other workbooks (`.ods`, `.xlsb`, `.numbers`) are read through SheetJS and Pramaan's reader like Excel files. `.numbers` is accepted by extension; no Numbers file could be made to check a reading.
+- `describe_sheet` and `suggest_setup` cover the new formats (XML columns are element paths; the proposed Setup repeats `records`, `format` and `layout`), `list_files` lists them, `save_setup` writes an MCP setup file for a side that needs them, `pramaan://rules` and the README describe them.
+- The `records` option is now accepted for JSON, YAML and XML, and its refusal message says so.
+- Not built: the JSON `explode` option (SPEC §6.4, "if still wanted").
 
 ## 1.0.0
 

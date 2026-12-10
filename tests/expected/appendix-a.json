@@ -750,6 +750,20 @@
                     "|"
                   ]
                 },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
+                },
                 "aggregation": {
                   "type": "string",
                   "enum": [
@@ -822,6 +836,20 @@
                     "\t",
                     "|"
                   ]
+                },
+                "layout": {
+                  "type": "array",
+                  "itemProperties": {
+                    "header": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    }
+                  }
                 },
                 "aggregation": {
                   "type": "string",

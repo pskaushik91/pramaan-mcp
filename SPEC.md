@@ -301,7 +301,7 @@ Read with a pure JavaScript library such as `hyparquet`, so the bundle needs no 
 
 ### 6.9 Fixed-width text (release 2)
 
-The side gives `columns`: a list of `{ "header": ..., "start": ..., "width": ... }` in characters, counted from 1. Decoding is as for delimited text. Every value is text.
+The side gives `layout`: a list of `{ "header": ..., "start": ..., "width": ... }` in characters, counted from 1. Decoding is as for delimited text. Every value is text, with its padding (spaces and tabs) removed. (Draft 6 called this option `columns`; `describe_sheet` already has a `columns` parameter, so Phase 8 named it `layout`, see `docs/phase-8-report.md` §4.)
 
 ## 7. Tools
 
@@ -1074,9 +1074,10 @@ Every value, header, member name and sheet name in a result comes from the user'
 |---|---|---|---|
 | `file` | string | yes | Path, absolute or relative to the first allowed folder; `~` is the home folder |
 | `sheet` | string | when the file has more than one table | Sheet name |
-| `format` | `"excel"` \| `"csv"` \| `"delimited"` \| `"json"` \| `"jsonl"` (release 2 adds more) | no | Overrides the extension (Section 6.2) |
-| `records` | string | no | JSON: a JSON Pointer to the records array (Section 6.4) |
+| `format` | `"excel"` \| `"csv"` \| `"delimited"` \| `"json"` \| `"jsonl"` \| `"xml"` \| `"yaml"` \| `"parquet"` \| `"fixed-width"` | no | Overrides the extension (Section 6.2) |
+| `records` | string | no | JSON and YAML: a JSON Pointer to the records array (Section 6.4); XML: the element path of the records (Section 6.6) |
 | `delimiter` | `","` \| `";"` \| `"\t"` \| `"\|"` | no | Delimited text: overrides detection (Section 6.3) |
+| `layout` | array of `{ header, start, width }` | for `fixed-width` | Fixed-width text: the columns, in characters counted from 1 (Section 6.9) |
 
 **`SetupSide`**: a `Side` plus `aggregation` (`"None"` \| `"Aggregate by key"`), `duplicateHandling` (`"Exclude"` \| `"First occurrence"` \| `"Last occurrence"`) and `filters` (array of `{ column, condition, values? }`, conditions as in Pramaan F31).
 

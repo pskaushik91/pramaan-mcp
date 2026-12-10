@@ -30,7 +30,11 @@
                     "csv",
                     "delimited",
                     "json",
-                    "jsonl"
+                    "jsonl",
+                    "xml",
+                    "yaml",
+                    "parquet",
+                    "fixed-width"
                   ]
                 },
                 "size": {

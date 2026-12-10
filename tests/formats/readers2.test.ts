@@ -5,9 +5,11 @@
  * messages. Every case goes through the file tools (`loadTable`), so the extension, the format and the options are
  * tested with the reader. The test files are written by scripts/make-release2-data.mjs.
  */
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { displayText, headerTexts, type Sheet, type Value } from '../../vendor/pramaan/src/engine/index';
 import { ToolError } from '../../src/errors';
 import { locationOfRow } from '../../src/locations';
@@ -144,4 +146,22 @@ describe('fixed-width text gives the expected tables', () => {
     checkTable(table, e);
   });
   describe('refusals', () => checkErrors(spec.errors));
+});
+
+describe('the test data', () => {
+  const temp = mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-release2-data-'));
+  afterAll(() => rmSync(temp, { recursive: true, force: true }));
+
+  it('scripts/make-release2-data.mjs writes the committed files byte for byte (but for the codecs that use zlib)', () => {
+    execFileSync(process.execPath, [path.join(root, 'scripts/make-release2-data.mjs'), temp]);
+    const list = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? list(path.join(dir, entry.name)).map((f) => `${entry.name}/${f}`) : [entry.name]));
+    const committed = list(dataDir).sort();
+    expect(list(temp).sort()).toEqual(committed);
+    // Node's zlib does not write the same bytes on every platform, so the compressed files are checked by being read (above).
+    for (const file of committed.filter((name) => !/compressed-(gzip|zstd)\.parquet$/.test(name))) {
+      expect(statSync(path.join(temp, file)).size, file).toBe(statSync(path.join(dataDir, file)).size);
+      expect(readFileSync(path.join(temp, file)).equals(readFileSync(path.join(dataDir, file))), file).toBe(true);
+    }
+  });
 });

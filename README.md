@@ -1,6 +1,6 @@
 # Pramaan MCP
 
-A local [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents compare a **Reference** table with a **Comparison** table, row by row on a key, with the tested rules of [Pramaan](https://github.com/pskaushik91/Pramaan) for numbers, dates, blanks, duplicate keys and error values. Use it to reconcile Excel, CSV and JSON files, and to check a program's output against a trusted baseline (differential testing): the agent gets a verdict, the mismatches, and an Excel or JSON export of every difference.
+A local [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI agents compare a **Reference** table with a **Comparison** table, row by row on a key, with the tested rules of [Pramaan](https://github.com/pskaushik91/Pramaan) for numbers, dates, blanks, duplicate keys and error values. Use it to reconcile Excel, CSV, JSON, YAML, XML, Parquet and fixed-width files, and to check a program's output against a trusted baseline (differential testing): the agent gets a verdict, the mismatches, and an Excel or JSON export of every difference.
 
 It runs on your computer, reads only the folders you allow, and makes no network requests.
 
@@ -94,6 +94,18 @@ In clients that show MCP prompts as commands, the two prompts start the usual wo
 **The tools:** `list_files`, `describe_sheet`, `suggest_setup`, `check_setup`, `compare`, `compare_batch`, `get_results`, `export_results` and `save_setup`. The JSON Schemas of each tool's output are in [`schemas/tools/`](schemas/tools), and those of the two file formats (`pramaan-mcp-setup`, `pramaan-mcp-results`) in [`schemas/`](schemas), for validating files in CI.
 
 **How Pramaan reads values** (from the Pramaan web app's rules): text dates are read **day first** (`03/04/2027` is 3 April 2027) and need four-digit years; only the date part of a date is compared; numbers stored as text are read as numbers; leading and trailing spaces are ignored. Ask the agent to read the `pramaan://rules` resource for the full list.
+
+**File formats.** Every pairing of these can be compared (a table is read the same way whatever the file):
+
+| Format | Extensions | Notes |
+|---|---|---|
+| Excel and other workbooks | `.xlsx`, `.xlsm`, `.xls`, `.xlsb`, `.ods`, `.numbers` | One table per sheet; use `sheet`. `.numbers` is accepted but has not been tried on a real Numbers file. |
+| CSV and delimited text | `.csv`, `.tsv`, `.tab`, `.txt`, `.psv`, `.dat` | The delimiter is detected; `delimiter` overrides it. |
+| JSON and JSON Lines | `.json`, `.jsonl`, `.ndjson` | Records are an array of objects; `records` is a JSON Pointer. |
+| YAML | `.yaml`, `.yml` | Read with the YAML 1.2 core schema, so `NO`, `on` and dates stay text. A file of several documents gives one record per document. |
+| XML | `.xml` | `records` is an element path such as `Items/Item`. Attributes are `@name`, every value is text. A DTD is never loaded and a file that declares entities is refused. |
+| Parquet | `.parquet` | Typed columns; dates stay dates, decimals keep their scale, nested columns become compact JSON text. |
+| Fixed-width text | any, with `format: "fixed-width"` | The side gives a `layout`: a list of `{ "header", "start", "width" }` in characters, counted from 1. |
 
 The agent confirms the key with you when Pramaan is not sure of it. **Which side is which:** the Reference is the side you trust (the ledger, the baseline, the expected results); the Comparison is the side you are checking.
 
