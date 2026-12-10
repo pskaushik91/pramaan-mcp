@@ -4,11 +4,17 @@ One entry per release, engine moves included (SPEC §14.8).
 
 ## Unreleased
 
-Tool texts only; no behaviour changes. Written after Glama's tool-quality review of 1.0.0 (SPEC Appendix A.3 amended with the owner's approval):
+Nothing yet.
+
+## 1.0.1
+
+Tool texts only: the tools, their parameters and their results are the same as in 1.0.0. Written after Glama's tool-quality review of 1.0.0 (SPEC Appendix A.3 amended with the owner's approval):
 
 - Every tool description now names the tool to use instead, says when not to use it, and says what happens with paging, limits and failures (a folder that is not allowed, a run that has expired, a file over the size limit).
 - Parameter descriptions added or made specific: `cursor` (list_files, describe_sheet, compare_batch, get_results), `reference` and `comparison` of suggest_setup, `run_id`, `view`, `limit`, `preview_rows`, `on_duplicates`, `format`, `folder`, `threshold` and `ignoreSign`.
 - The tools/list result is about 12,700 tokens, under the limit of 15,000.
+
+Only the version moves otherwise, in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. The Pramaan engine is still at commit `af37c9f`.
 
 ## 1.0.0
 

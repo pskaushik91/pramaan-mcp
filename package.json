@@ -1,6 +1,6 @@
 {
   "name": "pramaan-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
   "private": false,
   "license": "MIT",
