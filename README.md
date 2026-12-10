@@ -166,13 +166,15 @@ Each client's set-up is checked against that client's current documentation, and
 
 | Client | Status |
 |---|---|
-| Claude Code (server) | not checked by hand |
+| Claude Code (server) | checked by hand |
 | Claude Code (plugin) | not checked by hand |
 | Cowork | not checked by hand |
 | Claude Desktop (.mcpb) | not checked by hand |
 | Claude Desktop (JSON) | not checked by hand |
 | Cursor | not checked by hand |
 | VS Code | not checked by hand |
+
+Claude Code (server) was checked by hand on macOS only (2026-12-10, `1.0.0-rc.2`, on a machine that also had this repository), not on Windows. The plugin was tried in part (see the record) and stays "not checked by hand".
 
 Windsurf, Codex CLI and Gemini CLI use the same stdio configuration and are not on the list of clients tested by hand.
 

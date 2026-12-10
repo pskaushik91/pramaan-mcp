@@ -1,9 +1,10 @@
 # Phase 6 report: Packaging and release candidates
 
-Status: built; all tests pass locally on Linux. **Not yet done, and needs you:** the first publish of `1.0.0-rc.1`, the release workflow's first
-run, and the by-hand checks of criterion 5 (§2 and §6 say exactly what). Branch `claude/project-thread-dmnhjp`. Pramaan submodule unchanged at
-`af37c9f`; nothing under `vendor/` is edited. The expectations were committed first and alone (`03efe51`). Nothing was published to npm or the
-MCP Registry.
+Status: merged (PR #7) and released as `1.0.0-rc.2`. **Update 2026-12-10:** `1.0.0-rc.1` was published by the owner from their npm login; `1.0.0-rc.2` was
+published by the release workflow with provenance, after the owner's approval in the `release` environment, and has a GitHub pre-release with the `.mcpb`.
+Criterion 3 is met. Criterion 5 is only partly met: Claude Code (server) was checked by hand on macOS, the plugin in part; no other client and no Windows
+machine. Nothing was listed in the MCP Registry (a pre-release is not, by design). Pramaan submodule unchanged at `af37c9f`; nothing under `vendor/` is edited.
+The expectations were committed first and alone (`03efe51`).
 
 ## 1. What was built
 
@@ -33,9 +34,9 @@ MCP Registry.
 | --- | --- | --- | --- |
 | 1 | Common gates | §4 | Yes locally; CI cells below |
 | 2 | Packaging suite | `tests/packaging/` (285 tests): the tarball has no `xlsx`, holds only the files of §14.1 and starts with `npx` from the tarball (`npx.test.ts`); `mcpb validate` and `mcpb pack` pass and the bundle starts (`mcpb.test.ts`); `server.json` passes the registry schema (`server-json.test.ts`); `claude plugin validate plugin` and `claude plugin validate .` pass (`plugin.test.ts`); the version-sync test passes (`versions.test.ts`) | Yes |
-| 3 | The workflow publishes an `rc` under `next` with provenance after your approval | The workflow is written and its structure is tested (`release.test.ts`: job order, approvals, `next`, provenance, pinned actions). It has **not run**: the first publish is yours (§14.7) | **Not yet** |
+| 3 | The workflow publishes an `rc` under `next` with provenance after your approval | `1.0.0-rc.2`: [workflow run](https://github.com/pskaushik91/pramaan-mcp/actions/runs/48479828356), four jobs passed, each publishing job approved by the owner in the `release` environment; npm shows it under `next` with a signed provenance statement (SLSA v1); the registry job published nothing (pre-release); the GitHub pre-release holds `pramaan-mcp.mcpb` and its checksum. `1.0.0-rc.1` came first, by hand, because npm cannot link a package that does not exist yet | **Yes** |
 | 4 | Security review; findings fixed or recorded | `docs/security-review.md`; `tests/security/review-{paths,writes,parsing}.test.ts` | Yes, with four risks for your agreement |
-| 5 | Manual checks from the published `rc` on macOS and Windows | Needs the published `rc` and real clients. The checklist and the README's "Checked by hand" table say `not checked by hand` for every client; I have not checked any by hand. Checks listed in `docs/manual-test-checklist.md`, including whether Cowork loads the plugin with an empty `allowed_folders` (§14.4) | **Not yet** |
+| 5 | Manual checks from the published `rc` on macOS and Windows | `docs/manual-test-checklist.md`, Record. Claude Code (server), macOS, `rc.2`: W1 to W9 pass (W1's expected file count corrected from nine to seven; W4's `_2` appears only inside one minute; W8 passes only when the folder names are given), W10 cannot be done in Claude Code. The machine had the repository on it, so it is not the clean machine asked for. Plugin: skill listed, W1, W2, W9 and the `allowed_folders` setting pass; W3 to W8 not run. Not checked: Cowork (including the empty-`allowed_folders` question of §14.4), Claude Desktop (`.mcpb` and JSON), Cursor, VS Code, and every client on Windows | **Partly** |
 | 6 | Every README command runs as written | `tests/packaging/readme.test.ts` runs each command in a clean folder with the tarball in place of the registry version (the README names `@1`, which exists only after 1.0.0) | Yes, with that substitution |
 
 ## 3. Security review findings
@@ -94,7 +95,7 @@ Not edited, as the rules say; each needs your word.
 ## 7. Open questions for you
 
 1. Do you agree to the four accepted risks in `docs/security-review.md`, and do you want the zip pre-scan in a later phase?
-2. Your steps for criteria 3 and 5, in order: turn on trusted publishing for `pramaan-mcp` on npm and publish `1.0.0-rc.1` (or approve the workflow's run);
-   then run `docs/manual-test-checklist.md` on a clean macOS and a clean Windows machine and update "Checked by hand" in the README. I can do the Claude Code
-   checks on your Mac through a Remote Control session once the `rc` is on npm.
-3. Screenshots for the README need real clients, so they wait for step 2.
+2. Criterion 5 still needs the other clients and Windows. The GUI clients (Claude Desktop with the `.mcpb`, Cursor, VS Code, Cowork) can be driven on your Mac if you want me to try them; Windows needs a Windows machine, which I do not have. Do you want Phase 6 accepted with those marked "not checked by hand" in the README (which the specification allows), or held for them?
+3. Observation from the Claude Code check: `list_files` shows no sub-folders, so asking an agent to "compare the two folders" (W8) needs the folder names. Worth a change before 1.0.0? It would be a Phase 7 or later decision.
+4. `latest` on npm still points at `1.0.0-rc.1` (no provenance), because the first publish set it. I left it; it moves to `1.0.0` in Phase 7.
+5. Screenshots for the README need real clients, so they wait for the checks in item 2.

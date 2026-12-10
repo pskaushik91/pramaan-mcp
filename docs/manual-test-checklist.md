@@ -6,7 +6,7 @@ published first (the owner publishes `1.0.0-rc.1` from their own npm login, SPEC
 computers. When a row is done, write the date, the version, the machine and what you saw, and change the README's
 "Checked by hand" table to match (a test compares the two).
 
-**Status: not done.** No client has been checked by hand.
+**Status: partly done.** Claude Code (server) was checked by hand on macOS on 2026-12-10 with `1.0.0-rc.2`; the plugin only in part. No other client and no Windows machine has been checked. See the Record at the end.
 
 ## Before you start
 
@@ -20,7 +20,7 @@ On `examples/` (the key is `order_id`; the known differences are in `examples/RE
 
 | # | Step | Expected |
 |---|---|---|
-| W1 | "List the files in the examples folder." (`list_files`) | The nine files; the Excel files show the sheet `Orders` |
+| W1 | "List the files in the examples folder." (`list_files`) | The seven files (six data files and one setup file; `README.md` is not listed); the Excel files show the sheet `Orders` |
 | W2 | "Compare `orders-comparison.csv` with `orders-reference.csv`." (`suggest_setup`, `compare`) | Key `order_id`; verdict `different`: 1 key Only in Comparison (1009), 1 Only in Reference (1006), 2 FALSE results (1002 amount, 1005 status) |
 | W3 | "Which order has the largest difference in amount?" (`get_results`) | 1002 (845 against 854) |
 | W4 | "Export the results to Excel." (`export_results`) | A new `.xlsx` beside the Comparison file; the same message again writes `_2` |
@@ -29,14 +29,14 @@ On `examples/` (the key is `order_id`; the known differences are in `examples/RE
 | W7 | Differential test (Section 9): "I changed my code. Compare `orders-comparison.json` with `orders-reference.json`, ignoring `customer`." (`/mcp__pramaan__differential_test` in Claude Code) | Reference is the baseline; the verdict is reported first; `customer` is left out |
 | W8 | Folders (Section 9.4): put the two CSV files in `baseline/` and `candidate/` as `orders.csv`, then "Compare the two folders." (`compare_batch`) | One pair, `different` |
 | W9 | Ask for a file outside the allowed folders | A tool error that says it is outside; no tool can add a folder |
-| W10 | Start the client with no allowed folder | The error that says how to set one, in this client |
+| W10 | Start the client with no allowed folder | The error that says how to set one, in this client. **Not possible in Claude Code**, which always allows the project folder; checked there by the tests (`tests/security/config.test.ts`) only. Use another client for it |
 
 ## Clients and machines
 
 | Client | macOS | Windows | How the folder was given | Notes |
 |---|---|---|---|---|
-| Claude Code, server only (`claude mcp add pramaan -- npx -y pramaan-mcp@next --root <folder>`) | not done | not done | | |
-| Claude Code, plugin from this repository's marketplace (`/plugin marketplace add pskaushik91/pramaan-mcp`, `/plugin install pramaan@pramaan-mcp`) | not done | not done | project folder; and the `allowed_folders` setting | Check the skill is listed, and that W1 to W10 work |
+| Claude Code, server only (`claude mcp add pramaan -- npx -y pramaan-mcp@next --root <folder>`) | done 2026-12-10 (W1 to W10, W10 not possible) | not done | `--root`, and the project folder | See the Record | |
+| Claude Code, plugin from this repository's marketplace (`/plugin marketplace add pskaushik91/pramaan-mcp`, `/plugin install pramaan@pramaan-mcp`) | W1, W2, W9 and the `allowed_folders` setting done 2026-12-10; W3 to W8 not done | not done | project folder; and the `allowed_folders` setting | Check the skill is listed, and that W1 to W10 work |
 | Cowork, plugin | not done | not done | | **Also decide the open question of SPEC §14.4:** does Cowork load the server when `allowed_folders` is empty? If not, remove the option from `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` and say so in the README |
 | Claude Desktop, `.mcpb` (download from the GitHub release, open it) | not done | not done | the "Allowed folders" setting | Check that two chosen folders both work (`--root a b`) |
 | Claude Desktop, JSON (`claude_desktop_config.json`) | not done | not done | `--root` | |
@@ -45,9 +45,10 @@ On `examples/` (the key is `order_id`; the known differences are in `examples/RE
 
 ## What was not part of the Phase 6 build
 
-- The first run of the release workflow (criterion 3): push a tag `v1.0.0-rc.2` after `1.0.0-rc.1`, approve the run in the `release` environment, and check on npm that `pramaan-mcp@1.0.0-rc.2` is under the dist-tag `next` with a provenance statement, that nothing went to the MCP Registry (a pre-release), and that the GitHub release has the `.mcpb`, its checksum and the changelog entry.
+- Done on 2026-12-10 (criterion 3): the first run of the release workflow, tag `v1.0.0-rc.2` after `1.0.0-rc.1`, approve the run in the `release` environment, and check on npm that `pramaan-mcp@1.0.0-rc.2` is under the dist-tag `next` with a provenance statement, that nothing went to the MCP Registry (a pre-release), and that the GitHub release has the `.mcpb`, its checksum and the changelog entry.
 - Screenshots (`docs/screenshots/`).
 
 ## Record
 
-(Nothing recorded yet.)
+- Claude Code (server), 2026-12-10, `pramaan-mcp@1.0.0-rc.2` (npm, dist-tag `next`), macOS 26.7.3, Node 24.14.0, Claude Code 2.1.274, folder `examples/` given with `--root` (the project folder is also allowed). Run with non-interactive `claude -p`, one prompt per step. **The machine had the repository on it**, so this is not the clean machine criterion 5 asks for. W1: 7 files listed, sheet `Orders` (the expectation said nine; corrected above). W2 pass (1009 only in Comparison, 1006 only in Reference, 2 FALSE results). W3 pass (1002, 845 against 854). W4 pass with a note: the export name carries the minute, so `_2` appears only for a second export within the same minute; asked in the same minute it wrote `_2`. W5, W6 (setup file written; `compare --setup` exits 1), W7 pass. W8 pass only when the folder names were given: `list_files` shows no sub-folders, so the agent asked which folders to compare. W9 pass (message says the path is outside the allowed folders). W10 not possible in Claude Code (see above).
+- Claude Code (plugin), 2026-12-10, `rc.2`, same machine: the `compare-tables` skill is listed (not invoked by the checks); W1, W2 and W9 pass with the project folder, and with the `allowed_folders` setting naming `examples/`. W3 to W8 and W10 not run.
