@@ -77,6 +77,8 @@ export const listFilesOutput = z.object({
           reference: z.object({ file: z.string(), sheet: nullableString }),
         }),
       ),
+      subfolders: z.array(z.object({ name: z.string(), path: z.string() })),
+      subfolders_total: z.number(),
     }),
   ),
   total: z.number(),

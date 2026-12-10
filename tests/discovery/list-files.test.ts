@@ -62,6 +62,12 @@ describe('list_files on Pramaan test data', () => {
     expect(out.text).not.toContain('README.md');
   });
 
+  it('names the sub-folders, with their paths, without listing their files (1.1.0)', () => {
+    const folderPath = structured.folders[0]!.folder;
+    expect(structured.folders[0]!.subfolders).toEqual(spec.subfolders.map((name: string) => ({ name, path: path.join(folderPath, name) })));
+    expect(structured.folders[0]!.subfolders_total).toBe(spec.subfolders.length);
+  });
+
   it('lists the setup files, found by content', () => {
     expect(structured.folders[0]!.setup_files.map(({ name, format, comparison, reference }) => ({ name, format, comparison: { file: comparison.file, sheet: comparison.sheet }, reference: { file: reference.file, sheet: reference.sheet } }))).toEqual(
       spec.setupFiles,
@@ -82,8 +88,10 @@ describe('list_files on a built folder', () => {
     dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-list-')));
     for (const [name, text] of Object.entries(spec.textFiles as Record<string, string>)) writeFileSync(path.join(dir, name), text);
     writeWorkbook(path.join(dir, 'a.xlsx'), describeSpec.workbook.sheets);
-    mkdirSync(path.join(dir, 'sub'));
-    writeFileSync(path.join(dir, 'sub', 'inner.csv'), 'k\n1\n');
+    for (const [sub, names] of Object.entries(spec.extraFolders as Record<string, string[]>)) {
+      mkdirSync(path.join(dir, sub));
+      for (const name of names) writeFileSync(path.join(dir, sub, name), 'k\n1\n');
+    }
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -121,8 +129,47 @@ describe('list_files on a built folder', () => {
     for (const name of spec.notListed) expect(names).not.toContain(name);
   });
 
+  it('names the sub-folders but not their files, and leaves out hidden ones (1.1.0)', () => {
+    const out = run();
+    const result = entriesOf(out);
+    expect(result.folders[0]!.subfolders).toEqual(spec.expectedSubfolders.map((name: string) => ({ name, path: path.join(dir, name) })));
+    expect(result.folders[0]!.subfolders_total).toBe(spec.expectedSubfolders.length);
+    for (const mustContain of expected.subfolderText.mustContain) expect(out.text).toContain(mustContain);
+    for (const name of spec.expectedSubfolders) expect(out.text).toContain(name);
+    expect(out.text).not.toContain('.hidden-dir');
+    expect(result.next_step).toContain('list_files');
+  });
+
   it('lists every allowed folder when none is named', () => {
     const result = entriesOf(listFiles({}, context([dir, path.join(root, 'tests/data/discovery/describe')]), ALL_TOOLS));
     expect(result.folders.map((f) => f.folder)).toEqual([dir, realpathSync.native(path.join(root, 'tests/data/discovery/describe'))]);
+  });
+});
+
+describe('list_files sub-folder cap (1.1.0)', () => {
+  const spec = expected.subfolderCap;
+  let dir: string;
+  beforeAll(() => {
+    dir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'pramaan-mcp-subs-')));
+    for (let i = 0; i < spec.made; i += 1) mkdirSync(path.join(dir, `d${String(i).padStart(2, '0')}`));
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it('names the first sub-folders by name, gives the total, and still shows a folder with no files', () => {
+    const out = listFiles({ folder: dir }, context([dir]), ALL_TOOLS);
+    const result = entriesOf(out);
+    expect(result.folders).toHaveLength(1);
+    expect(result.folders[0]!.files).toEqual([]);
+    expect(result.folders[0]!.subfolders.map((sub) => sub.name)).toEqual(spec.expectedNames);
+    expect(result.folders[0]!.subfolders).toHaveLength(spec.cap);
+    expect(result.folders[0]!.subfolders_total).toBe(spec.expectedTotal);
+    expect(out.text).toContain(`(${spec.expectedTotal} in all)`);
+  });
+
+  it('shows a folder that has only sub-folders alongside one with files, when no folder is named', () => {
+    const files = path.join(root, 'tests/data/discovery/describe');
+    const result = entriesOf(listFiles({}, context([files, dir]), ALL_TOOLS));
+    expect(result.folders.map((f) => f.folder)).toEqual([realpathSync.native(files), dir]);
+    expect(result.folders[1]!.subfolders_total).toBe(spec.expectedTotal);
   });
 });

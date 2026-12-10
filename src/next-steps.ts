@@ -6,7 +6,7 @@ export type ToolSet = ReadonlySet<string>;
 
 const has = (tools: ToolSet, name: string): boolean => tools.has(name);
 
-export function listFilesNextStep(tools: ToolSet, hasMore: boolean, hasSetups: boolean): string {
+export function listFilesNextStep(tools: ToolSet, hasMore: boolean, hasSetups: boolean, hasSubfolders = false): string {
   const steps: string[] = [];
   if (hasMore) steps.push('Call list_files again with next_cursor to see more files.');
   steps.push(
@@ -15,6 +15,7 @@ export function listFilesNextStep(tools: ToolSet, hasMore: boolean, hasSetups: b
       : 'Use describe_sheet to see a file\'s columns.',
   );
   if (hasSetups) steps.push(has(tools, 'compare') ? 'A saved setup file can be run with compare using setup_file.' : 'Saved setup files are listed; running them needs the comparison tools, which this version does not have.');
+  if (hasSubfolders) steps.push('To see the files in a sub-folder, call list_files with its path as folder.');
   return steps.join(' ');
 }
 

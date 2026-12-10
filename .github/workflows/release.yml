@@ -17,11 +17,11 @@ jobs:
     steps:
       - name: Keep line endings as committed
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -48,10 +48,10 @@ jobs:
       id-token: write # npm trusted publishing (OIDC) and provenance
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -78,7 +78,7 @@ jobs:
     env:
       MCP_PUBLISHER_VERSION: v1.8.23
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Is this a pre-release?
         id: pre
         shell: bash
@@ -87,7 +87,7 @@ jobs:
           if [[ "$version" == *-* ]]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
       - name: Install cosign
         if: steps.pre.outputs.skip == 'false'
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Download and verify mcp-publisher
         if: steps.pre.outputs.skip == 'false'
         shell: bash
@@ -104,11 +104,38 @@ jobs:
             "$archive"
           tar xzf "$archive" mcp-publisher
           rm -f "$archive" "$archive.sigstore.json"
+      # npm takes a few minutes to serve a new version everywhere, and the registry refuses a version npm does not serve
+      # yet ("version ... was not found (status: 404)"). So wait until npm serves it, then publish, trying again a few times.
+      - name: Wait until npm serves the version
+        if: steps.pre.outputs.skip == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent --show-error --output /dev/null "https://registry.npmjs.org/pramaan-mcp/$version"; then
+              echo "npm serves pramaan-mcp@$version"
+              exit 0
+            fi
+            echo "npm does not serve pramaan-mcp@$version yet (check $attempt of 40); waiting 15 seconds"
+            sleep 15
+          done
+          echo "npm still does not serve pramaan-mcp@$version after 10 minutes" >&2
+          exit 1
       - name: Sign in and publish server.json
         if: steps.pre.outputs.skip == 'false'
+        shell: bash
         run: |
-          ./mcp-publisher login github-oidc
-          ./mcp-publisher publish
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            ./mcp-publisher login github-oidc
+            if ./mcp-publisher publish; then exit 0; fi
+            if [[ "$attempt" == 6 ]]; then break; fi
+            echo "The registry refused the publish (attempt $attempt of 6); trying again in 30 seconds"
+            sleep 30
+          done
+          echo "The registry refused the publish six times" >&2
+          exit 1
       - name: Pre-release, nothing published to the registry
         if: steps.pre.outputs.skip == 'true'
         run: echo "A pre-release is not published to the MCP Registry (SPEC §14.8)."
@@ -121,10 +148,10 @@ jobs:
     permissions:
       contents: write # create the release
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
