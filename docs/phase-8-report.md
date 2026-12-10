@@ -83,7 +83,18 @@ Tests per suite (`TZ=UTC`; `Asia/Kolkata` is identical): conformance 697, differ
 **packaging 325** (was 285), **protocol 241** (was 235), results 153, **security 216** (was 205), tooling 54. The packaging count also includes the `.mcpb` and plugin tests,
 which need `npm ci --prefix tools/validators`. The skips are the same nine as before.
 
-CI on GitHub: to be filled in when the pull request has run (six cells).
+CI on GitHub (PR 24, commit 5e80fb8, all six cells green): `npm test` (each of Asia/Kolkata and UTC) and `npm run test:no-network` (each time zone) gave
+
+| Cell | `npm test` | `test:no-network` |
+|---|---|---|
+| ubuntu-latest, Node 22 | 75 files, 3023 passed, 8 skipped | 47 files, 2331 passed, 2 skipped |
+| ubuntu-latest, Node 24 | 75 files, 3023 passed, 8 skipped | 47 files, 2331 passed, 2 skipped |
+| macos-latest, Node 22 | 75 files, 3023 passed, 8 skipped | 47 files, 2331 passed, 2 skipped |
+| macos-latest, Node 24 | 75 files, 3023 passed, 8 skipped | 47 files, 2331 passed, 2 skipped |
+| windows-latest, Node 22 | 75 files, 3019 passed, 12 skipped | 47 files, 2327 passed, 6 skipped |
+| windows-latest, Node 24 | 75 files, 3019 passed, 12 skipped | 47 files, 2327 passed, 6 skipped |
+
+The skips are the existing platform-only tests: Windows skips the symbolic link, case and folder-permission tests, and every cell skips one of the two cancelled-run tests per protocol revision. The first CI run failed one test on every cell: `crlf.txt` and `crlf.xml` had been staged before `.gitattributes` marked `tests/data/release2` as `-text`, so Git stored them with LF; they are now committed with their CRLF bytes.
 
 ## 4. Deviation from the SPEC: `layout`, not `columns`
 
