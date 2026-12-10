@@ -4,7 +4,11 @@ One entry per release, engine moves included (SPEC §14.8).
 
 ## Unreleased
 
-Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9). No version change here: the release is a separate step.
+Nothing yet.
+
+## 1.1.0
+
+Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9), released as a minor version (SPEC §14.8). Existing setups and results are unchanged, and `list_files` also names sub-folders (below). The version moves in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. The Pramaan engine is still at commit `af37c9f`.
 
 - XML (`.xml`): the records are the elements at the `records` element path, or the one element name that repeats under the root; attributes are `@name`, repeated children become compact JSON text, every value is text. A DTD is never loaded and a file that declares an entity is refused, so no entity is ever expanded.
 - YAML (`.yaml`, `.yml`): read with the YAML 1.2 core schema (`NO`, `on` and dates stay text), then mapped as JSON; a file of several documents gives one record per document; an alias expansion attack is refused.
