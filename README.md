@@ -178,6 +178,15 @@ Claude Code (server) was checked by hand on macOS only (2026-12-10, `1.0.0-rc.2`
 
 Windsurf, Codex CLI and Gemini CLI use the same stdio configuration and are not on the list of clients tested by hand.
 
+## Listings
+
+Pramaan MCP is published on npm (`pramaan-mcp`), in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers/io.github.pskaushik91%2Fpramaan-mcp/versions) and as a [GitHub release](https://github.com/pskaushik91/pramaan-mcp/releases/latest) with the `.mcpb` bundle. It is also listed here:
+
+- [Glama](https://glama.ai/mcp/servers/pskaushik91/pramaan-mcp): browse the server's tools and its quality score, and try it in Glama's MCP Inspector.
+- [Pramaan](https://github.com/pskaushik91/Pramaan), the web app whose engine this server runs, links here from its README and its page text ([pull request](https://github.com/pskaushik91/pramaan/pull/21)).
+
+The status of every listing, with its date and version, is kept in [docs/listings.md](docs/listings.md).
+
 ## Building from source
 
 ```bash
