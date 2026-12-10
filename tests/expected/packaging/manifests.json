@@ -1,6 +1,6 @@
 {
   "_note": "Phase 6 (SPEC §14.2 to §14.4, §12, §18.4 Phase 6 criterion 2), written from the specification, never by running the code. `<version>` is the package version in package.json.",
-  "version": { "pattern": "^1\\.0\\.1$", "_note": "Phase 6 produced release candidates of 1.0.0 (SPEC §14.8, MD2), pattern ^1\\.0\\.0-rc\\.[0-9]+$; the Phase 7 release moved it to ^1\\.0\\.0$. The 1.0.1 release pull request moves it to 1.0.1 (a patch release: tool texts only); a later release changes it again." },
+  "version": { "pattern": "^1\\.1\\.0$", "_note": "Phase 6 produced release candidates of 1.0.0 (SPEC §14.8, MD2), pattern ^1\\.0\\.0-rc\\.[0-9]+$; the Phase 7 release moved it to ^1\\.0\\.0$, and the 1.0.1 release (tool texts only) to ^1\\.0\\.1$. The 1.1.0 release pull request moves it to 1.1.0 (a minor release: the Release 2 formats of Phase 8); a later release changes it again." },
   "versionCarriers": [
     { "file": "package.json", "path": "version" },
     { "file": "server.json", "path": "version" },

@@ -331,9 +331,9 @@ The server also provides:
 
 **Input:** `folder` (optional; default: every allowed folder).
 
-**Behaviour:** lists the top level of the folder, as the app does (Pramaan §3, §4.1): files in a supported format (Section 6.2) with their table names, ignoring lock files, `._` files, `.DS_Store` and subfolders (Pramaan's `classify.ts`). Files that cannot be read are listed with the reason, worded as the app words it for Excel and CSV. Setup files are found by content, as in the app (any top-level `.json` with `format: pramaan-setup` or `format: pramaan-mcp-setup`, Pramaan F22), and listed with the files and tables they name.
+**Behaviour:** lists the top level of the folder, as the app does (Pramaan §3, §4.1): files in a supported format (Section 6.2) with their table names, ignoring lock files, `._` files, `.DS_Store` and subfolders (Pramaan's `classify.ts`). Files that cannot be read are listed with the reason, worded as the app words it for Excel and CSV. Setup files are found by content, as in the app (any top-level `.json` with `format: pramaan-setup` or `format: pramaan-mcp-setup`, Pramaan F22), and listed with the files and tables they name. The sub-folders at the top level are named, so an agent asked to compare two folders can find them, but their files are not listed: listing a sub-folder is a second call with its path as `folder` (added in 1.1.0; names starting with `.` are left out, and so is a link that leads outside the folder).
 
-**Output:** for each file: name, format, size, modified time, and table names (no row counts; reading every table in full is left to `describe_sheet`). Then the setup files. When there are more than 100 files, the first 100 by name and a cursor.
+**Output:** for each file: name, format, size, modified time, and table names (no row counts; reading every table in full is left to `describe_sheet`). Then the setup files. Then the sub-folders: name and path, at most 50 by name with their total, on the first page only. When there are more than 100 files, the first 100 by name and a cursor.
 
 ### 7.2 `describe_sheet`
 
@@ -1094,7 +1094,7 @@ Each tool below gives its **description** exactly as sent, its input parameters,
 
 #### `list_files`
 
-> Lists the files Pramaan can compare in a folder (Excel, CSV, delimited text, JSON, JSON Lines), with each file's sheet names, and any saved setup files. Use it when the user has not named exact files; when they have, go straight to describe_sheet or suggest_setup. Only allowed folders can be read, and a folder that is not allowed is an error; with no folder given, lists every allowed folder. A long listing comes in pages: pass next_cursor as cursor for the next page.
+> Lists the files Pramaan can compare in a folder (Excel, OpenDocument and Numbers workbooks, CSV and other delimited text, JSON, JSON Lines, XML, YAML, Parquet), with each file's sheet names, any saved setup files, and the names of its sub-folders, whose files are not listed: pass a sub-folder's path as folder to list it. Use it when the user has not named exact files; when they have, go straight to describe_sheet or suggest_setup. Only allowed folders can be read, and a folder that is not allowed is an error; with no folder given, lists every allowed folder. A long listing comes in pages: pass next_cursor as cursor for the next page.
 
 | Parameter | Type | Default |
 |---|---|---|

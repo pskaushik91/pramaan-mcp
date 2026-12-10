@@ -8,7 +8,7 @@ Pramaan MCP is a local, stdio Model Context Protocol server that wraps the compa
 (Reference table against Comparison table, row by row on a key). **`SPEC.md` is the authoritative document.** Read the
 relevant sections before changing behaviour. This file records how to work here, not what to build.
 
-Status: Phases 0 to 7 are accepted and merged. `1.0.0` is released (npm `latest` with provenance, the MCP Registry, the GitHub release with the `.mcpb`); Glama is live, the link from Pramaan is merged, and the other listings are recorded in `docs/listings.md` (open items in `docs/phase-7-report.md` section 8). Phase 8 (Release 2 formats: XML, YAML, Parquet, fixed-width, `.ods`/`.xlsb`/`.numbers`) is built and in review, see `docs/phase-8-report.md`; it changes no version. Update this line and **Commands** as phases are accepted.
+Status: Phases 0 to 7 are accepted and merged. `1.0.0` is released (npm `latest` with provenance, the MCP Registry, the GitHub release with the `.mcpb`); Glama is live, the link from Pramaan is merged, and the other listings are recorded in `docs/listings.md` (open items in `docs/phase-7-report.md` section 8). Phase 8 (Release 2 formats: XML, YAML, Parquet, fixed-width, `.ods`/`.xlsb`/`.numbers`) is merged, see `docs/phase-8-report.md`, and released as `1.1.0`. Update this line and **Commands** as phases are accepted.
 
 ## How work proceeds (SPEC §18)
 

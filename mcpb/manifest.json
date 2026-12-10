@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "pramaan-mcp",
   "display_name": "Pramaan",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Compare Excel, CSV and JSON tables on a key: verdicts, mismatches and Excel exports.",
   "long_description": "Pramaan compares a Reference table with a Comparison table, row by row on a key, with the tested rules of the Pramaan web app for numbers, dates, blanks, duplicate keys and error values. Use it to reconcile spreadsheets, or to check a program's output against a trusted baseline (differential testing).\n\nPramaan runs on your computer and reads and writes only the folders you choose. It makes no network requests and keeps no data after it stops.",
   "author": {

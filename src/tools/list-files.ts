@@ -1,7 +1,8 @@
 /**
  * `list_files` (SPEC §7.1): the top level of a folder, as the app lists it (Pramaan §3, §4.1, §4.9): files in a supported
  * format with their table names, ignoring lock files, `._` files, `.DS_Store` and subfolders (Pramaan's `classifyEntry`),
- * files that cannot be read with the reason, and setup files found by content (Pramaan F22).
+ * files that cannot be read with the reason, and setup files found by content (Pramaan F22). Sub-folders are named (from
+ * 1.1.0) but their files are not listed.
  */
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -21,6 +22,8 @@ import { formatOfName, sizeLimitMessage, tableNames, type FormatName } from '../
 export const LIST_PAGE_CAP = 100;
 /** At most this many table names are listed for one file. */
 const TABLES_PER_FILE = 20;
+/** At most this many sub-folders are named for one folder (SPEC §7.1). */
+export const SUBFOLDER_CAP = 50;
 
 export type Entry = { folder: string; name: string; kind: 'file' | 'setup' };
 
@@ -120,6 +123,29 @@ export function entriesOf(folder: string): Entry[] {
   return entries.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'file' ? -1 : 1) || compareNames(a.name, b.name));
 }
 
+/** The sub-folders at the top level of a folder, by name: not hidden, and not a link that leads outside the folder (SPEC §7.1). */
+export function subfoldersOf(folder: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  for (const name of names) {
+    if (name.startsWith('.')) continue;
+    const full = path.join(folder, name);
+    try {
+      if (lstatSync(full).isSymbolicLink() && !isInside(folder, realpathSync.native(full))) continue;
+      if (!statSync(full).isDirectory()) continue;
+    } catch {
+      continue;
+    }
+    out.push(name);
+  }
+  return out.sort(compareNames);
+}
+
 type FileOut = ListFilesOutput['folders'][number]['files'][number];
 type SetupOut = ListFilesOutput['folders'][number]['setup_files'][number];
 
@@ -183,6 +209,12 @@ function render(folders: ListFilesOutput['folders'], total: number, returned: nu
       );
     }
     if (folder.files.length === 0 && folder.setup_files.length === 0) lines.push('No files Pramaan can read.');
+    if (folder.subfolders.length > 0) {
+      const more = folder.subfolders_total > folder.subfolders.length ? ` … (${formatCount(folder.subfolders_total)} in all)` : '';
+      lines.push('', `Sub-folders (their files are not listed; call list_files with a sub-folder's path as folder to list it): ${folder.subfolders.map((sub) => cell(sub.name)).join('; ')}${more}`);
+    } else if (folder.subfolders_total > 0) {
+      lines.push('', `Sub-folders: ${formatCount(folder.subfolders_total)}, named on the first page.`);
+    }
   }
   if (nextCursor !== null) lines.push('', `next_cursor: ${nextCursor}`);
   lines.push('', `Next: ${nextStep}`);
@@ -200,28 +232,36 @@ export function listFiles(args: { folder?: string | undefined; cursor?: string |
   }
 
   const entries = folders.flatMap(entriesOf);
+  const subfolders = new Map(folders.map((folder) => [folder, subfoldersOf(folder)] as const));
   const scope = `list:${folders.join('\n')}`;
   const start = cursorPosition(args.cursor, 'list_files', scope);
   const window = entries.slice(start, start + LIST_PAGE_CAP);
   const details = window.map((entry) => (entry.kind === 'file' ? { entry, file: fileDetails(entry, context) } : { entry, setup: setupDetails(entry) }));
 
+  const firstPage = start === 0;
   const group = (page: typeof details): ListFilesOutput['folders'] => {
     const out: ListFilesOutput['folders'] = [];
-    for (const item of page) {
-      let folder = out.find((candidate) => candidate.folder === item.entry.folder);
-      if (!folder) out.push((folder = { folder: item.entry.folder, files: [], setup_files: [] }));
-      if ('file' in item && item.file) folder.files.push(item.file);
-      if ('setup' in item && item.setup) folder.setup_files.push(item.setup);
+    for (const folder of folders) {
+      const items = page.filter((item) => item.entry.folder === folder);
+      const subs = subfolders.get(folder) ?? [];
+      // A folder with nothing in it is still shown, so the agent knows it was looked at; so is one with only sub-folders.
+      if (items.length === 0 && entries.length > 0 && !(firstPage && subs.length > 0)) continue;
+      out.push({
+        folder,
+        files: items.flatMap((item) => ('file' in item && item.file ? [item.file] : [])),
+        setup_files: items.flatMap((item) => ('setup' in item && item.setup ? [item.setup] : [])),
+        subfolders: firstPage ? subs.slice(0, SUBFOLDER_CAP).map((name) => ({ name, path: path.join(folder, name) })) : [],
+        subfolders_total: subs.length,
+      });
     }
-    // A folder with nothing in it is still shown, so the agent knows it was looked at.
-    if (entries.length === 0) for (const folder of folders) out.push({ folder, files: [], setup_files: [] });
     return out;
   };
   const hasSetups = entries.some((entry) => entry.kind === 'setup');
+  const hasSubfolders = firstPage && [...subfolders.values()].some((subs) => subs.length > 0);
   const page = fitPage(details, LIST_PAGE_CAP, context.config.maxResultChars, (items, limited) => {
     const more = start + items.length < entries.length;
     const next = more ? makeCursor('list_files', scope, start + items.length) : null;
-    return render(group(items), entries.length, items.length, next, limited, listFilesNextStep(tools, more, hasSetups));
+    return render(group(items), entries.length, items.length, next, limited, listFilesNextStep(tools, more, hasSetups, hasSubfolders));
   });
   return page.output;
 }

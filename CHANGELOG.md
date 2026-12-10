@@ -4,7 +4,11 @@ One entry per release, engine moves included (SPEC §14.8).
 
 ## Unreleased
 
-Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9). No version change here: the release is a separate step.
+Nothing yet.
+
+## 1.1.0
+
+Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9), released as a minor version (SPEC §14.8). Existing setups and results are unchanged, and `list_files` also names sub-folders (below). The version moves in `package.json`, `server.json`, the `.mcpb` manifest, the plugin and its pinned `.mcp.json`, the `Dockerfile` and the README. The Pramaan engine is still at commit `af37c9f`.
 
 - XML (`.xml`): the records are the elements at the `records` element path, or the one element name that repeats under the root; attributes are `@name`, repeated children become compact JSON text, every value is text. A DTD is never loaded and a file that declares an entity is refused, so no entity is ever expanded.
 - YAML (`.yaml`, `.yml`): read with the YAML 1.2 core schema (`NO`, `on` and dates stay text), then mapped as JSON; a file of several documents gives one record per document; an alias expansion attack is refused.
@@ -14,6 +18,12 @@ Release 2 formats (Phase 8, SPEC §6.2, §6.6 to §6.9). No version change here:
 - `describe_sheet` and `suggest_setup` cover the new formats (XML columns are element paths; the proposed Setup repeats `records`, `format` and `layout`), `list_files` lists them, `save_setup` writes an MCP setup file for a side that needs them, `pramaan://rules` and the README describe them.
 - The `records` option is now accepted for JSON, YAML and XML, and its refusal message says so.
 - Not built: the JSON `explode` option (SPEC §6.4, "if still wanted").
+
+Housekeeping:
+
+- `list_files` now names the sub-folders at the top level of a folder, with their paths (at most 50, with their total, on the first page), so an agent asked to compare two folders can find them. Their files are still not listed: pass a sub-folder's path as `folder`. Hidden folders and links that lead outside the folder are left out. Its description also names the Release 2 formats (SPEC §7.1 and A.3 amended).
+- Release workflow: the MCP Registry step waits until npm serves the new version and tries the publish again a few times, so it no longer fails once on every release.
+- GitHub Actions moved to their current versions: `actions/checkout` 7.0.1, `actions/setup-node` 7.2.0, `actions/dependency-review-action` 5.0.1 (all on the Node 24 runtime) and `sigstore/cosign-installer` 4.1.4.
 
 ## 1.0.1
 
