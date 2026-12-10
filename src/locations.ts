@@ -11,7 +11,11 @@ export type RowLocations =
   /** JSON Lines: `first` is the line of the first record; `lines` lists each record's line when they are not consecutive. */
   | { kind: 'lines'; first: number; lines?: number[] }
   /** JSON: `pointer` is the RFC 6901 pointer of the records array (`''` for a top-level array); null when the file is one object. */
-  | { kind: 'records'; pointer: string | null };
+  | { kind: 'records'; pointer: string | null }
+  /** XML: the element path of each record, such as `/Orders/Order[3]` (SPEC §6.6). */
+  | { kind: 'elements'; paths: string[] }
+  /** YAML with several documents: the number of the document each record came from (SPEC §6.7). */
+  | { kind: 'documents'; numbers: number[] };
 
 export const ROW_LOCATIONS: RowLocations = { kind: 'rows' };
 
@@ -35,5 +39,9 @@ export function locationOfRow(locations: RowLocations, row: number): string {
       return `line ${locations.lines === undefined ? locations.first + index : (locations.lines[index] ?? locations.first + index)}`;
     case 'records':
       return locations.pointer === null ? `record ${index + 1}` : `record ${index + 1} (${locations.pointer}/${index})`;
+    case 'elements':
+      return `record ${index + 1} (${locations.paths[index] ?? ''})`;
+    case 'documents':
+      return `record ${index + 1} (document ${locations.numbers[index] ?? index + 1})`;
   }
 }

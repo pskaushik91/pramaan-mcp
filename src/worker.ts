@@ -10,6 +10,7 @@
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, workerData, Worker } from 'node:worker_threads';
 import { ToolError } from './errors';
+import { withParquet } from './parquet-cache';
 import { runJob, type JobInput, type JobResult, type ProgressStep } from './run-job';
 
 declare const __PRAMAAN_MCP_BUNDLED__: boolean | undefined;
@@ -27,7 +28,8 @@ export type Executor = (job: JobInput, options?: ExecuteOptions) => Promise<JobR
 export const inlineExecutor: Executor = async (job, options = {}) => {
   const checkpoint = () => options.signal?.throwIfAborted();
   checkpoint();
-  return runJob(job, { ...(options.progress ? { progress: options.progress } : {}), checkpoint });
+  // A Parquet file is decoded before the (synchronous) run reads it; the run starts again after each one.
+  return withParquet(() => runJob(job, { ...(options.progress ? { progress: options.progress } : {}), checkpoint }));
 };
 
 type WorkerMessage =
@@ -90,12 +92,12 @@ export const defaultExecutor: Executor = BUNDLED && process.env.PRAMAAN_MCP_NO_W
 export const isRunWorker: boolean = !isMainThread && typeof workerData === 'object' && workerData !== null && WORKER_KEY in workerData;
 
 /** The body of a run worker: runs the job and posts its progress and result to the thread that started it. */
-export function runWorkerMain(): void {
+export async function runWorkerMain(): Promise<void> {
   const port = parentPort!;
   const post = (message: WorkerMessage) => port.postMessage(message);
   try {
     const job = (workerData as Record<string, JobInput>)[WORKER_KEY]!;
-    const result = runJob(job, { progress: (step, message) => post({ type: 'progress', step, message }) });
+    const result = await withParquet(() => runJob(job, { progress: (step, message) => post({ type: 'progress', step, message }) }));
     post({ type: 'done', result });
   } catch (error) {
     if (error instanceof ToolError) post({ type: 'tool-error', message: error.message, code: error.code });

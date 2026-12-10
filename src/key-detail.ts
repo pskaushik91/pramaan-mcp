@@ -85,7 +85,7 @@ function reviewOf(run: StoredRun, key: string, context: ToolContext): DuplicateR
     const load = (side: 'comparison' | 'reference') => {
       const source = run.sources[side];
       const table = loadTable(
-        { file: source.path, sheet: source.table, format: source.format as FormatName, ...(source.delimiter ? { delimiter: source.delimiter as never } : {}), ...(source.records !== undefined ? { records: source.records } : {}) },
+        { file: source.path, sheet: source.table, format: source.format as FormatName, ...(source.delimiter ? { delimiter: source.delimiter as never } : {}), ...(source.records !== undefined ? { records: source.records } : {}), ...(source.layout !== undefined ? { layout: source.layout } : {}) },
         context,
       );
       return { sheet: table.sheet, aggregation: run.setup[side].aggregation, duplicateHandling: run.setup[side].duplicateHandling, filters: run.setup[side].filters };

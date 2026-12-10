@@ -22,7 +22,7 @@ import {
 
 export type ObjectNode = Extract<JsonNode, { t: 'obj' }>;
 
-export type RecordsHow = 'top-level array' | 'records option' | 'found within two levels' | 'single object';
+export type RecordsHow = 'top-level array' | 'records option' | 'found within two levels' | 'single object' | 'documents';
 
 /** Where the records of a JSON file came from (SPEC §6.4). */
 export interface RecordsFrom {
@@ -159,7 +159,7 @@ function flatten(object: ObjectNode, path: string[], leaves: Leaf[], duplicates:
 }
 
 /** The table of a list of records. */
-function buildTable(name: string, records: readonly ObjectNode[]): { sheet: Sheet; columns: JsonColumn[]; duplicateMembers: JsonRead['duplicateMembers'] } {
+export function buildTable(name: string, records: readonly ObjectNode[]): { sheet: Sheet; columns: JsonColumn[]; duplicateMembers: JsonRead['duplicateMembers'] } {
   const columns: JsonColumn[] = [];
   const index = new Map<string, number>();
   const rows: Value[][] = [];
@@ -205,7 +205,7 @@ function buildTable(name: string, records: readonly ObjectNode[]): { sheet: Shee
 // ---- decoding ----
 
 /** Strict UTF-8 text without a byte order mark, or a `ToolError` that says where the first bad byte is. */
-function decode(bytes: Uint8Array, fileName: string, kind: 'JSON' | 'JSON Lines'): string {
+export function decode(bytes: Uint8Array, fileName: string, kind: 'JSON' | 'JSON Lines' | 'YAML'): string {
   const bad = firstInvalidUtf8(bytes);
   if (bad !== -1) {
     const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
@@ -246,8 +246,15 @@ function candidatesIn(root: ObjectNode): Candidate[] {
 const candidateList = (found: readonly Candidate[]): string =>
   found.map((c) => `${c.tokens.length === 0 ? 'the top level' : encodePointer(c.tokens)} (${plural(c.items.length, 'record')})`).join(', ');
 
-/** The records of a parsed JSON file, and where they came from. */
-function findRecords(root: JsonNode, fileName: string, option: string | undefined): { items: JsonNode[]; pointer: string; how: RecordsHow; single: boolean } {
+/** What differs between the JSON and YAML messages about the top level. */
+export interface RecordsFlavor {
+  advice: string;
+}
+export const JSON_FLAVOR: RecordsFlavor = { advice: 'A JSON file holds an array of objects, or an object that holds one.' };
+export const YAML_FLAVOR: RecordsFlavor = { advice: 'A YAML file holds a list of mappings, or a mapping that holds one.' };
+
+/** The records of a parsed JSON or YAML file, and where they came from. */
+export function findRecords(root: JsonNode, fileName: string, option: string | undefined, flavor: RecordsFlavor = JSON_FLAVOR): { items: JsonNode[]; pointer: string; how: RecordsHow; single: boolean } {
   if (option !== undefined && option !== '') {
     const tokens = parsePointer(option);
     if (tokens === null) throw new ToolError(`The records option must be a valid JSON Pointer, such as "/data/orders"; got "${option}".`);
@@ -268,7 +275,7 @@ function findRecords(root: JsonNode, fileName: string, option: string | undefine
     }
     return { items: [root], pointer: '', how: 'single object', single: true };
   }
-  throw new ToolError(`${fileName}: the top level is ${KIND_TEXT[root.t]}, so there are no records. A JSON file holds an array of objects, or an object that holds one.`);
+  throw new ToolError(`${fileName}: the top level is ${KIND_TEXT[root.t]}, so there are no records. ${flavor.advice}`);
 }
 
 /** Reads a JSON file (SPEC §6.4). Throws a `ToolError` that says what is wrong and, for a syntax error, where. */

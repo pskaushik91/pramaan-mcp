@@ -51,6 +51,7 @@ import { getResults } from './tools/get-results';
 import { listFiles } from './tools/list-files';
 import { saveSetup } from './tools/save-setup';
 import { suggestSetup } from './tools/suggest-setup';
+import { withParquet } from './parquet-cache';
 import { VERSION } from './version';
 
 export const SERVER_INFO = {
@@ -148,6 +149,8 @@ export function createServer(options: ServerOptions = {}): McpServer {
     };
   }
 
+  const READS_TABLES: ReadonlySet<string> = new Set(['describe_sheet', 'suggest_setup', 'save_setup', 'get_results']);
+
   function register<A>(name: keyof typeof TOOL_DESCRIPTIONS, inputSchema: never, outputSchema: never, handler: Handler<A>): void {
     server.registerTool(
       name,
@@ -158,14 +161,17 @@ export function createServer(options: ServerOptions = {}): McpServer {
         try {
           const progress = name === 'compare_batch' ? undefined : progressFor(ctx);
           const batchProgress = name === 'compare_batch' ? batchProgressFor(ctx) : undefined;
-          const output = await handler(args, { config, folders, ...(options.homeFolder !== undefined ? { homeFolder: options.homeFolder } : {}) }, tools, {
-            executor,
-            store,
-            batches,
-            ...(progress ? { progress } : {}),
-            ...(batchProgress ? { batchProgress } : {}),
-            signal: ctx.mcpReq.signal,
-          });
+          const call = () =>
+            handler(args, { config, folders, ...(options.homeFolder !== undefined ? { homeFolder: options.homeFolder } : {}) }, tools, {
+              executor,
+              store,
+              batches,
+              ...(progress ? { progress } : {}),
+              ...(batchProgress ? { batchProgress } : {}),
+              signal: ctx.mcpReq.signal,
+            });
+          // The tools that read a table on this thread (not through the run executor) decode a Parquet file first (src/parquet-cache.ts).
+          const output = await (READS_TABLES.has(name) ? withParquet(call) : call());
           return {
             content: [{ type: 'text', text: output.text }, ...(output.links ?? []).map((link) => ({ type: 'resource_link' as const, uri: link.uri, name: link.name, mimeType: link.mimeType }))],
             structuredContent: output.structured,

@@ -39,6 +39,7 @@ export function mcpSetupText(normalised: NormalisedSetup, typed: TypedSides, fol
       ...(given.format !== undefined ? { format: given.format } : {}),
       ...(given.records !== undefined && given.records !== '' ? { records: given.records } : {}),
       ...(given.delimiter !== undefined ? { delimiter: given.delimiter } : {}),
+      ...(given.layout !== undefined ? { layout: given.layout.map((c) => ({ header: c.header, start: c.start, width: c.width })) } : {}),
       aggregation: engine.aggregation,
       duplicateHandling: engine.duplicateHandling,
       ...(engine.filters.length > 0
